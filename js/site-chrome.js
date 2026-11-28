@@ -96,6 +96,7 @@ const MENU = [
           { label: 'Helper D', path: '3x3/bld/orozco-d.html' },
           { label: 'Helper F', path: '3x3/bld/orozco-f.html' },
           { label: 'Helper K', path: '3x3/bld/orozco-k.html' },
+          { label: 'Helper Q', path: '3x3/bld/orozco-q.html' },
         ],
       },
       {

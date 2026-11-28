@@ -4,6 +4,8 @@
 import { RULE, LETTERS, sameCorner, use, el, st, alg, mainLine, groupRow, ruleSteps, ruleFacts, baseNameOf } from './which-group.js?v=3';
 import { readingTable } from './buffer-moves.js?v=6';
 import { PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=2';
+import { pairQ } from '../data/pair-q.js?v=1';
+const Q_OPTION = Object.fromEntries(pairQ.map((x) => [x.pair, x]));
 
 const KEY = 'cubing-helper:pair-lookup';
 // show the pictures straight away (the pair row builds them when it opens)
@@ -48,6 +50,16 @@ export function mountPairLookup(slot) {
     box.append(ruleSteps(RULE[e.pair]));
     box.append(openRows(groupRow(RULE[e.pair], { id: false })));
     out.append(box);
+    // second option: helper Q (x' y'), where it is shorter than the rule's commutator
+    const q = Q_OPTION[e.pair];
+    if (q) {
+      const qb = el('div', 'wr-result');
+      qb.append(el('p', 'pl-tag', `<strong>Option 2, helper Q:</strong> ${q.saves} ${q.saves === 1 ? 'move' : 'moves'} less (${q.count} instead of ${q.shownCount}). Rotate ${st(q.rotation)} first, ${st(q.rotationBack)} after.`));
+      qb.append(el('p', 'wr-alg', mainLine(q)));
+      qb.append(el('p', 'bld-note', `As held, without the rotation: <code>${alg(q.notation)}</code>. Setup puts ${e.first} in the ${q.spots.first} position and ${e.second} in the ${q.spots.second} position. <a href="orozco-q.html">Helper Q page</a>`));
+      qb.append(groupRow({ ...RULE[e.pair], ...q, exception: false, level: e.level, bufferMove: null }, { id: false }));
+      out.append(qb);
+    }
     const m = RULE[e.pair].bufferMove;
     const saves = m ? e.count - m.count : 0;
     if (m && saves > 0) {

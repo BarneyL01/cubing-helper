@@ -4,7 +4,7 @@
 // rotation (z / y'): rotate, do the turns, the setup and the base as seen, rotate back; the as-held form is secondary.
 import { pairRule, PAIR_RULE_STATS, PAIR_RULE_TURNS, PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=2';
 import { makeCube } from './sticker-cube.js?v=4';
-import { pairRow } from './three-style-page.js?v=17';
+import { pairRow } from './three-style-page.js?v=18';
 import { colourCore } from './three-style-families.js?v=12';
 import { invertAlg } from './algs.js';
 

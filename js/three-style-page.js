@@ -38,7 +38,8 @@ const greyed = (state, keep) => state.map((s) => ({ ...s, colour: keep.has(s.hom
 // A corner's name from any of its sticker letters, written the same way every time: U/D, then F/B, then R/L.
 // A whole-cube rotation moves every sticker to another position: y' sends the front face to the right, z the top to the right.
 // seenOf[rot][X] = the position letter where sticker X is seen after the rotation; origAt[rot][P] = the sticker seen at P.
-const ROT_FACES = { "y'": { F: 'R', R: 'B', B: 'L', L: 'F', U: 'U', D: 'D' }, z: { U: 'R', R: 'D', D: 'L', L: 'U', F: 'F', B: 'B' } };
+const ROT_FACES = { "y'": { F: 'R', R: 'B', B: 'L', L: 'F', U: 'U', D: 'D' }, z: { U: 'R', R: 'D', D: 'L', L: 'U', F: 'F', B: 'B' },
+  "x' y'": { U: 'R', F: 'D', D: 'L', B: 'U', R: 'B', L: 'F' } };
 const BY_FACES = Object.fromEntries(Object.entries(SPEFFZ).map(([l, f]) => [f, l]));
 const seenLetter = (rot, l) => { const m = ROT_FACES[rot]; if (!m) return l; const f = [...SPEFFZ[l]].map((c) => m[c]).join(''); return BY_FACES[f] || BY_FACES[f[0] + f[2] + f[1]]; };
 // the sticker letter that is seen at position P after the rotation (letters stay with their stickers)
