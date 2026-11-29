@@ -14,3 +14,4 @@
   scramble, filter by setup length 1 / 2 / 3; answer shows each pair's commutator, moves vs now, and where the setup puts
   the buffer and the letters. Scrambles from `js/three-style-trainer.js`; checked by `log/2026-11-29-u2-drill-check.mjs`
   (1,321 scrambles over every filter and pair count: memo = the pairs, U2 commutators solve them).
+- Later the same day: explanation page `3x3/bld/u2-family.html` (Any pair section, "U2 family"): why it works (Orozco's base vs the U2 base, see-through cubes), the three bases (B → D → O / H / L; D picks the bottom spot as in Orozco), I → U worked example with pictures, all 126 pairs grouped by setup length (pair rows with 'now N · saves N'), link to the drill. The drill links back.

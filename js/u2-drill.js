@@ -27,7 +27,7 @@ export function mountU2Drill(slot, { colours }) {
   slot.append(el('div', 'ts-guide', `<p><strong>The idea:</strong> the U2 base <code>${colourCore("[R D2 R' , U2]")}</code> (and <code>${colourCore("[R D R' , U2]")}</code>,
     <code>${colourCore("[R D' R' , U2]")}</code>) never touches the buffer. The setup (orange) carries the <strong>buffer</strong> into one of the base's
     three spots, usually with an R, U or F turn, and the two letters into the other two. Do the setup, the base, then undo the setup.</p>
-    <p class="bld-note">${u2Pairs.length} pairs are shorter this way than what you use now (rule or helper Q). Setup moves: ${[1, 2, 3].map((k) => `${k}: ${u2Pairs.filter((e) => Math.min(3, e.setupMoves) === k).length}`).join(' · ')}. Start with one-move setups.</p>`));
+    <p class="bld-note">${u2Pairs.length} pairs are shorter this way than what you use now (rule or helper Q). Setup moves: ${[1, 2, 3].map((k) => `${k}: ${u2Pairs.filter((e) => Math.min(3, e.setupMoves) === k).length}`).join(' · ')}. Start with one-move setups. Why it works, and every pair: <a href="../bld/u2-family.html">U2 family</a>.</p>`));
   const form = el('div', 'rec-settings');
   form.innerHTML = `<fieldset><legend>Setup length</legend>
       <label><input type="checkbox" value="1" /> 1 move</label><label><input type="checkbox" value="2" /> 2 moves</label><label><input type="checkbox" value="3" /> 3 moves</label></fieldset>

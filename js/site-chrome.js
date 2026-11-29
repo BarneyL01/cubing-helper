@@ -104,6 +104,7 @@ const MENU = [
         pages: [
           { label: 'Pair lookup', path: '3x3/bld/pair-lookup.html' },
           { label: 'Which group?', path: '3x3/bld/which-group.html' },
+          { label: 'U2 family', path: '3x3/bld/u2-family.html' },
           { label: 'Buffer moves', path: '3x3/bld/buffer-moves.html' },
         ],
       },
