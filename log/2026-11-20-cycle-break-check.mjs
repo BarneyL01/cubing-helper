@@ -5,7 +5,7 @@
 //   node log/2026-11-20-cycle-break-check.mjs    prints ALL OK
 import { breakQuestions, breakScramble, CORNER_ORDER } from '../js/cycle-break-drill.js';
 import { randomScramble, scrambledState } from '../js/bld-memo.js';
-import { unsolvedCounts } from '../js/bld-drill.js?v=4';
+import { unsolvedCounts } from '../js/bld-drill.js?v=5';
 import { faceOf } from '../js/cube-sim.js';
 let seed = 2011;
 const rnd = () => ((seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 2147483648);

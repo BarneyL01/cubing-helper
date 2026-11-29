@@ -4,7 +4,7 @@
 // Also: fourHelperPlan solves 2,000 plain random scrambles.
 //   node log/2026-11-18-four-helper-drill-check.mjs   prints ALL OK
 import { fourHelperScramble, fourPool, fourHelperSolves, twistedCorners, KINDS } from '../js/four-helper-drill.js';
-import { unsolvedCounts } from '../js/bld-drill.js?v=4';
+import { unsolvedCounts } from '../js/bld-drill.js?v=5';
 import { scrambledState, randomScramble, cornerMemoFrom } from '../js/bld-memo.js';
 import { pairRule } from '../data/pair-rule.js?v=2';
 let seed = 11;

@@ -67,6 +67,9 @@ const parityOk = (scramble, parity) => parity === 'any' || bldPlan(scramble).par
 export function drillScramble({ corners = 4, edges = 0, parity = 'any', rnd = Math.random, budgetMs = 150, maxMs = 5000 } = {}) {
   if (!possible(corners, edges)) throw new Error(`No cube has exactly ${corners} corners and ${edges} edges unsolved.`);
   if (parity === 'always' && !parityPossible(corners, edges)) throw new Error('Parity needs at least 2 corners and 2 edges unsolved.');
+  // "sometimes": decide first, half and half. (Letting every try pick and keeping the shortest gave parity far too often,
+  // e.g. 88% with 8 corners, because scrambles with the odd swap come out shorter.)
+  if (parity === 'any' && parityPossible(corners, edges)) parity = rnd() < 0.5 ? 'always' : 'never';
   const t0 = Date.now();
   let best = null;
   for (let tries = 0; tries < 20000; tries++) {

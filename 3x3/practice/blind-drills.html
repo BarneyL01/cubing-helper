@@ -107,6 +107,10 @@
             <option value="any">Sometimes</option><option value="always">Always</option><option value="never">Never</option>
           </select></label>
           <p class="bld-note" id="s-parity-hint"></p>
+          <label id="s-real-pick"><input type="checkbox" id="s-real" /> Corners like a real solve</label>
+          <p class="bld-note" id="s-real-hint" hidden>Each new scramble: 8 corners unsolved most of the time (7, sometimes 6, as in real
+            solves), parity half the time (then two edges are swapped as well), twists as they come. The Corners, Edges and Parity
+            settings above are not used.</p>
         </fieldset>
         <fieldset>
           <legend>Corners solved with</legend>
@@ -242,12 +246,12 @@
     import { orozcoDPlan } from '../../js/orozco-d.js?v=1';
     import { orozcoQPlan } from '../../js/orozco-q.js?v=1';
     import { qU2Plan } from '../../js/q-u2-plan.js?v=1';
-    import { fourHelperPlan, fourHelperScramble, DEFAULT_FOUR } from '../../js/four-helper-drill.js?v=2';
-    import { drillScramble, drillScrambleLetters, possible, parityPossible, randomLetter, randomLetters, MAX_CORNERS, MAX_EDGES, MAX_CORNER_LETTERS, MAX_EDGE_LETTERS } from '../../js/bld-drill.js?v=4';
+    import { fourHelperPlan, fourHelperScramble, DEFAULT_FOUR } from '../../js/four-helper-drill.js?v=3';
+    import { drillScramble, drillScrambleLetters, possible, parityPossible, randomLetter, randomLetters, MAX_CORNERS, MAX_EDGES, MAX_CORNER_LETTERS, MAX_EDGE_LETTERS } from '../../js/bld-drill.js?v=5';
     import { letterPairs } from '../../data/letter-pairs.js?v=3';
     import { mountThreeStyleDrill } from '../../js/three-style-drill.js?v=4';
-    import { mountCycleBreak } from '../../js/cycle-break-drill.js?v=1';
-    import { mountU2Drill } from '../../js/u2-drill.js?v=2';
+    import { mountCycleBreak } from '../../js/cycle-break-drill.js?v=2';
+    import { mountU2Drill } from '../../js/u2-drill.js?v=3';
     import { bldEdges, bldCorners, BLD_PARITY } from '../../data/bld.js';
 
     const $ = (id) => document.getElementById(id);
@@ -480,10 +484,22 @@
     $('s-twist-mode').value = ['any', 'always', 'never'].includes(four().twists) ? four().twists : 'never';
     $('s-twist-mode').addEventListener('change', () => { saved.four = { ...four(), twists: $('s-twist-mode').value }; save(); });
     fillCounts();
+    // corners like a real solve: ignores the counts and parity settings (pieces mode only)
+    const drawReal = () => {
+      const on = !!saved.realCorners && !byLetters();
+      $('s-real').checked = !!saved.realCorners;
+      $('s-real-pick').hidden = byLetters();
+      $('s-real-hint').hidden = !on;
+      ['s-corners-pick', 's-parity-pick'].forEach((id) => { $(id).style.opacity = on ? 0.45 : ''; });
+      $('s-edges').disabled = on; $('s-corners').disabled = on; $('s-parity-mode').disabled = on;
+    };
+    $('s-real').addEventListener('change', () => { saved.realCorners = $('s-real').checked; save(); drawReal(); });
+    drawReal();
     document.querySelectorAll('input[name="s-count"]').forEach((r) => r.addEventListener('change', () => {
       saved.count = radio('s-count');
       save();
       fillCounts();
+      drawReal();
     }));
 
     function lettersInto(target, targets) {
@@ -804,6 +820,15 @@
         saved.cornerLetters = corners;
         saved.edgeLetters = edges;
       } else {
+        if (saved.realCorners) {
+          // as in real solves (3,000 random scrambles: 8 unsolved corners 71%, 7 24%, 6 4.5%, 5 0.6%); parity half the time
+          const r = Math.random();
+          const c = r < 0.71 ? 8 : r < 0.95 ? 7 : r < 0.995 ? 6 : 5;
+          const odd = Math.random() < 0.5;
+          try { saved.scramble = drillScramble({ corners: c, edges: odd ? 2 : 0, parity: odd ? 'always' : 'never' }).scramble; } catch (e) { $('s-error').textContent = e.message; return; }
+          saved.showMemo = false; saved.showMoves = false; save();
+          return;
+        }
         if (!possible(corners, edges)) { $('s-error').textContent = 'Choose at least one piece.'; return; }
         const parity = $('s-parity-mode').value;
         if (parity === 'always' && !parityPossible(corners, edges)) { $('s-error').textContent = 'Parity needs at least 2 corners and 2 edges unsolved.'; return; }

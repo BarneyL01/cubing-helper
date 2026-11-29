@@ -4,7 +4,7 @@
 // wrong place or twisted), on that first letter. breakQuestions() is DOM-free and checked by
 // log/2026-11-20-cycle-break-check.mjs.
 import { cornerMemoFrom, scrambledState } from './bld-memo.js';
-import { drillScramble } from './bld-drill.js?v=4';
+import { drillScramble } from './bld-drill.js?v=5';
 import { bldCorners } from '../data/bld.js';
 import { faceOf } from './cube-sim.js';
 import { rotatableCube } from './cube-rotatable.js?v=3';
