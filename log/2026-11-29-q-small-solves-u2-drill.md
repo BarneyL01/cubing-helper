@@ -15,3 +15,10 @@
   the buffer and the letters. Scrambles from `js/three-style-trainer.js`; checked by `log/2026-11-29-u2-drill-check.mjs`
   (1,321 scrambles over every filter and pair count: memo = the pairs, U2 commutators solve them).
 - Later the same day: explanation page `3x3/bld/u2-family.html` (Any pair section, "U2 family"): why it works (Orozco's base vs the U2 base, see-through cubes), the three bases (B → D → O / H / L; D picks the bottom spot as in Orozco), I → U worked example with pictures, all 126 pairs grouped by setup length (pair rows with 'now N · saves N'), link to the drill. The drill links back.
+- Two sets (owner chose helper Q + U2 over Orozco B + U2): `data/q-u2-pairs.js` from `log/2026-11-29-q-u2.mjs --write`: one
+  commutator per ordered pair, the shorter of helper Q `[U F U' , B^k]` (x' y' view) and U2 `[R D^k R' , U2]` with any-face
+  setups up to 4 (U2 214 pairs, Q 164; setups 0/1/2/3/4 = 6/60/228/66/18; against now: 170 shorter, 126 same, 82 longer).
+  Measured before choosing (corner moves per solve): B + U2 38.0, Q + U2 37.7, now 39.0. Planner `js/q-u2-plan.js` (twisted
+  corners letter by letter, odd last letter plain Orozco + Ra): 3,000 / 3,000 whole solves. Blind drills corner method
+  "Two sets: helper Q + U2" (`?corners=qu2`, moves table with set and commutator, links to the pair). U2 family page section
+  "Two sets" (`#two-sets`): all 378 pairs by first letter, `#two-XY` opens that pair.

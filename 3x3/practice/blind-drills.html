@@ -116,6 +116,7 @@
           <label><input type="radio" name="s-method" value="orozcoD" /> Orozco with helper D</label>
           <label><input type="radio" name="s-method" value="orozcoQ" /> Orozco with helper Q (x' y')</label>
           <label><input type="radio" name="s-method" value="four" /> Four helpers (B, D, F, K)</label>
+          <label><input type="radio" name="s-method" value="qu2" /> Two sets: helper Q + U2</label>
         </fieldset>
         <fieldset id="s-four" hidden>
           <legend>Four helpers: corner pairs</legend>
@@ -240,6 +241,7 @@
     import { orozcoPPlan } from '../../js/orozco-p.js?v=3';
     import { orozcoDPlan } from '../../js/orozco-d.js?v=1';
     import { orozcoQPlan } from '../../js/orozco-q.js?v=1';
+    import { qU2Plan } from '../../js/q-u2-plan.js?v=1';
     import { fourHelperPlan, fourHelperScramble, DEFAULT_FOUR } from '../../js/four-helper-drill.js?v=2';
     import { drillScramble, drillScrambleLetters, possible, parityPossible, randomLetter, randomLetters, MAX_CORNERS, MAX_EDGES, MAX_CORNER_LETTERS, MAX_EDGE_LETTERS } from '../../js/bld-drill.js?v=4';
     import { letterPairs } from '../../data/letter-pairs.js?v=3';
@@ -259,11 +261,12 @@
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
     // links from other pages: ?mode=solve&corners=orozcoP
-    { const q = new URLSearchParams(location.search); if (q.get('mode')) saved.mode = q.get('mode'); if (['op', 'orozco', 'orozcoP', 'orozcoD', 'orozcoQ', 'four'].includes(q.get('corners'))) saved.cornerMethod = q.get('corners'); }
+    { const q = new URLSearchParams(location.search); if (q.get('mode')) saved.mode = q.get('mode'); if (['op', 'orozco', 'orozcoP', 'orozcoD', 'orozcoQ', 'four', 'qu2'].includes(q.get('corners'))) saved.cornerMethod = q.get('corners'); }
     // memo from C (Orozco and Orozco with helper P) or from E (Old Pochmann); the plan for the chosen method
-    const fromC = () => ['orozco', 'orozcoP', 'orozcoD', 'orozcoQ', 'four'].includes(saved.cornerMethod);
+    const fromC = () => ['orozco', 'orozcoP', 'orozcoD', 'orozcoQ', 'four', 'qu2'].includes(saved.cornerMethod);
+    const isQU2 = () => saved.cornerMethod === 'qu2';
     const isFour = () => saved.cornerMethod === 'four';
-    const cornerPlan = (state) => (isFour() ? fourHelperPlan(state) : saved.cornerMethod === 'orozcoP' ? orozcoPPlan(state) : saved.cornerMethod === 'orozcoD' ? orozcoDPlan(state) : saved.cornerMethod === 'orozcoQ' ? orozcoQPlan(state) : orozcoCornerPlan(state));
+    const cornerPlan = (state) => (isQU2() ? qU2Plan(state) : isFour() ? fourHelperPlan(state) : saved.cornerMethod === 'orozcoP' ? orozcoPPlan(state) : saved.cornerMethod === 'orozcoD' ? orozcoDPlan(state) : saved.cornerMethod === 'orozcoQ' ? orozcoQPlan(state) : orozcoCornerPlan(state));
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
     const COLOURS = { U: '#ffffff', D: '#ffd500', F: '#009b48', B: '#0046ad', R: '#b71234', L: '#ff5800' };
     const PIECE = {
@@ -565,6 +568,41 @@
       }
       table.querySelectorAll('code').forEach((c) => { c.style.whiteSpace = 'normal'; }); // long commutators wrap on a phone
     }
+    // Two sets (helper Q + U2): one row per pair, which set, the commutator as done (Q: with x' y' around it)
+    function qu2Table(id, plan) {
+      const table = $(id);
+      table.replaceChildren();
+      table.createCaption().textContent = 'Corners (two sets: helper Q + U2)';
+      const head = table.createTHead().insertRow();
+      ['#', 'Pair', 'Set', 'Moves'].forEach((h) => head.appendChild(el('th', null, h)));
+      const body = table.createTBody();
+      plan.steps.forEach((t, i) => {
+        const tr = body.insertRow();
+        tr.appendChild(el('td', 'bld-muted', String(i + 1)));
+        const th = el('th', 'bld-letter');
+        if (t.kind === 'pair') { const a = el('a', null, t.letters); a.href = `../bld/u2-family.html#two-${t.letters}`; th.appendChild(a); } else th.textContent = t.letters;
+        tr.appendChild(th);
+        const td = el('td');
+        if (t.kind === 'pair') {
+          tr.appendChild(el('td', 'bld-piece', t.set === 'Q' ? 'helper Q' : 'U2'));
+          td.append(el('code', null, [t.rotation, t.notationSeen, t.rotationBack].filter(Boolean).join(' ')));
+          td.append(el('div', 'bld-note', `${t.count} moves`));
+        } else if (t.kind === 'odd') {
+          tr.appendChild(el('td', 'bld-piece', 'last letter: plain Orozco'));
+          if (t.notation) td.append(el('code', null, t.notation));
+        } else {
+          tr.appendChild(el('td', 'bld-piece', 'one corner: plain Orozco, letter by letter'));
+          t.parts.forEach((p) => { if (p.notation) td.append(el('div', null, `${p.letter}: `), el('code', null, p.notation)); });
+        }
+        tr.appendChild(td);
+      });
+      if (plan.parity) {
+        const tr = body.insertRow();
+        tr.append(el('td'), el('th', 'bld-letter', 'Parity'), el('td', 'bld-muted', 'odd corners'));
+        const td = el('td'); td.append(el('code', null, plan.parityAlg)); tr.appendChild(td);
+      }
+      table.querySelectorAll('code').forEach((c) => { c.style.whiteSpace = 'normal'; });
+    }
     function orozcoTable(id, oz) {
       const table = $(id);
       table.replaceChildren();
@@ -729,7 +767,9 @@
       const oz = orozco ? cornerPlan(plan.state) : null;
       const cornerTargets = orozco ? oz.targets : plan.corners;
       lettersInto($('s-corner-letters'), cornerTargets);
-      $('s-corner-from').textContent = isFour()
+      $('s-corner-from').textContent = isQU2()
+        ? `Two sets: memo from C; each pair is helper Q (x' y' first, y x after) or the U2 family, whichever is shorter.${oz.parity ? ' Odd number: last letter the plain Orozco way, then the Ra-perm.' : ''}`
+        : isFour()
         ? `Four helpers: memo from C, each pair by the picking rule (Pair lookup).${oz.parity ? ' Odd number: last letter the plain Orozco way, then the Ra-perm.' : ''}`
         : orozco
         ? (saved.cornerMethod === 'orozcoP' ? `Orozco with helper P: memo from C; P, K, V are the helper.${oz.parity ? ' Odd number: last letter the plain Orozco way, then the Ra-perm.' : ''}` : saved.cornerMethod === 'orozcoD' ? `Orozco with helper D: memo from C; D, F, I are the helper.${oz.parity ? ' Odd number: last letter the plain Orozco way, then the Ra-perm.' : ''}` : saved.cornerMethod === 'orozcoQ' ? `Orozco with helper Q: memo from C; Q, B, N are the helper. Rotate x' y' before the first letter, do every letter as written (as you see the cube), rotate back y x at the end.${oz.parity ? ' Odd number: rotate back before the last letter, do it the plain Orozco way, then the Ra-perm.' : ''}` : `Orozco: memo from C (UFR); B, N, Q are the helper.${oz.parity ? ' Odd number: Ra-perm at the end.' : ''}`)
@@ -738,7 +778,8 @@
       $('s-corner-count').textContent = `${cornerTargets.length} targets`;
       $('s-parity').textContent = plan.parity ? 'Odd number of edge targets: parity after the edges.' : 'Even number of edge targets: no parity.';
       movesTable('s-edge-moves', 'Edges', plan.edges, plan.parity);
-      if (isFour()) fourTable('s-corner-moves', oz);
+      if (isQU2()) qu2Table('s-corner-moves', oz);
+      else if (isFour()) fourTable('s-corner-moves', oz);
       else if (orozco) orozcoTable('s-corner-moves', oz);
       else movesTable('s-corner-moves', 'Corners (Old Pochmann)', plan.corners, false);
       $('s-memo').hidden = !saved.showMemo;
@@ -783,7 +824,7 @@
       save();
       showScramble();
     }));
-    setRadio('s-method', ['orozco', 'orozcoP', 'orozcoD', 'orozcoQ', 'four'].includes(saved.cornerMethod) ? saved.cornerMethod : 'op');
+    setRadio('s-method', ['orozco', 'orozcoP', 'orozcoD', 'orozcoQ', 'four', 'qu2'].includes(saved.cornerMethod) ? saved.cornerMethod : 'op');
     document.querySelectorAll('input[name="s-method"]').forEach((r) => r.addEventListener('change', () => {
       saved.cornerMethod = radio('s-method');
       save();

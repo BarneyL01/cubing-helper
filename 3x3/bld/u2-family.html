@@ -62,6 +62,13 @@
     <p id="u2-stats"></p>
     <div id="u2-groups"></div>
 
+    <h2 class="section-heading" id="two-sets" data-short="Two sets">Two sets: helper Q + U2</h2>
+    <p>Every corner pair with one commutator from <a href="orozco-q.html">helper Q</a> or the U2 family, whichever is
+      shorter (setups of any face, up to 4 moves). Helper Q pairs: x' y', the commutator as written, y x. Practise whole
+      solves this way in Blind drills › Small solves, "Corners solved with: Two sets".</p>
+    <p class="bld-note" id="two-stats"></p>
+    <div id="two-groups"></div>
+
     <h2 class="section-heading" id="practise" data-short="Practise">Practise</h2>
     <p>Small corner solves made only of these pairs, filtered by setup length:</p>
     <div class="rec-controls"><a class="rec-btn rec-btn-primary" href="../practice/blind-drills.html?mode=u2">Blind drills › U2 pairs</a></div>
@@ -70,6 +77,8 @@
   <script type="module">
     import { u2Pairs } from '../../data/u2-pairs.js?v=1';
     import { coreFigure, pairRow } from '../../js/three-style-page.js?v=18';
+    import { qU2Pairs } from '../../data/q-u2-pairs.js?v=1';
+    import { viewOf } from '../../js/which-group.js?v=3';
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html !== undefined) n.innerHTML = html; return n; };
     $('u2-why').append(
@@ -89,6 +98,22 @@
       d.addEventListener('toggle', () => { if (d.open) fill(); });
       if (d.open) fill();
       $('u2-groups').append(d);
+    }
+    // two sets: all 378 pairs by 1st letter
+    {
+      const n = (f) => qU2Pairs.filter(f).length;
+      $('two-stats').textContent = `378 pairs: U2 ${n((e) => e.set === 'U2')}, helper Q ${n((e) => e.set === 'Q')}. Against what you use now: ${n((e) => e.count < e.now)} shorter, ${n((e) => e.count === e.now)} the same, ${n((e) => e.count > e.now)} longer. Checked on 3,000 whole solves.`;
+      const firsts = [...new Set(qU2Pairs.map((e) => e.first))].sort();
+      const want = location.hash.startsWith('#two-') ? location.hash.slice(5) : '';
+      for (const f of firsts) {
+        const list = qU2Pairs.filter((e) => e.first === f);
+        const d = el('details', 'ts-core');
+        d.append(el('summary', null, `<span><strong>${f} …</strong><span class="ts-sum-base bld-muted">${list.length} pairs · U2 ${list.filter((e) => e.set === 'U2').length}, Q ${list.filter((e) => e.set === 'Q').length}</span></span>`));
+        const fill = () => { if (d.children.length > 1) return; for (const e of list) { const r = pairRow({ ...e, view: viewOf(e) }); r.id = `two-${e.pair}`; r.querySelector('.ts-pair-name').after(el('span', 'wr-moved', `${e.set === 'Q' ? 'helper Q' : 'U2'} · now ${e.now}`)); d.append(r); } };
+        d.addEventListener('toggle', () => { if (d.open) fill(); });
+        $('two-groups').append(d);
+        if (want && want[0] === f) { d.open = true; fill(); const r = document.getElementById(`two-${want}`); if (r) { r.open = true; setTimeout(() => r.scrollIntoView(), 300); } }
+      }
     }
   </script>
 </body>
