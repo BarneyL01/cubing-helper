@@ -38,6 +38,7 @@
       <button type="button" class="drill-mode" data-mode="solve">Small solves</button>
       <button type="button" class="drill-mode" data-mode="tstyle">3-Style</button>
       <button type="button" class="drill-mode" data-mode="cbreak">Cycle breaks</button>
+      <button type="button" class="drill-mode" data-mode="u2">U2 pairs</button>
     </div>
 
     <!-- 1. Letter scheme -->
@@ -113,6 +114,7 @@
           <label><input type="radio" name="s-method" value="orozco" /> Orozco</label>
           <label><input type="radio" name="s-method" value="orozcoP" /> Orozco with helper P</label>
           <label><input type="radio" name="s-method" value="orozcoD" /> Orozco with helper D</label>
+          <label><input type="radio" name="s-method" value="orozcoQ" /> Orozco with helper Q (x' y')</label>
           <label><input type="radio" name="s-method" value="four" /> Four helpers (B, D, F, K)</label>
         </fieldset>
         <fieldset id="s-four" hidden>
@@ -196,6 +198,13 @@
       <div id="cb-drill"></div>
     </section>
 
+    <section class="drill" id="drill-u2" hidden>
+      <h2 class="section-heading" id="u2-pairs" data-short="U2 pairs">U2 pairs</h2>
+      <p class="drill-how">Small corner solves made only of U2-family pairs. Set up the scramble, solve the corners blind with
+        the U2 commutators, then check.</p>
+      <div id="u2-drill"></div>
+    </section>
+
     <!-- 3. Memo -->
     <section class="drill" id="drill-memo" hidden>
       <h2 class="section-heading" id="memo">Holding the memo</h2>
@@ -230,11 +239,13 @@
     import { orozcoCornerPlan } from '../../js/orozco.js?v=2';
     import { orozcoPPlan } from '../../js/orozco-p.js?v=3';
     import { orozcoDPlan } from '../../js/orozco-d.js?v=1';
+    import { orozcoQPlan } from '../../js/orozco-q.js?v=1';
     import { fourHelperPlan, fourHelperScramble, DEFAULT_FOUR } from '../../js/four-helper-drill.js?v=2';
     import { drillScramble, drillScrambleLetters, possible, parityPossible, randomLetter, randomLetters, MAX_CORNERS, MAX_EDGES, MAX_CORNER_LETTERS, MAX_EDGE_LETTERS } from '../../js/bld-drill.js?v=4';
     import { letterPairs } from '../../data/letter-pairs.js?v=3';
     import { mountThreeStyleDrill } from '../../js/three-style-drill.js?v=4';
     import { mountCycleBreak } from '../../js/cycle-break-drill.js?v=1';
+    import { mountU2Drill } from '../../js/u2-drill.js?v=1';
     import { bldEdges, bldCorners, BLD_PARITY } from '../../data/bld.js';
 
     const $ = (id) => document.getElementById(id);
@@ -248,11 +259,11 @@
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
     // links from other pages: ?mode=solve&corners=orozcoP
-    { const q = new URLSearchParams(location.search); if (q.get('mode')) saved.mode = q.get('mode'); if (['op', 'orozco', 'orozcoP', 'orozcoD', 'four'].includes(q.get('corners'))) saved.cornerMethod = q.get('corners'); }
+    { const q = new URLSearchParams(location.search); if (q.get('mode')) saved.mode = q.get('mode'); if (['op', 'orozco', 'orozcoP', 'orozcoD', 'orozcoQ', 'four'].includes(q.get('corners'))) saved.cornerMethod = q.get('corners'); }
     // memo from C (Orozco and Orozco with helper P) or from E (Old Pochmann); the plan for the chosen method
-    const fromC = () => ['orozco', 'orozcoP', 'orozcoD', 'four'].includes(saved.cornerMethod);
+    const fromC = () => ['orozco', 'orozcoP', 'orozcoD', 'orozcoQ', 'four'].includes(saved.cornerMethod);
     const isFour = () => saved.cornerMethod === 'four';
-    const cornerPlan = (state) => (isFour() ? fourHelperPlan(state) : saved.cornerMethod === 'orozcoP' ? orozcoPPlan(state) : saved.cornerMethod === 'orozcoD' ? orozcoDPlan(state) : orozcoCornerPlan(state));
+    const cornerPlan = (state) => (isFour() ? fourHelperPlan(state) : saved.cornerMethod === 'orozcoP' ? orozcoPPlan(state) : saved.cornerMethod === 'orozcoD' ? orozcoDPlan(state) : saved.cornerMethod === 'orozcoQ' ? orozcoQPlan(state) : orozcoCornerPlan(state));
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
     const COLOURS = { U: '#ffffff', D: '#ffd500', F: '#009b48', B: '#0046ad', R: '#b71234', L: '#ff5800' };
     const PIECE = {
@@ -265,7 +276,8 @@
     // ---- mode switch
     const tsDrill = mountThreeStyleDrill(document.getElementById('ts-drill'));
     const cbDrill = mountCycleBreak(document.getElementById('cb-drill'), { colours: COLOURS });
-    const SECTIONS = { letters: 'drill-letters', trace: 'drill-scramble', memo: 'drill-memo', solve: 'drill-scramble', tstyle: 'drill-3style', cbreak: 'drill-cbreak' };
+    const u2Drill = mountU2Drill(document.getElementById('u2-drill'), { colours: COLOURS });
+    const SECTIONS = { letters: 'drill-letters', trace: 'drill-scramble', memo: 'drill-memo', solve: 'drill-scramble', tstyle: 'drill-3style', cbreak: 'drill-cbreak', u2: 'drill-u2' };
     function setMode(mode) {
       if (mode !== 'letters' && typeof lStop === 'function') lStop();
       if (mode !== 'trace') endSteps();
@@ -277,6 +289,7 @@
       $(SECTIONS[mode]).hidden = false;
       if (mode === 'trace' || mode === 'solve') showScramble();
       if (mode === 'cbreak') cbDrill.show();
+      if (mode === 'u2') u2Drill.show();
     }
     document.querySelectorAll('.drill-mode').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
@@ -555,7 +568,7 @@
     function orozcoTable(id, oz) {
       const table = $(id);
       table.replaceChildren();
-      table.createCaption().textContent = saved.cornerMethod === 'orozcoP' ? 'Corners (Orozco with helper P)' : saved.cornerMethod === 'orozcoD' ? 'Corners (Orozco with helper D)' : 'Corners (Orozco)';
+      table.createCaption().textContent = saved.cornerMethod === 'orozcoP' ? 'Corners (Orozco with helper P)' : saved.cornerMethod === 'orozcoD' ? 'Corners (Orozco with helper D)' : saved.cornerMethod === 'orozcoQ' ? "Corners (helper Q: x' y' first, moves as seen; y x before an odd last letter)" : 'Corners (Orozco)';
       const head = table.createTHead().insertRow();
       ['#', 'Letter', 'How', 'Moves'].forEach((h) => head.appendChild(el('th', null, h)));
       const body = table.createTBody();
@@ -566,13 +579,14 @@
         const a = el('a', null, t.letter);
         if (saved.cornerMethod === 'orozcoP' && !t.how.startsWith('orozco')) a.href = '../bld/orozco-p.html#letters';
         else if (saved.cornerMethod === 'orozcoD' && !t.how.startsWith('orozco')) a.href = '../bld/orozco-d.html#letters';
+        else if (saved.cornerMethod === 'orozcoQ' && !t.how.startsWith('orozco')) a.href = `../bld/orozco-q.html#letter-${t.letter}`;
         else if (!'BNQ'.includes(t.letter)) a.href = `../bld/orozco.html#corner-${t.letter}`;
         th.appendChild(a);
         tr.appendChild(th);
         tr.appendChild(el('td', 'bld-piece', HOW[t.how]));
         const td = el('td');
         if (t.notation) td.append(el('code', null, t.notation));
-        if (t.moves && t.moves !== t.notation) td.append(el('div', 'bld-note', t.moves));
+        if (t.moves && t.moves !== t.notation && !(saved.cornerMethod === 'orozcoQ' && !t.how.startsWith('orozco'))) td.append(el('div', 'bld-note', t.moves)); // helper Q: the held moves would confuse the seen form
         tr.appendChild(td);
       });
       if (oz.parity) {
@@ -718,7 +732,7 @@
       $('s-corner-from').textContent = isFour()
         ? `Four helpers: memo from C, each pair by the picking rule (Pair lookup).${oz.parity ? ' Odd number: last letter the plain Orozco way, then the Ra-perm.' : ''}`
         : orozco
-        ? (saved.cornerMethod === 'orozcoP' ? `Orozco with helper P: memo from C; P, K, V are the helper.${oz.parity ? ' Odd number: last letter the plain Orozco way, then the Ra-perm.' : ''}` : saved.cornerMethod === 'orozcoD' ? `Orozco with helper D: memo from C; D, F, I are the helper.${oz.parity ? ' Odd number: last letter the plain Orozco way, then the Ra-perm.' : ''}` : `Orozco: memo from C (UFR); B, N, Q are the helper.${oz.parity ? ' Odd number: Ra-perm at the end.' : ''}`)
+        ? (saved.cornerMethod === 'orozcoP' ? `Orozco with helper P: memo from C; P, K, V are the helper.${oz.parity ? ' Odd number: last letter the plain Orozco way, then the Ra-perm.' : ''}` : saved.cornerMethod === 'orozcoD' ? `Orozco with helper D: memo from C; D, F, I are the helper.${oz.parity ? ' Odd number: last letter the plain Orozco way, then the Ra-perm.' : ''}` : saved.cornerMethod === 'orozcoQ' ? `Orozco with helper Q: memo from C; Q, B, N are the helper. Rotate x' y' before the first letter, do every letter as written (as you see the cube), rotate back y x at the end.${oz.parity ? ' Odd number: rotate back before the last letter, do it the plain Orozco way, then the Ra-perm.' : ''}` : `Orozco: memo from C (UFR); B, N, Q are the helper.${oz.parity ? ' Odd number: Ra-perm at the end.' : ''}`)
         : 'Old Pochmann: memo from E (UBL).';
       $('s-edge-count').textContent = `${plan.edges.length} targets`;
       $('s-corner-count').textContent = `${cornerTargets.length} targets`;
@@ -769,7 +783,7 @@
       save();
       showScramble();
     }));
-    setRadio('s-method', ['orozco', 'orozcoP', 'orozcoD', 'four'].includes(saved.cornerMethod) ? saved.cornerMethod : 'op');
+    setRadio('s-method', ['orozco', 'orozcoP', 'orozcoD', 'orozcoQ', 'four'].includes(saved.cornerMethod) ? saved.cornerMethod : 'op');
     document.querySelectorAll('input[name="s-method"]').forEach((r) => r.addEventListener('change', () => {
       saved.cornerMethod = radio('s-method');
       save();
