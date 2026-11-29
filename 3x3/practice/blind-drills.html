@@ -107,10 +107,12 @@
             <option value="any">Sometimes</option><option value="always">Always</option><option value="never">Never</option>
           </select></label>
           <p class="bld-note" id="s-parity-hint"></p>
-          <label id="s-real-pick"><input type="checkbox" id="s-real" /> Corners like a real solve</label>
-          <p class="bld-note" id="s-real-hint" hidden>Each new scramble: 8 corners unsolved most of the time (7, sometimes 6, as in real
-            solves), parity half the time (then two edges are swapped as well), twists as they come. The Corners, Edges and Parity
-            settings above are not used.</p>
+          <label id="s-real-pick">Scramble <select id="s-real" style="max-width:100%">
+            <option value="set">Numbers above</option>
+            <option value="corners">Real-solve corners</option>
+            <option value="whole">Whole cube</option>
+          </select></label>
+          <p class="bld-note" id="s-real-hint" hidden></p>
         </fieldset>
         <fieldset>
           <legend>Corners solved with</legend>
@@ -240,7 +242,7 @@
     import { rotatableCube } from '../../js/cube-rotatable.js?v=3';
     import { mountViewToggle } from '../../js/view-toggle.js';
     import { solvedCube } from '../../js/cube-sim.js';
-    import { bldPlan } from '../../js/bld-memo.js';
+    import { bldPlan, randomScramble } from '../../js/bld-memo.js';
     import { orozcoCornerPlan } from '../../js/orozco.js?v=2';
     import { orozcoPPlan } from '../../js/orozco-p.js?v=3';
     import { orozcoDPlan } from '../../js/orozco-d.js?v=1';
@@ -270,6 +272,7 @@
     const fromC = () => ['orozco', 'orozcoP', 'orozcoD', 'orozcoQ', 'four', 'qu2'].includes(saved.cornerMethod);
     const isQU2 = () => saved.cornerMethod === 'qu2';
     const isFour = () => saved.cornerMethod === 'four';
+    let redrawReal = () => {}; // set once the scramble-kind control is wired up
     const cornerPlan = (state) => (isQU2() ? qU2Plan(state) : isFour() ? fourHelperPlan(state) : saved.cornerMethod === 'orozcoP' ? orozcoPPlan(state) : saved.cornerMethod === 'orozcoD' ? orozcoDPlan(state) : saved.cornerMethod === 'orozcoQ' ? orozcoQPlan(state) : orozcoCornerPlan(state));
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
     const COLOURS = { U: '#ffffff', D: '#ffd500', F: '#009b48', B: '#0046ad', R: '#b71234', L: '#ff5800' };
@@ -466,6 +469,7 @@
       if (isFour()) $('s-count-legend').textContent = 'Unsolved edges and parity';
       // parity = an odd number of letters; by letters you pick that with the counts
       $('s-parity-pick').hidden = byLetters();
+      redrawReal();
       $('s-parity-mode').value = ['always', 'never'].includes(saved.parityMode) ? saved.parityMode : 'any';
       $('s-parity-hint').textContent = byLetters()
         ? 'Parity: pick an odd number of corner and edge letters (both odd).'
@@ -485,15 +489,22 @@
     $('s-twist-mode').addEventListener('change', () => { saved.four = { ...four(), twists: $('s-twist-mode').value }; save(); });
     fillCounts();
     // corners like a real solve: ignores the counts and parity settings (pieces mode only)
+    const REAL_HINT = {
+      corners: 'Each new scramble: 8 corners unsolved most of the time (7, sometimes 6, as in real solves), parity half the time (then two edges are swapped as well), twists as they come. The Corners, Edges and Parity settings above are not used.',
+      whole: 'Each new scramble is 25 random face turns, as in a real solve: corners and edges both scrambled. Most of the time all 8 corners and most edges are unsolved, but not always; parity about half the time, twists and flips as they come. The Corners, Edges and Parity settings above are not used.',
+    };
+    if (!saved.scrambleKind) saved.scrambleKind = saved.realCorners ? 'corners' : 'set';
     const drawReal = () => {
-      const on = !!saved.realCorners && !byLetters();
-      $('s-real').checked = !!saved.realCorners;
-      $('s-real-pick').hidden = byLetters();
+      const on = saved.scrambleKind !== 'set' && !byLetters() && !isFour();
+      $('s-real').value = saved.scrambleKind;
+      $('s-real-hint').textContent = REAL_HINT[saved.scrambleKind] || '';
+      $('s-real-pick').hidden = byLetters() || isFour();
       $('s-real-hint').hidden = !on;
       ['s-corners-pick', 's-parity-pick'].forEach((id) => { $(id).style.opacity = on ? 0.45 : ''; });
       $('s-edges').disabled = on; $('s-corners').disabled = on; $('s-parity-mode').disabled = on;
     };
-    $('s-real').addEventListener('change', () => { saved.realCorners = $('s-real').checked; save(); drawReal(); });
+    redrawReal = drawReal;
+    $('s-real').addEventListener('change', () => { saved.scrambleKind = $('s-real').value; saved.realCorners = saved.scrambleKind === 'corners'; save(); drawReal(); });
     drawReal();
     document.querySelectorAll('input[name="s-count"]').forEach((r) => r.addEventListener('change', () => {
       saved.count = radio('s-count');
@@ -820,7 +831,12 @@
         saved.cornerLetters = corners;
         saved.edgeLetters = edges;
       } else {
-        if (saved.realCorners) {
+        if (saved.scrambleKind === 'whole') {
+          saved.scramble = randomScramble(25);
+          saved.showMemo = false; saved.showMoves = false; save();
+          return;
+        }
+        if (saved.scrambleKind === 'corners') {
           // as in real solves (3,000 random scrambles: 8 unsolved corners 71%, 7 24%, 6 4.5%, 5 0.6%); parity half the time
           const r = Math.random();
           const c = r < 0.71 ? 8 : r < 0.95 ? 7 : r < 0.995 ? 6 : 5;
