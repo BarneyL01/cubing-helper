@@ -1,11 +1,13 @@
 // Letter-pair words for blindfolded memo (Speffz letters A-X). Rewritten 2026-11-19 to the owner's sound rules:
-//   - the word starts with the 1st letter: X = "sh", J = "y", Q = "qu", C = a hard c spelled C, G = a hard g;
+//   - the word starts with the 1st letter: X = "sh", J = "y" or "j" (owner, 2026-11-30), Q = "qu", C = a hard c spelled C, G = a hard g;
 //   - one word: the 2nd letter is the first and only clear consonant after the start (beak = BK, shed = XD);
 //   - two words when the 2nd letter is C, Q or a vowel (or no one-word fits): the 2nd word starts with the 2nd letter
 //     (shark cage = XC, quail egg -> quirky eagle = QE); never two words for K;
 //   - a vowel 2nd letter as one word only when there is no other consonant (bee, see, pee);
 //   - avoid ph, th, ng, x and soft c / g where they decide a letter; well-known initials keep their letters (PJ, UFO);
-//   - vivid things; suggestive or toilet humour is fine, nothing outright NSFW (owner, 2026-11-19); no people or characters.
+//   - vivid things; suggestive or toilet humour is fine, nothing outright NSFW (owner, 2026-11-19);
+//   - names and abbreviations the owner knows well are fine (owner, 2026-11-30: Annie, John, Don Quixote, IT, GP, CS ...).
+//     The suggestions below predate that and use no people; the owner's own words are in the Letter-pair words spreadsheet.
 // One word or phrase per ordered pair of different letters (24 x 23 = 552).
 // Checked by log/2026-11-19-letter-pairs-check.mjs.
 export const letterPairs = {
