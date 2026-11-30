@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trace check — Cubing Helper</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../../css/style.css?v=4" />
+  <link rel="stylesheet" href="../../css/trace-check.css?v=1" />
+  <script type="module" src="../../js/site-chrome.js?v=25"></script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../../index.html">Cubing Helper</a>
+  </header>
+
+  <main>
+    <h1>Trace check</h1>
+    <p class="subtitle">Type your own trace for a scramble. The checker runs it on the cube and names the first mistake.
+      Edges are traced from U (M2), corners from C (Orozco and the four-helper rule).</p>
+
+    <h2 class="section-heading" id="check" data-short="Check">Check my trace</h2>
+    <div class="tc-mode" role="group" aria-label="Scramble">
+      <label><input type="radio" name="tc-mode" value="live" /> Scramble on this page</label>
+      <label><input type="radio" name="tc-mode" value="blank" /> A real cube (no scramble)</label>
+    </div>
+
+    <section class="practice-panel" id="tc-scramble-panel">
+      <div class="practice-scramble">
+        <code id="scramble"></code>
+        <div class="practice-actions">
+          <button type="button" id="new-scramble" class="btn primary">New scramble</button>
+          <button type="button" id="own-toggle" class="btn" aria-expanded="false" aria-controls="own-form">Use my own scramble</button>
+          <button type="button" id="previous-scramble" class="btn" hidden>← Previous scramble</button>
+        </div>
+        <form id="own-form" class="practice-own" hidden>
+          <label for="own-input">Scramble (face turns only: R L U D F B, with ' or 2)</label>
+          <div class="practice-own-row">
+            <input id="own-input" type="text" autocomplete="off" spellcheck="false" placeholder="R U R' U' …" />
+            <button type="submit" class="btn primary">Use</button>
+          </div>
+          <p id="own-error" class="practice-error" hidden></p>
+        </form>
+      </div>
+      <figure class="practice-net">
+        <div id="net"></div>
+        <figcaption>
+          <label for="scheme">Hold</label>
+          <select id="scheme">
+            <option value="wca">White top, green front (WCA)</option>
+            <option value="yellow">Yellow top, green front</option>
+          </select>
+        </figcaption>
+      </figure>
+    </section>
+
+    <div class="tc-fields">
+      <label class="tc-field">Edge letters <span class="bld-muted">(from U)</span>
+        <input id="f-edges" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. AB DQ R" />
+        <span class="tc-echo" id="e-edges"></span></label>
+      <label class="tc-field">Corner letters <span class="bld-muted">(from C)</span>
+        <input id="f-corners" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. TH OW" />
+        <span class="tc-echo" id="e-corners"></span></label>
+      <label class="tc-field">Corners twisted in place <span class="bld-muted">(optional: the letter where white/yellow is)</span>
+        <input id="f-twists" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        <span class="tc-echo" id="e-twists"></span></label>
+      <label class="tc-field">Edges flipped in place <span class="bld-muted">(optional: either letter)</span>
+        <input id="f-flips" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        <span class="tc-echo" id="e-flips"></span></label>
+      <div class="tc-parity" role="group" aria-labelledby="parity-label">
+        <span id="parity-label">Parity?</span>
+        <button type="button" class="btn tc-toggle" id="parity-yes" aria-pressed="false">Yes</button>
+        <button type="button" class="btn tc-toggle" id="parity-no" aria-pressed="false">No</button>
+      </div>
+      <button type="button" class="btn" id="clear-trace">Clear the letters</button>
+    </div>
+
+    <h3 class="tc-sub">Coverage and parity</h3>
+    <p class="bld-note" id="ws-blank-note" hidden>Tap a tile for a piece that is solved on your cube. Letters you type cover their pieces.</p>
+    <div class="tc-ws">
+      <div class="tc-ws-block">
+        <p class="tc-line" id="ws-corners-line"></p>
+        <div class="tc-tiles tc-tiles-c" id="ws-corners"></div>
+        <p class="tc-line" id="ws-corners-count"></p>
+      </div>
+      <div class="tc-ws-block">
+        <p class="tc-line" id="ws-edges-line"></p>
+        <div class="tc-tiles tc-tiles-e" id="ws-edges"></div>
+        <p class="tc-line" id="ws-edges-count"></p>
+      </div>
+    </div>
+    <p class="bld-note">Targets = unsolved pieces (the buffer's piece always counts) − 1 + cycle breaks. A piece you list as twisted or flipped takes 2 off.</p>
+    <p class="tc-line tc-parity-line" id="ws-parity"></p>
+    <p class="bld-note">Parity is read from this count. It does not change the trace. Do not retrace.
+      Parity moves: <a href="../bld/m2.html#bld-parity">M2 parity</a> · <a href="../bld/orozco.html#parity">Orozco parity</a>.</p>
+
+    <div id="tc-check-part">
+      <button type="button" class="btn primary tc-check-btn" id="check-btn">Check my trace</button>
+      <div class="tc-result" id="result" aria-live="polite"></div>
+    </div>
+
+    <h2 class="section-heading" id="drill" data-short="Find the mistake">Find the mistake</h2>
+    <p class="subtitle">A trace with exactly one mistake. Tap where it goes wrong, then pick the kind of mistake.</p>
+    <div class="tc-drill-opts">
+      <label><input type="checkbox" id="drill-weight" /> More of my top logged mistake</label>
+      <button type="button" class="btn primary" id="drill-new">New trace</button>
+    </div>
+    <div id="drill-box"></div>
+
+    <h2 class="section-heading" id="mistakes" data-short="Mistakes">Mistakes</h2>
+    <p class="subtitle">Every check above is logged here. Log mistakes from real solves too. Kept on this device only: export to keep a copy.</p>
+    <button type="button" class="btn primary" id="log-real">Log a mistake from a real solve</button>
+    <div class="tc-log-flow" id="log-flow" hidden></div>
+    <div id="stats"></div>
+    <div class="tc-mastery">
+      <label>Mastery target <select id="m-right"></select> of the last <select id="m-of"></select> traces correct</label>
+    </div>
+    <div class="practice-actions tc-log-actions">
+      <button type="button" class="btn" id="log-export">Export log</button>
+      <label class="btn tc-file">Import log <input type="file" id="log-import" accept="application/json,.json" /></label>
+      <button type="button" class="btn" id="log-clear">Clear log</button>
+    </div>
+    <p class="practice-error" id="log-error" hidden></p>
+    <p class="bld-note" id="log-msg"></p>
+
+    <p class="source-note">Our own tool. The checker does not compare with one stored memo: it runs your letters on the
+      scrambled cube as swaps with the buffer, so any cycle break into an unsolved piece is fine. Checked on 3,000 random
+      scrambles by <code>log/trace-checker.mjs</code>.</p>
+  </main>
+
+  <script type="module" src="../../js/trace-check-page.js?v=1"></script>
+</body>
+</html>

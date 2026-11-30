@@ -20,6 +20,10 @@ const key = (p, n) => `${p.join()}|${n.join()}`;
 const table = (rows) => Object.fromEntries(rows.map((r) => [r.letter, stickerOf(r.piece)]));
 const EDGE = table(bldEdges);
 const CORNER = table(bldCorners);
+// Letter -> its solved sticker { p, n }, for code that walks a trace on the scrambled state (js/trace-check.js).
+export const EDGE_STICKERS = EDGE;
+export const CORNER_STICKERS = CORNER;
+export const stickerKey = key;
 
 // Memo references: edges from the buffer's U sticker (DF), corners from its
 // E sticker (LUB) — "U goes to A", "E goes to V" in the notes.

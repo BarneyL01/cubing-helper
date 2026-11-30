@@ -105,7 +105,7 @@ content and drills get added as they're actually needed.
   - Home (`index.html`) is grouped by the four menu groups with one `.row-card` per
     section (icon, title, one-line description, chevron) and quick links (CFOP: OLL,
     PLL, F2L map; Blind: M2 edges, Old Pochmann, Letter pairs; Commutators: Corner
-    cycles, After 8355; Practice: Recognition, Blind drills, Blind memo, 3-Style solves, Pair drill). `.method-card` (whole
+    cycles, After 8355; Practice: Recognition, Blind drills, Blind memo, 3-Style solves, Pair drill, Trace check). `.method-card` (whole
     card clickable via its stretched link) is only used on the CFOP hub now.
 
 ## Owner preferences (learnt; apply everywhere)
@@ -335,6 +335,15 @@ built ahead of being asked for. As of 2026-10-03:
   learning commutators: 3D pictures with only the three corners coloured, part by part, why only three move, and a step
   runner (rotatable cube, each move animated, Back/Next/Play, from solved or from the case); tabs for O, H, L and K (setup); switch for three corners / whole cube in colour. `log/2026-10-27-orozco-explained.md`.
   **Pair drill** (`3x3/practice/pair-drill.html`, `js/pair-drill.js`, 2026-11-18; practice page, not yet in `MENU` when written): drills the four-helper picking rule (`docs/four-helper-picking-rule.md`, data `data/pair-rule.js`). A random pair (uniform over the filtered list); "Next step" reveals level + letter, turns (seen after the F/K rotation), where the other letter is now (+ in-between letter on level 2), its setup, then the whole commutator as seen with the rotation, count, exception note (shows `best`) and the pair's pictures (`pairRow`). Filters levels 0/1/2 (default 1, 2), helpers B/D/F/K, exceptions only; state in `cubing-helper:pair-drill`; `?pair=QT`. Step logic is DOM-free and checked for all 378 pairs by `log/2026-11-18-pair-drill-check.mjs`. See `log/2026-11-18-pair-drill.md`. **Decide mode (2026-11-19; `?mode=decide`, mode saved in the same state):** a Steps / Decide switch; Decide shows the pair and asks by buttons which letter goes into a helper's place, which helper (then the rotation) and the first turn(s) as seen (3 powers on level 1, 4 options changing one turn's power on level 2), marking each answer at once with a one-line reason, then the setup of the other letter, the base with which half (interchange = the one-move half, insertion = the three-move half) is written first and its first move, the whole commutator (and `best` for exceptions); score for this visit only. Pure functions `decideFor`, `baseDirection`, `directionText` in `js/pair-drill.js`, checked for all 378 pairs by `log/2026-11-19-pair-decide-check.mjs`. See `log/2026-11-19-pair-decide.md`.
+  **Trace check** (`3x3/practice/trace-check.html`, Practice section, 2026-11-30, spec from the owner): type your own trace
+  (edges from U, corners from C, optional twisted corners = the letter where white/yellow sits, flipped edges, required
+  Parity Yes/No); `js/trace-check.js` walks it as buffer swaps on the scrambled state and names the first mistake (9 codes) with
+  the right trace from there and Retry; worksheet (coverage tiles, Not covered, targets = unsolved pieces − 1 + cycle breaks,
+  parity from the edge count; Live / Blank modes); Find the mistake drill (one planted mistake, each verified by the checker);
+  error log `js/trace-log.js` (`cubing-helper:trace-log`: checks, real-solve mistakes by stage, drills kept apart; counts by type
+  in the last 30, accuracy over the last 10 checks, mastery default 9 of 10; export/import JSON). **Statistics and history are
+  allowed for this error log only** (owner, 2026-11-30). Checked by `log/trace-checker.mjs` (3,000 scrambles, planted errors,
+  3,000 drills); `log/2026-11-30-trace-training.md`.
   **Blind drills** (`3x3/practice/blind-drills.html`, Practice section, 2026-10-23): Letters (coloured
   net, target sticker outlined, face names optional; timer mode 2026-10-31 like Recognition: time to answer, then the answer, then the next; Keep screen on; `letterTimer` in the saved state; picture Flat net / 3D cube 2026-11-01: `rotatableCube` with `setView(viewFrom(v))` turned so the sticker's piece faces you, `setMarks` outlines it pink and labels it; `letterPic` saved), Tracing (a cube you can drag round,
   `js/cube-rotatable.js`, our own SVG with y / y' / x2 / Reset buttons; or the flat net), Memo, Small solves. Tracing has "Step through the trace" (2026-11-01): corners (chosen method, from E or C) then M2 edges (from U), one sticker per step on the 3D cube, turned to it and outlined (buffer blue, targets pink), with captions for cycle breaks/closes; Back/Next/Play (every N s, `traceStepTime`)/End. Tracing and Small solves have "Corners solved with: Old Pochmann / Orozco" and "Count: pieces out of place / letters to solve"; with pieces out of place, "Parity: Sometimes / Always / Never" (2026-11-10; Always needs 2+ corners and 2+ edges; saved as `parityMode`) (memo from UBL or UFR; moves from `js/bld-memo.js` or `js/orozco.js`).
@@ -448,7 +457,7 @@ Method").
   in `data/` are fine even when a script generated them (keep the script and
   its checks in `log/`).
 - Practice pages: one page per drill area, listed as a page of the Practice
-  section in `MENU` (Recognition, Blind drills, Blind memo, 3-Style solves, Pair drill so far; the menu and
+  section in `MENU` (Recognition, Blind drills, Blind memo, 3-Style solves, Pair drill, Trace check so far; the menu and
   section row come from there — no hand-written tabs). The current item is kept in localStorage (`cubing-helper:<page>`),
   answers are hidden until a button is pressed, and anything generated (a
   scramble, a solver's solution) is checked by simulation in a Node checker

@@ -6,7 +6,7 @@
   <title>3x3 Blindfolded Practice — Cubing Helper</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="../../css/style.css?v=4" />
-  <script type="module" src="../../js/site-chrome.js?v=24"></script>
+  <script type="module" src="../../js/site-chrome.js?v=25"></script>
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -32,6 +32,7 @@
           <button type="button" id="previous-scramble" class="btn" hidden>← Previous scramble</button>
         </div>
         <p class="practice-kept">Kept until you press New scramble — safe to visit other pages and come back.</p>
+        <p class="practice-kept"><a href="../practice/trace-check.html" id="trace-check-link">Check your own trace for this scramble →</a></p>
         <form id="own-form" class="practice-own" hidden>
           <label for="own-input">Scramble (face turns only: R L U D F B, with ' or 2)</label>
           <div class="practice-own-row">
@@ -199,6 +200,7 @@
       history.replaceState(null, '', url);
       saved.scramble = scramble;
       save();
+      $('trace-check-link').href = `../practice/trace-check.html?scramble=${encodeURIComponent(scramble)}`;
       $('previous-scramble').hidden = typeof saved.previous !== 'string';
     }
 
