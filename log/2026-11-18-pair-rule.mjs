@@ -20,6 +20,7 @@ import { OROZCO_PARITY_RUF } from '../data/orozco-mnemonics.js';
 import { orozcoD } from '../data/orozco-d.js';
 import { orozcoF } from '../data/orozco-f.js';
 import { orozcoK } from '../data/orozco-k.js';
+import { orozcoQ } from '../data/orozco-q.js';
 
 const fails = []; const check = (n, ok) => { if (!ok) fails.push(n); };
 const key = (s) => `${s.p.join()}|${s.n.join()}`;
@@ -39,37 +40,41 @@ const len = (s) => (s ? s.split(' ').length : 0);
 
 // ---- helpers: bases, rotation views, letter tables ---------------------------------------------------------------
 const HS = [...'BDFK'];
+// helper Q (added 2026-11-30, owner): used only for pairs with Q (level 0) and pairs of two of R S T (level 1: a B turn puts one in Q's place)
+const HA = [...'BDFKQ'];
+const RST = [...'RST'];
 const GROUPS = { B: ["[R D R' , U']", "[R D' R' , U']", "[R D2 R' , U']"], D: ["[R' D R , U']", "[R' D' R , U']", "[R' D2 R , U']"],
-  F: ["[U' R' U , L]", "[U' R' U , L']", "[U' R' U , L2]"], K: ["[F D F' , U]", "[F D F' , U']", "[F D F' , U2]"] };
-const ROT = { B: ['', ''], D: ['', ''], F: ['z', "z'"], K: ["y'", 'y'] };
+  F: ["[U' R' U , L]", "[U' R' U , L']", "[U' R' U , L2]"], K: ["[F D F' , U]", "[F D F' , U']", "[F D F' , U2]"],
+  Q: ["[U F U' , B]", "[U F U' , B']", "[U F U' , B2]"] };
+const ROT = { B: ['', ''], D: ['', ''], F: ['z', "z'"], K: ["y'", 'y'], Q: ["x' y'", 'y x'] };
 const ZMAP = {}; // per helper: face as held -> the face it is called after the rotation (rot g rotBack == f)
-for (const h of HS) { ZMAP[h] = {}; for (const f of 'RUFDLB') { if (!ROT[h][0]) { ZMAP[h][f] = f; continue; } for (const g of 'RUFDLB') if (permOf(`${ROT[h][0]} ${g} ${ROT[h][1]}`).join() === permOf(f).join()) ZMAP[h][f] = g; }
+for (const h of HA) { ZMAP[h] = {}; for (const f of 'RUFDLB') { if (!ROT[h][0]) { ZMAP[h][f] = f; continue; } for (const g of 'RUFDLB') if (permOf(`${ROT[h][0]} ${g} ${ROT[h][1]}`).join() === permOf(f).join()) ZMAP[h][f] = g; }
   check(`${h}: rotated view maps all six faces`, Object.keys(ZMAP[h]).length === 6); }
 const seenOf = (h, alg) => alg.replace(/[RUFDLB]/g, (f) => ZMAP[h][f]);
 const rotCheck = (h, notation, notationSeen) => permOf(`${ROT[h][0]} ${expandBrackets(notationSeen)} ${ROT[h][1]}`.trim()).join() === permOf(expandBrackets(notation)).join();
 const HELPER_OF = {}; for (const [h, bs] of Object.entries(GROUPS)) for (const b of bs) { HELPER_OF[b] = h; HELPER_OF[swapHalves(b)] = h; check(`${b} cycles the buffer with ${h}`, !!cycOf(b) && cycOf(b).includes(h)); }
 // T[h][letter] = { setup, fwdCore (buffer -> letter -> h), backCore (buffer -> h -> letter) } from the helpers' data files
-const T = { B: {}, D: {}, F: {}, K: {} };
+const T = { B: {}, D: {}, F: {}, K: {}, Q: {} };
 const stripSetup = (alg, setup) => (setup ? alg.slice(`[${setup} : `.length, -1) : alg);
 for (const r of orozcoCorners) { const core = GROUPS.B[['D', "D'", 'D2'].indexOf(r.base)]; const f = cycOf(core)[1] === 'B' ? core : swapHalves(core);
   T.B[r.letter] = { setup: r.setup || '', fwdCore: f, backCore: swapHalves(f), moves: r.moves };
   check(`B ${r.letter}: data row moves = [setup : forwards core]`, permOf(r.moves).join() === permOf(expandBrackets(mk(r.setup || '', f))).join()); }
-for (const [h, d] of [['D', orozcoD], ['F', orozcoF], ['K', orozcoK]]) for (const r of d) {
+for (const [h, d] of [['D', orozcoD], ['F', orozcoF], ['K', orozcoK], ['Q', orozcoQ]]) for (const r of d) {
   T[h][r.letter] = { setup: r.setup || '', fwdCore: stripSetup(r.forwards, r.setup), backCore: stripSetup(r.backwards, r.setup), moves: r.fMoves };
   check(`${h} ${r.letter}: forwards/backwards cycle`, cycOf(r.forwards) === r.letter + h && cycOf(r.backwards) === h + r.letter);
   check(`${h} ${r.letter}: cores are the group's bases`, HELPER_OF[T[h][r.letter].fwdCore] === h && HELPER_OF[T[h][r.letter].backCore] === h);
   if (h !== 'D') check(`${h} ${r.letter}: data's rotated view = ours`, seenOf(h, T[h][r.letter].fwdCore) === r.zForwards && seenOf(h, T[h][r.letter].backCore) === r.zBackwards && seenOf(h, r.setup || '') === r.zSetup); }
-for (const h of HS) check(`${h}: 18 letters`, Object.keys(T[h]).length === 18);
+for (const h of HA) check(`${h}: 18 letters`, Object.keys(T[h]).length === 18);
 
 // ---- turn tables ---------------------------------------------------------------------------------------------------
 const TURNS = [...'DLB'].flatMap((f) => pw.map((q) => f + q));
 const mm = {}; for (const t of TURNS) { const p = permOf(t); mm[t] = Object.fromEntries(LET.map((l) => [l, letterAt.get(p[spotOf(l)])])); }
 const through = (walk, y) => walk.reduce((a, t) => mm[t][a], y);
-const DOOR = { B: 'B', D: 'L', F: 'L', K: 'D' };
+const DOOR = { B: 'B', D: 'L', F: 'L', K: 'D', Q: 'B' };
 const DOORS = { E: ['F', 'L'], G: ['K', 'D'], H: ['F', 'L2'], L: ['D', "L'"], O: ['K', "D'"], R: ['D', 'L'], S: ['K', 'D2'], X: ['B', 'B2'] };
 const ALT = { E: ['B', "B'"], O: ['B', 'B'], X: ['B', 'B2'], G: ['K', 'D'] }; // owner 2026-11-16: prefer no rotation
 const RULE_DOORS = { ...DOORS, ...ALT };
-const VIA = { Q: 'B2', A: "L'", I: 'L2', U: 'L', T: "B'", V: 'D2', W: 'D', N: 'B2', P: "D'" }; const ORD2 = [...'QAIUVWNPT'];
+const VIA = { Q: 'B2', A: "L'", I: 'L2', U: 'L', T: "B'", V: 'D2', W: 'D', N: 'B2', P: "D'" }; const ORD2 = [...'AIUVWNPT']; // Q left the order 2026-11-30: a pair with Q is level 0 (helper Q)
 for (const [l, t] of Object.entries(DOORS)) check(`door ${l}: ${t[1]} puts ${l} in ${t[0]}'s place`, mm[t[1]][l] === t[0] && t[1][0] === DOOR[t[0]]);
 for (const [l, t] of Object.entries(ALT)) check(`alt door ${l}`, mm[t[1]][l] === t[0] && t[1][0] === DOOR[t[0]]);
 for (const l of ORD2) { const m = mm[VIA[l]][l]; check(`${l} -> ${m} is a one-turn letter`, !!RULE_DOORS[m]); }
@@ -80,7 +85,9 @@ function build(p, x, walk, h) { const xi = p[0] === x ? 0 : 1; const y = p[1 - x
   const setup = [turns, r.setup].filter(Boolean).join(' '); const notation = mk(setup, core);
   if (cycOf(notation) !== p) throw new Error('bad ' + p + ' ' + notation);
   return { x, y, y2, h, turns, rowSetup: r.setup, setup, core, notation, n: walk.length + len(r.setup), L: walk.length, via: walk.length === 2 ? mm[walk[0]][x] : null }; }
-function rule(p) { const hl = [...p].filter((l) => HS.includes(l));
+function rule(p) { if (p.includes('Q')) return build(p, 'Q', [], 'Q');
+  if (RST.includes(p[0]) && RST.includes(p[1])) return [...p].map((x) => { const t = ['B', "B'", 'B2'].find((u) => mm[u][x] === 'Q'); return build(p, x, [t], 'Q'); }).filter(Boolean).reduce((a, b) => (b.n < a.n ? b : a));
+  const hl = [...p].filter((l) => HS.includes(l));
   if (hl.length) return hl.map((x) => build(p, x, [], x)).filter(Boolean).reduce((a, b) => (b.n < a.n ? b : a));
   for (const x of p) if (RULE_DOORS[x]) { const o = build(p, x, [RULE_DOORS[x][1]], RULE_DOORS[x][0]); if (o) return o; }
   for (const x of ORD2) if (p.includes(x)) { const m = mm[VIA[x]][x]; const o = build(p, x, [VIA[x], RULE_DOORS[m][1]], RULE_DOORS[m][0]); if (o) return o; }
@@ -94,7 +101,7 @@ const MV = {}; for (const f of 'RUFDLB') for (const q of pw) MV[f + q] = P24(f +
 const compose = (a, b) => a.map((x) => b[x]); const invP = (a) => { const r = []; a.forEach((x, i) => (r[x] = i)); return r; };
 const SETUPS = [{ s: '', p: ALL.map((_, i) => i), n: 0 }];
 { let layer = SETUPS.slice(); for (let k = 1; k <= 3; k++) { const nx = []; for (const x of layer) for (const f of 'RUFDLB') if (!x.s || x.s.split(' ').at(-1)[0] !== f) for (const q of pw) { const e = { s: (x.s ? x.s + ' ' : '') + f + q, p: compose(x.p, MV[f + q]), n: k }; nx.push(e); SETUPS.push(e); } layer = nx; } }
-const coreP = Object.keys(HELPER_OF).map((alg) => ({ alg, h: HELPER_OF[alg], p: P24(expandBrackets(alg)) }));
+const coreP = Object.keys(HELPER_OF).filter((alg) => HELPER_OF[alg] !== 'Q').map((alg) => ({ alg, h: HELPER_OF[alg], p: P24(expandBrackets(alg)) })); // exceptions' best and bufferMove: the four helpers only
 const PS = new Set(PAIRS);
 const prefHelper = (h) => (h === 'B' || h === 'D' ? 0 : 1);
 const lbCount = (s) => (s.match(/[LB]/g) || []).length;
@@ -190,8 +197,8 @@ const PAIR_RULE_STATS = { levels: lv.map((x, i) => ({ level: i, pairs: x.pairs, 
   bufferMoveLines: rows.filter((r) => r.bufferMove).length, solves: NSOLVES };
 
 // level-1 / level-2 tables (held and as seen after the helper's rotation)
-const PAIR_RULE_TURNS = { helpers: HS.map((h) => ({ helper: h, rotation: ROT[h][0], rotationBack: ROT[h][1], face: DOOR[h], faceSeen: seenOf(h, DOOR[h]),
-    letters: LET.flatMap((x) => pw.map((q) => [x, DOOR[h] + q])).filter(([x, t]) => mm[t][x] === h).map(([x, t]) => ({ letter: x, turn: t, turnSeen: seenOf(h, t), usedByRule: RULE_DOORS[x][0] === h })) })),
+const PAIR_RULE_TURNS = { helpers: HA.map((h) => ({ helper: h, rotation: ROT[h][0], rotationBack: ROT[h][1], face: DOOR[h], faceSeen: seenOf(h, DOOR[h]),
+    letters: LET.flatMap((x) => pw.map((q) => [x, DOOR[h] + q])).filter(([x, t]) => mm[t][x] === h).map(([x, t]) => ({ letter: x, turn: t, turnSeen: seenOf(h, t), usedByRule: h !== 'Q' && RULE_DOORS[x]?.[0] === h, ...(h === 'Q' ? { onlyWithRST: true } : {}) })) })),
   choice: Object.entries(ALT).map(([l, [h, t]]) => ({ letter: l, helper: h, turn: t, turnSeen: seenOf(h, t), other: DOORS[l][0] === h ? null : { helper: DOORS[l][0], turn: DOORS[l][1], turnSeen: seenOf(DOORS[l][0], DOORS[l][1]) } })) };
 PAIR_RULE_TURNS.choice.sort((a, b) => 'EGOX'.indexOf(a.letter) - 'EGOX'.indexOf(b.letter));
 const PAIR_RULE_LEVEL2 = ORD2.map((l, i) => { const first = VIA[l], m = mm[first][l], [h, second] = RULE_DOORS[m];

@@ -219,3 +219,5 @@ Not to be started before section 6 is answered.
   the mean rises to 1.84.
 - Pairs with a 4-move setup under the rule (9): I R, R I, L S, L V, V L, R V, V R, V W, W V. The best group has 3 for
   each of them; list these as exceptions in the lookup.
+
+> 2026-11-30: helper Q added to the rule for pairs with Q and two of R S T. See `docs/three-style-notes.md` and `log/2026-11-30-helper-q-rule.md`.

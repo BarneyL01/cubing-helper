@@ -66,6 +66,7 @@ const MENU = [
   {
     group: 'Blindfolded',
     sections: [
+      { label: 'Study plan', path: '3x3/bld/study-plan.html' },
       {
         label: 'Blind',
         pages: [

@@ -17,7 +17,7 @@ for (const row of pairRule) {
   check(`${p}: letter in pair`, d.letterOptions.includes(d.letter) && d.letterOptions.length === 2 && d.letter === row.walked);
   check(`${p}: helper`, d.helper === row.helper && d.helperOptions.includes(d.helper));
   check(`${p}: letter reason`, d.letterReason.includes(d.letter));
-  check(`${p}: rotation`, d.rotation === ({ F: 'z', K: "y'" }[row.helper] || '') && d.rotationBack === row.rotationBack);
+  check(`${p}: rotation`, d.rotation === ({ F: 'z', K: "y'", Q: "x' y'" }[row.helper] || '') && d.rotationBack === row.rotationBack);
 
   // turns: held turns move walked to the helper place and other to otherNow
   const held = row.turns || '';

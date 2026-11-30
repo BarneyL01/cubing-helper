@@ -1,8 +1,8 @@
 // The Which group? page (3x3/bld/which-group.html) and the shared parts of Pair lookup: the four-helper picking rule
-// (helpers B, D, F, K; level 0 / 1 / 2). Everything shown comes from data/pair-rule.js, generated and checked by
+// (helpers B, D, F, K, plus Q for pairs with Q and pairs of two of R S T since 2026-11-30; level 0 / 1 / 2). Everything shown comes from data/pair-rule.js, generated and checked by
 // log/2026-11-18-pair-rule.mjs (spec: docs/four-helper-picking-rule.md). F and K pairs are shown as seen after the
 // rotation (z / y'): rotate, do the turns, the setup and the base as seen, rotate back; the as-held form is secondary.
-import { pairRule, PAIR_RULE_STATS, PAIR_RULE_TURNS, PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=2';
+import { pairRule, PAIR_RULE_STATS, PAIR_RULE_TURNS, PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=3';
 import { makeCube } from './sticker-cube.js?v=4';
 import { pairRow } from './three-style-page.js?v=18';
 import { colourCore } from './three-style-families.js?v=12';
@@ -63,7 +63,8 @@ export function groupRow(e0, { id = true } = {}) {
 // ---- the steps for one pair, as the owner does them ----------------------------------------------------------------------
 export function ruleSteps(e0) {
   const e = use(e0), h = e.helper, ol = el('ol', 'ts-steps');
-  if (e.rotation) ol.append(el('li', null, `<strong>Read the letters, then rotate:</strong> ${st(e.rotation)}. Everything below is as you see it after the rotation${h === 'F' ? ' (the left face is now the top)' : ' (the back face is now the left, the left face the front)'}.`));
+  const ROT_NOTE = { F: ' (the left face is now the top)', K: ' (the back face is now the left, the left face the front)', Q: ' (the back face is now the top, the top face the right)' };
+  if (e.rotation) ol.append(el('li', null, `<strong>Read the letters, then rotate:</strong> ${st(e.rotation)}. Everything below is as you see it after the rotation${ROT_NOTE[h] || ''}.`));
   if (e.exception) {
     ol.append(el('li', null, `<strong>Exception.</strong> The rule would give the four-move setup ${st(e.ruleSetupSeen || e0.setupSeen)}; use helper ${h} instead.`));
     if (e.setupSeen) ol.append(el('li', null, `<strong>Setup:</strong> ${st(e.setupSeen)} moves ${e.first} into the ${e.spots.first} position and ${e.second} into the ${e.spots.second} position.`));
@@ -127,12 +128,12 @@ function mountRule(slot) {
   const { helperLetters, oneLetters, twoLetters } = ruleFacts();
   const S = PAIR_RULE_STATS, lv = S.levels;
   const sets = [helperLetters, oneLetters, twoLetters];
-  const what = ['That helper. The other letter\'s usual setup for it.', 'One turn puts that letter in a helper\'s place. Then the other letter (where it is now) with that helper\'s setup.', 'One more turn first: it makes the letter S, X, H or L. Then level 1.'];
+  const what = ['That helper. The other letter\'s usual setup for it.', 'One turn puts that letter in a helper\'s place. Then the other letter (where it is now) with that helper\'s setup. <em>Also: two of R S T together, a back-face turn puts one in Q\'s place.</em>', 'One more turn first: it makes the letter S, X, H or L. Then level 1.'];
   slot.append(el('div', 'table-wrap', `<table class="bld-table"><thead><tr><th>Level</th><th>A letter of the pair is</th><th>Pairs</th><th>Mean setup · moves</th></tr></thead><tbody>
     ${lv.map((l) => `<tr><th>${l.level}</th><td><strong>${sets[l.level].join(' ')}</strong><br>${what[l.level]}</td><td>${l.pairs} (${l.sharePct}% of a solve's pairs)</td><td>${l.meanSetup} · ${l.meanMoves}</td></tr>`).join('')}</tbody></table>`));
   slot.append(el('ol', 'bld-list', `
     <li><strong>Level 0.</strong> If the pair has ${helperLetters.slice(0, -1).join(', ')} or ${helperLetters.at(-1)}, use that helper.</li>
-    <li><strong>Level 1.</strong> Else, if a letter is one of ${oneLetters.join(' ')}: turn it into a helper's place, then set up the other letter.</li>
+    <li><strong>Level 1.</strong> Else, if both letters are R, S or T (the back face with Q): turn the back face to put one in Q's place, helper Q. Else, if a letter is one of ${oneLetters.join(' ')}: turn it into a helper's place, then set up the other letter.</li>
     <li><strong>Level 2.</strong> Else the pair is made of ${twoLetters.slice().sort().join(' ')} only: turn one of them into S, X, H or L first, then level 1.</li>`));
   slot.append(el('p', 'bld-note', `A solve has ${S.pairsPerSolve} corner pairs on average; the rule costs ${S.cornerMovesPerSolve} corner moves per solve and needs a rotation for ${S.rotationSharePct}% of the pairs (${S.rotationsPerSolve} per solve). Setups of 0 / 1 / 2 / 3 / 4 moves: ${S.setupLengths.join(' / ')} of the 378 pairs. A pair and its reverse use the same setup and base (the base halves swapped). The rotation is not counted as a move.`));
 }
@@ -145,7 +146,7 @@ function mountLevel0(slot) {
     const e = RULE[a + b], { rowSeen } = split(e);
     rows.push(`<tr><th>${a} with ${b}</th><td>${e.helper}</td><td>${rowSeen ? st(rowSeen) : 'none'}</td><td>${e.setupMoves}</td></tr>`);
   }
-  slot.append(el('p', null, `The other letter's setup is the one on that helper's page: <a href="orozco.html">Orozco</a> (B), <a href="orozco-d.html">helper D</a>, <a href="orozco-f.html">helper F</a>, <a href="orozco-k.html">helper K</a>. Nothing new to learn.`));
+  slot.append(el('p', null, `The other letter's setup is the one on that helper's page: <a href="orozco.html">Orozco</a> (B), <a href="orozco-d.html">helper D</a>, <a href="orozco-f.html">helper F</a>, <a href="orozco-k.html">helper K</a>, <a href="orozco-q.html">helper Q</a>. Nothing new to learn. A pair with Q always uses helper Q (Q is never paired with B or N: they are one corner).`));
   slot.append(el('div', 'table-wrap', `<table class="bld-table"><caption>A pair with two helper letters</caption><thead><tr><th>Pair</th><th>Use</th><th>Setup (as seen)</th><th>Moves</th></tr></thead><tbody>${rows.join('')}</tbody></table>`));
   const same = hl.flatMap((a) => hl.filter((b) => a < b && sameCorner(a, b)).map((b) => `${a} and ${b}`));
   if (same.length) slot.append(el('p', 'bld-note', `${same.join(', ')} are stickers of one corner, so they are never a pair.`));
@@ -153,7 +154,7 @@ function mountLevel0(slot) {
 
 function mountLevel1(slot) {
   const heads = HELPERS.map((h) => `<tr class="wr-base-head"><th colspan="4">Helper ${h.helper}${h.rotation ? ` · rotate ${st(h.rotation)} first` : ''} · its turn face: ${h.face}${h.rotation ? ` (seen ${h.faceSeen})` : ''}</th></tr>`
-    + h.letters.map((l) => `<tr><td class="bld-letter">${l.letter}</td><td>${st(l.turnSeen)}</td><td>${l.turn === l.turnSeen ? '' : st(l.turn)}</td><td>${l.usedByRule ? 'the rule' : '<span class="bld-muted">not used</span>'}</td></tr>`).join(''));
+    + h.letters.map((l) => `<tr><td class="bld-letter">${l.letter}</td><td>${st(l.turnSeen)}</td><td>${l.turn === l.turnSeen ? '' : st(l.turn)}</td><td>${l.usedByRule ? 'the rule' : l.onlyWithRST ? 'the rule, only when the other letter is R, S or T too' : '<span class="bld-muted">not used</span>'}</td></tr>`).join(''));
   slot.append(el('p', null, `Every helper has one face that turns its own corner without moving the buffer. Turning that face carries three other letters into the helper's place. For F and K the turns are listed as you see them after the rotation, and as held.`));
   const figs = el('div', 'ts-figs');
   for (const h of HELPERS) figs.append(figure(placePicture(h.helper, h.letters.map((l) => l.letter)),
@@ -162,20 +163,23 @@ function mountLevel1(slot) {
   slot.append(el('div', 'table-wrap', `<table class="bld-table"><thead><tr><th>Letter</th><th>Turn (as seen)</th><th>As held</th><th>Used by</th></tr></thead><tbody>${heads.join('')}</tbody></table>`));
   slot.append(el('p', null, `<strong>The turn comes from the letter, then the other letter follows.</strong> After the turn, check whether the other letter moved: a letter only moves if its corner is on the turned face (the face test, level 2 below). Then use the helper's setup for where it is now, and the base: forwards if the other letter comes first in the pair, backwards if the one you turned comes first.`));
   // E G O X
-  const both = LETTERS.filter((l) => HELPERS.filter((h) => h.letters.some((x) => x.letter === l)).length > 1);
+  const FOUR = HELPERS.filter((h) => h.helper !== 'Q');
+  const both = LETTERS.filter((l) => FOUR.filter((h) => h.letters.some((x) => x.letter === l)).length > 1);
   const rows = both.map((l) => {
-    const opts = HELPERS.filter((h) => h.letters.some((x) => x.letter === l)).map((h) => ({ h, x: h.letters.find((x) => x.letter === l) }));
+    const opts = FOUR.filter((h) => h.letters.some((x) => x.letter === l)).map((h) => ({ h, x: h.letters.find((x) => x.letter === l) }));
     const rule = opts.find((o) => o.x.usedByRule), alt = opts.filter((o) => !o.x.usedByRule);
     return `<tr><th>${l}</th><td><strong>${rule.h.helper}</strong> ${st(rule.x.turnSeen)}</td><td>${alt.map((o) => `${o.h.helper} ${st(o.x.turnSeen)}`).join(', ')}</td></tr>`;
   });
   slot.append(el('div', 'table-wrap', `<table class="bld-table"><caption>Letters with two choices: the rule always takes the first</caption><thead><tr><th>Letter</th><th>Rule</th><th>Not used</th></tr></thead><tbody>${rows.join('')}</tbody></table>`));
+  const hq = HELPER.Q;
+  if (hq) slot.append(el('p', null, `<strong>Helper Q and the back face.</strong> Q R S T are the four stickers of the back face. When <em>both</em> letters are R, S or T, a back-face turn (${hq.letters.map((l) => `${l.letter} ${st(l.turnSeen)}`).join(', ')} as seen after ${st(hq.rotation)}) puts one in Q's place and the other is then on one of Q's base positions: no setup. ${pairRule.filter((r) => r.helper === 'Q' && r.level === 1).map((r) => r.pair).join(', ')} (10 moves each). With any other partner, R and S keep their usual turns and T stays a level 2 letter.`));
   slot.append(el('p', 'bld-note', `Fixed choice: E, O, X go to helper B and G to helper K. Helper B needs no rotation, which saves about a third of a rotation per solve against the shorter setup of choosing per pair.`));
 }
 
 // faces and rings (spec section 4); checked against the data by log/2026-11-18-which-group-check.mjs
 export const FACE_CORNERS = { L: ['AER', 'DFI', 'UGL', 'XHS'], D: ['UGL', 'VKP', 'WOT', 'XHS'], B: ['AER', 'BNQ', 'WOT', 'XHS'] };
 export const RINGS = { L: ['A I U S', 'D L X R', 'E F G H'], D: ['G K O S', 'H L P T', 'U V W X'], B: ['A H W N', 'B E X O', 'Q R S T'] };
-const SEEN_FACE = { "y'": { L: 'F', D: 'D', B: 'L' }, z: { L: 'U', D: 'L', B: 'B' } };
+export const SEEN_FACE = { "y'": { L: 'F', D: 'D', B: 'L' }, z: { L: 'U', D: 'L', B: 'B' }, "x' y'": { L: 'F', D: 'L', B: 'U' } };
 
 function mountLevel2(slot) {
   const rows = PAIR_RULE_LEVEL2.map((l) => `<tr><th>${l.letter}</th><td>${st(l.firstTurnSeen)}${l.firstTurn !== l.firstTurnSeen ? ` <span class="bld-muted">(held ${l.firstTurn})</span>` : ''}</td><td>${l.becomes}</td><td>${st(l.secondTurnSeen)}</td><td>${l.helper}${l.rotation ? ` · ${l.rotation}` : ''}</td></tr>`);
@@ -187,10 +191,10 @@ function mountLevel2(slot) {
   slot.append(el('p', null, `<strong>Rings.</strong> A turn moves letters round three rings of four, one step for the plain turn, backwards for the prime turn, two steps for a 2 turn. They are also where the one-turn letters come from: the ring that holds a helper letter.`));
   slot.append(el('div', 'table-wrap', `<table class="bld-table"><thead><tr><th>Face (held)</th><th>Seen after y'</th><th>Seen after z</th><th>The three rings</th></tr></thead><tbody>${Object.entries(RINGS).map(([k, v]) => `<tr><th>${k}</th><td>${SEEN_FACE["y'"][k]}</td><td>${SEEN_FACE.z[k]}</td><td>${v.map((r) => `<strong>${r.split(' ').join(' → ')}</strong> → …`).join('<br>')}</td></tr>`).join('')}</tbody></table>`));
   // worked example
-  const ex = RULE.QT;
+  const ex = RULE.TV;
   const { turnsSeen } = split(ex), [t1, t2] = turnsSeen.split(' ');
   slot.append(el('h3', null, `Worked example: ${ex.first} → ${ex.second}`));
-  slot.append(el('p', null, `Neither Q nor T is a helper letter or a one-turn letter, so this is level 2. Q comes first in the order, so Q is turned. Q's first turn is ${st(t1)}, which makes it ${ex.via}; ${st(t2)} puts ${ex.via} in ${place(ex.helper)}. Face test: T's corner (W O T) is on the B face, so the first turn moves it: T goes two steps round the ring Q → R → S → T, to ${ex.otherNow}. The ${st(t2)} turn does not touch ${ex.otherNow}.`));
+  slot.append(el('p', null, `Neither T nor V is a helper letter or a one-turn letter (and V is not R or S), so this is level 2. V comes before T in the order, so V is turned. V's first turn is ${st(t1)}, which makes it ${ex.via}; ${st(t2)} puts ${ex.via} in ${place(ex.helper)}. Face test: T's corner (W O T) is on the D face, so the first turn moves it: T goes two steps round the ring H → L → P → T, to ${ex.otherNow}. ${ex.otherNow}'s corner (U G L) is not on the B face, so ${st(t2)} does not move it.`));
   slot.append(el('p', 'wr-alg', `<strong>${ex.first} → ${ex.second}</strong> ${mainLine(ex)}`));
   slot.append(ruleSteps(ex));
   const r = groupRow(ex, { id: false });
@@ -199,8 +203,8 @@ function mountLevel2(slot) {
 
 function mountRotations(slot) {
   const r = (rot, back, text, href, face) => `<p><strong>${rot}</strong> turns the whole cube in your hands, ${text} Nothing on the cube changes, only how you hold it. <strong>${back}</strong> is the same turn the other way. Do ${rot} once before the corners and ${back} once after them, not for every letter. (<a href="${href}#rotation">${face} page</a>)</p>`;
-  slot.append(el('div', null, r('z', "z'", 'a quarter turn clockwise as you look at the front. The top face goes to the right, the right face to the bottom, the bottom to the left, the left to the top.', 'orozco-f.html', 'Helper F') + r("y'", 'y', 'a quarter turn anticlockwise as you look down at the top. The front face goes to the right, the right face to the back, the back to the left, the left to the front.', 'orozco-k.html', 'Helper K')));
-  slot.append(el('p', 'bld-note', `Read the letters first, then rotate. Every turn, setup and base for a helper F pair is as seen after z, for a helper K pair as seen after y'.`));
+  slot.append(el('div', null, r('z', "z'", 'a quarter turn clockwise as you look at the front. The top face goes to the right, the right face to the bottom, the bottom to the left, the left to the top.', 'orozco-f.html', 'Helper F') + r("y'", 'y', 'a quarter turn anticlockwise as you look down at the top. The front face goes to the right, the right face to the back, the back to the left, the left to the front.', 'orozco-k.html', 'Helper K') + r("x' y'", 'y x', "two quarter turns: x' tips the top towards you (the back face comes to the top), then y' as above. The back face ends on top and the top face on the right.", 'orozco-q.html', 'Helper Q')));
+  slot.append(el('p', 'bld-note', `Read the letters first, then rotate. Every turn, setup and base for a helper F pair is as seen after z, for a helper K pair after y', for a helper Q pair after x' y'.`));
 }
 
 function mountExceptions(slot) {
@@ -216,19 +220,22 @@ function mountAll(slot) {
   for (const e of pairRule) { if (!by.has(e.walked)) by.set(e.walked, []); by.get(e.walked).push(e); }
   for (const l of [...by.keys()].sort()) {
     const list = by.get(l).sort((x, y) => x.setupMoves - y.setupMoves || x.pair.localeCompare(y.pair));
-    const e0 = list[0], h = e0.helper;
-    const how = e0.level === 0 ? `is helper ${l}` : e0.level === 1 ? `${split(e0).turnsSeen} into ${place(h)}` : `${split(e0).turnsSeen.split(' ')[0]}, then ${split(e0).turnsSeen.split(' ')[1]}`;
+    const kinds = [];
+    for (const e of list) if (!kinds.some((k) => k.helper === e.helper && k.level === e.level)) kinds.push(e);
+    const how = kinds.map((e0) => { const h = e0.helper; const t = split(e0).turnsSeen.split(' ');
+      const w = e0.level === 0 ? `is helper ${l}` : e0.level === 1 ? `${t[0]} into ${place(h)}${h === 'Q' ? ' (with R, S or T)' : ''}` : `${t[0]}, then ${t[1]}`;
+      return `level ${e0.level} · ${w}${e0.rotation ? ` · ${e0.rotation}` : ''}`; }).join(' / ');
     const d = el('details', 'ts-core');
-    d.append(el('summary', null, `<span><strong>${l}</strong> · level ${e0.level} · ${how}${e0.rotation ? ` · ${e0.rotation}` : ''}<span class="ts-sum-base bld-muted">${list.length} pairs</span></span>`));
+    d.append(el('summary', null, `<span><strong>${l}</strong> · ${how}<span class="ts-sum-base bld-muted">${list.length} pairs</span></span>`));
     d.addEventListener('toggle', () => { if (d.open && d.children.length === 1) for (const e of list) d.append(groupRow(e)); });
     slot.append(d);
   }
 }
 
 // ---- all 12 bases at a glance: each helper's three no-setup pairs, read from the data ------------------------------------
-const HELPER_PAGE = { B: 'orozco.html', D: 'orozco-d.html', F: 'orozco-f.html', K: 'orozco-k.html' };
+const HELPER_PAGE = { B: 'orozco.html', D: 'orozco-d.html', F: 'orozco-f.html', K: 'orozco-k.html', Q: 'orozco-q.html' };
 export function baseList() {
-  return ['B', 'D', 'F', 'K'].map((h) => {
+  return ['B', 'D', 'F', 'K', 'Q'].map((h) => {
     const rows = pairRule.filter((r) => r.second === h && r.helper === h && !r.setup && r.level === 0).sort((x, y) => x.first.localeCompare(y.first));
     return { helper: h, rotation: rows[0].rotation, rotationBack: rows[0].rotationBack, positions: rows.map((f) => ({ pos: f.first, forwards: f, backwards: RULE[h + f.first] })) };
   });

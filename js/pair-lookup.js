@@ -1,10 +1,10 @@
 // The Pair lookup page (3x3/bld/pair-lookup.html): pick two corner letters, get the one commutator to use with the
-// four-helper rule (helpers B, D, F, K; data/pair-rule.js). F and K pairs are shown as seen after the rotation.
+// picking rule (helpers B, D, F, K, and Q for pairs with Q or two of R S T; data/pair-rule.js). F, K and Q pairs are shown as seen after the rotation.
 // Optional line underneath: a shorter commutator if the buffer may move (the Buffer moves idea, from the same data).
-import { RULE, LETTERS, sameCorner, use, el, st, alg, mainLine, groupRow, ruleSteps, ruleFacts, baseNameOf } from './which-group.js?v=3';
+import { RULE, LETTERS, sameCorner, use, el, st, alg, mainLine, groupRow, ruleSteps, ruleFacts, baseNameOf } from './which-group.js?v=4';
 import { readingTable } from './buffer-moves.js?v=6';
-import { PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=2';
-import { pairQ } from '../data/pair-q.js?v=1';
+import { PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=3';
+import { pairQ } from '../data/pair-q.js?v=2';
 const Q_OPTION = Object.fromEntries(pairQ.map((x) => [x.pair, x]));
 
 const KEY = 'cubing-helper:pair-lookup';
@@ -84,7 +84,8 @@ export function mountMemory(slot) {
   const lv = el('div', 'ts-guide');
   lv.innerHTML = `<h3>1. Which level?</h3>
     <div class="table-wrap"><table class="bld-table"><thead><tr><th>The pair has</th><th>Level</th><th>What to do</th></tr></thead><tbody>
-      <tr><td><strong>${helperLetters.join(' ')}</strong></td><td>0</td><td>that helper, other letter's usual setup</td></tr>
+      <tr><td><strong>${helperLetters.join(' ')}</strong></td><td>0</td><td>that helper, other letter's usual setup (Q: always helper Q)</td></tr>
+      <tr><td>two of <strong>R S T</strong></td><td>1</td><td>a back-face turn puts one in Q's place (helper Q, x' y'), no setup</td></tr>
       <tr><td><strong>${oneLetters.join(' ')}</strong></td><td>1</td><td>turn it into a helper's place, then set up the other letter</td></tr>
       <tr><td>only <strong>${twoLetters.slice().sort().join(' ')}</strong></td><td>2</td><td>one more turn first (make S, X, H or L), then level 1</td></tr>
     </tbody></table></div>

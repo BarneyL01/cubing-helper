@@ -18,7 +18,7 @@ import { invertAlg, cancelMoves, expandBrackets } from './algs.js';
 import { cornerMemoFrom, scrambledState, bldPlan } from './bld-memo.js';
 import { unsolvedCounts } from './bld-drill.js?v=5';
 import { DRILL_PIECES } from '../data/drill-pieces.js';
-import { pairRule } from '../data/pair-rule.js?v=2';
+import { pairRule } from '../data/pair-rule.js?v=3';
 import { orozcoCorners, OROZCO_TWIST, OROZCO_TWIST_REV, OROZCO_HELPER_RULES } from '../data/orozco-corners.js?v=1';
 import { OROZCO_PARITY_RUF } from '../data/orozco-mnemonics.js?v=4';
 import { threeStyleOurs } from '../data/three-style-ours.js';

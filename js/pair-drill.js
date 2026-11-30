@@ -1,11 +1,11 @@
 // Pair drill: one random corner pair, the picking rule (docs/four-helper-picking-rule.md) revealed one step at a time.
 // The step-building functions below have no DOM code, so log/2026-11-18-pair-drill-check.mjs can import them in Node.
 // Data: data/pair-rule.js (from log/2026-11-18-pair-rule.mjs).
-import { pairRule, PAIR_RULE_TURNS, PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=2';
+import { pairRule, PAIR_RULE_TURNS, PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=3';
 
 export const STORE = 'cubing-helper:pair-drill';
 export const STEP_COUNT = 5;
-export const HELPERS = ['B', 'D', 'F', 'K'];
+export const HELPERS = ['B', 'D', 'F', 'K', 'Q']; // Q since 2026-11-30: pairs with Q, and two of R S T
 export const DEFAULT_FILTERS = { levels: [1, 2], helpers: [...HELPERS], exceptionsOnly: false };
 
 export const rowOf = (pair) => pairRule.find((r) => r.pair === pair) || null;
@@ -70,6 +70,7 @@ export function stepsFor(row) {
   // 1. level and letter
   const s1 = [];
   if (row.level === 0) s1.push([T('Level 0: '), L(row.walked), T(' is a helper letter. Use helper '), L(h), T('.')]);
+  else if (row.level === 1 && h === 'Q') s1.push([T('Level 1: both letters are R, S or T. A back-face turn puts '), L(row.walked), T(' in the Q place. Use helper Q.')]);
   else if (row.level === 1) s1.push([T('Level 1: '), L(row.walked), T(' is one turn from the '), L(h), T(' place. Use helper '), L(h), T('.')]);
   else s1.push([T('Level 2: '), L(row.walked), T(' takes two turns to reach the '), L(h), T(' place. Use helper '), L(h), T('.')]);
   s1.push([T('Letter into the place: '), L(row.walked), T('. The other letter: '), L(row.other), T('.')]);
@@ -154,6 +155,7 @@ export function decideFor(row) {
   const seenNote = row.rotation ? ' (as seen after the rotation)' : '';
   let letterReason;
   if (row.level === 0) letterReason = `${L} is a helper letter.`;
+  else if (row.level === 1 && h === 'Q') letterReason = `Both letters are R, S or T (the back face with Q): ${t.first} takes ${L} into the Q place, helper Q.`;
   else if (row.level === 1) letterReason = `${L} is a one-turn letter (${t.first} takes it into the ${h} place, helper ${h}).`;
   else letterReason = `Neither letter is a helper or one-turn letter; ${L} comes first in ${PAIR_RULE_LEVEL2.slice().sort((a, b) => a.order - b.order).map((x) => x.letter).join(' ')}.`;
   let turnOptions = [];
@@ -209,7 +211,8 @@ export async function mountPairDrill(root) {
     pair: rowOf(saved.pair) ? saved.pair : null,
     shown: Number.isInteger(saved.shown) ? Math.max(0, Math.min(STEP_COUNT, saved.shown)) : 0,
     levels: Array.isArray(saved.levels) ? saved.levels.filter((x) => [0, 1, 2].includes(x)) : [...DEFAULT_FILTERS.levels],
-    helpers: Array.isArray(saved.helpers) ? saved.helpers.filter((x) => HELPERS.includes(x)) : [...DEFAULT_FILTERS.helpers],
+    // saved before helper Q joined the rule: all four ticked -> all five
+    helpers: Array.isArray(saved.helpers) ? (saved.helpers.length === 4 && !saved.helpers.includes('Q') ? [...HELPERS] : saved.helpers.filter((x) => HELPERS.includes(x))) : [...DEFAULT_FILTERS.helpers],
     exceptionsOnly: saved.exceptionsOnly === true,
     mode: saved.mode === 'decide' ? 'decide' : 'steps',
   };

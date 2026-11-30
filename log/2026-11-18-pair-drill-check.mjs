@@ -90,8 +90,8 @@ for (let lv = 0; lv < 8; lv++) for (let hs = 0; hs < 16; hs++) for (const ex of 
   const pick = pickPair(pool, 'QT', () => 0.5);
   if (pool.length === 0) { empty++; check('empty pool -> null', pick === null); } else check('pick in pool', pool.includes(pick) && (pool.length === 1 || pick.pair !== 'QT'));
 }
-const def = poolFor({ levels: [1, 2], helpers: ['B', 'D', 'F', 'K'], exceptionsOnly: false });
-check('default pool 244', def.length === 244);
+const def = poolFor({ levels: [1, 2], helpers: ['B', 'D', 'F', 'K', 'Q'], exceptionsOnly: false });
+check(`default pool 214 (244 before helper Q, 2026-11-30): ${def.length}`, def.length === 214);
 const ex = poolFor({ levels: [0, 1, 2], helpers: ['B', 'D', 'F', 'K'], exceptionsOnly: true });
 check('exceptions pool 8', ex.length === 8);
 

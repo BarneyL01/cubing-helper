@@ -16,7 +16,7 @@ const SAME = (p) => [...PIECE[p[0]]].sort().join('') === [...PIECE[p[1]]].sort()
 const ok = (name, cond) => { if (!cond) fails.push(name); };
 // pools
 ok('pool x = 8', fourPool(['x']).length === 8);
-ok('pool 2 = 66', fourPool(['2']).length === 66);
+ok('pool 2 = 52 (66 before helper Q joined the rule, 2026-11-30)', fourPool(['2']).length === 52);
 ok('pool all = 378', fourPool(KINDS).length === 378);
 let made = 0, thrown = 0; const seen = { parity: 0, twists: 0 };
 for (let i = 0; i < 1500; i++) {

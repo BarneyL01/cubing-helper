@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="../../css/style.css?v=43" />
   <link rel="stylesheet" href="../../css/drills.css?v=9" />
-  <script type="module" src="../../js/site-chrome.js?v=25"></script>
+  <script type="module" src="../../js/site-chrome.js?v=26"></script>
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -62,9 +62,12 @@
     <p>The same as the other helpers: do the last letter the plain Orozco way (helper B), then the Ra-perm
       <code id="hf-ra"></code>.</p>
 
-    <h2 class="section-heading" id="replaces" data-short="Replaces">Pairs where helper Q is shorter</h2>
-    <p>Pair lookup shows helper Q as <strong>Option 2</strong> for these pairs, because it is shorter than the four-helper
-      rule's commutator (the 8 exception pairs are left out for now). Shortest saving first; each pair links to Pair lookup.</p>
+    <h2 class="section-heading" id="replaces" data-short="Replaces">Pairs where helper Q is used or shorter</h2>
+    <p><strong>In the rule since 2026-11-30:</strong> every pair with Q (36 pairs) and every pair of two of R, S, T (6 pairs:
+      a back-face turn puts one in Q's place) use helper Q. See <a href="which-group.html#level0">Which group?</a>.</p>
+    <p>For the pairs below helper Q is also shorter, but they follow no letter rule, so the rule keeps its own commutator and
+      Pair lookup shows helper Q as <strong>Option 2</strong> (the 8 exception pairs are left out for now). Shortest saving
+      first; each pair links to Pair lookup.</p>
     <div id="q-replaces"></div>
 
     <h2 class="section-heading" id="compare" data-short="Compared">Compared with helper P</h2>
@@ -92,9 +95,9 @@
     }, { flow: 'hf-flow', rotation: 'hf-rotation', bases: 'hf-bases', groups: 'hf-groups', table: 'hf-table', helper: 'hf-helper', ra: 'hf-ra', compare: 'hf-compare' });
   
     // the pairs Pair lookup offers helper Q for (data/pair-q.js, log/2026-11-28-pair-q.mjs)
-    import('../../data/pair-q.js?v=1').then(async ({ pairQ }) => {
+    import('../../data/pair-q.js?v=2').then(async ({ pairQ }) => {
       const { colourCore } = await import('../../js/three-style-families.js?v=12');
-      const { pairRule } = await import('../../data/pair-rule.js?v=2');
+      const { pairRule } = await import('../../data/pair-rule.js?v=3');
       const RULE = Object.fromEntries(pairRule.map((r) => [r.pair, r]));
       const st = (m) => `<span class="mv-setup">${m}</span>`;
       const fmt = (n) => { const m = n.match(/^\[([^:]+) : (\[.*\])\]$/); return m ? `[${st(m[1])} : ${colourCore(m[2])}]` : colourCore(n); };

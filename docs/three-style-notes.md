@@ -197,6 +197,12 @@ Plan for redoing them with B, D, F, K (not built; for an eval by another agent):
 each F or K pair, level 2 must not be two-step Orozco or a separate list. Open: E G O X choice, level 2 option.
 Checker `log/2026-11-16-picking-rule.mjs`.
 
+## Helper Q in the rule (2026-11-30, owner)
+Pair with Q -> helper Q (level 0, 36 pairs, none longer); two of R S T -> helper Q (level 1, back-face turn, no setup, 6 pairs).
+Q is out of the level-2 order (A I U V W N P T). 42 rows changed, 118 moves saved over 378 pairs; levels 0/1/2 = 164/162/52.
+The other Q-shorter pairs stay Option 2 (data/pair-q.js, 52). Exceptions unchanged. Checked: log/2026-11-18-pair-rule.mjs,
+which-group / pair-drill / pair-decide / four-helper-drill checkers. Fallback for unknown pairs: Which group? #fallback.
+
 ## Which group? and Pair lookup built (2026-11-18)
 
 Pages built on `data/pair-rule.js` (`js/which-group.js`, `js/pair-lookup.js`): the rule of the section above with the owner's
