@@ -40,3 +40,12 @@ stats, export/import round trip and corrupt imports. Browser (390 px): no errors
   as a wrong piece.
 - The buffer's own twist / flip at the end is not checked: it follows from the others.
 - The worksheet's parity line uses the letters typed (not the true answer), so the Parity toggle still tests the owner.
+
+## 2026-12-03: 3D cube on Trace check; turning buttons animate
+- Trace check: "Flat net / 3D cube" switch above the scramble picture (saved as `pic` in `cubing-helper:trace-check`); the same
+  switch sets the Find the mistake picture, whose cube is kept across redraws (tapping a letter does not reset the view).
+- `js/cube-rotatable.js` (v=4): the y' / y / x2 / Reset buttons now turn the cube smoothly to the new view (quaternion slerp,
+  320 ms, eased; instant with prefers-reduced-motion). A press during a turn starts from where it is going (two quick y = half
+  turn); dragging stops a turn. setView / reset() stay instant. Shared by Blind drills, Cycle breaks, U2 pairs, 3-Style solves,
+  How Orozco works and the theory runner (importers' versions bumped).
+- Browser check at 390 px: switch, mid-turn frame differs from start and end, Reset returns to the start view, no errors.

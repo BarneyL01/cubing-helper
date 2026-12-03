@@ -18,6 +18,34 @@ const AXES = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 // with v face the viewer, the cube upright (U up when y > 0, D showing when y < 0).
 export const viewFrom = ([x, y, z]) => mul(rotX(Math.sign(y || 1) * Math.atan(1 / Math.SQRT2)), rotY(-Math.atan2(x, z)));
 
+// Rotation matrix <-> unit quaternion [w, x, y, z], for turning smoothly from one view to another.
+function toQuat(m) {
+  const t = m[0][0] + m[1][1] + m[2][2];
+  let q;
+  if (t > 0) { const s = Math.sqrt(t + 1) * 2; q = [s / 4, (m[2][1] - m[1][2]) / s, (m[0][2] - m[2][0]) / s, (m[1][0] - m[0][1]) / s]; }
+  else if (m[0][0] > m[1][1] && m[0][0] > m[2][2]) { const s = Math.sqrt(1 + m[0][0] - m[1][1] - m[2][2]) * 2; q = [(m[2][1] - m[1][2]) / s, s / 4, (m[0][1] + m[1][0]) / s, (m[0][2] + m[2][0]) / s]; }
+  else if (m[1][1] > m[2][2]) { const s = Math.sqrt(1 + m[1][1] - m[0][0] - m[2][2]) * 2; q = [(m[0][2] - m[2][0]) / s, (m[0][1] + m[1][0]) / s, s / 4, (m[1][2] + m[2][1]) / s]; }
+  else { const s = Math.sqrt(1 + m[2][2] - m[0][0] - m[1][1]) * 2; q = [(m[1][0] - m[0][1]) / s, (m[0][2] + m[2][0]) / s, (m[1][2] + m[2][1]) / s, s / 4]; }
+  const n = Math.hypot(...q);
+  return q.map((v) => v / n);
+}
+function fromQuat([w, x, y, z]) {
+  return [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+    [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+    [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]];
+}
+// the turn from view a to view b, part f (0..1) of the way, along the shortest rotation
+function slerp(a, b, f) {
+  const qa = toQuat(a); let qb = toQuat(b);
+  let d = qa.reduce((s, v, i) => s + v * qb[i], 0);
+  if (d < 0) { qb = qb.map((v) => -v); d = -d; }
+  if (d > 0.9995) return fromQuat(qa.map((v, i) => v + (qb[i] - v) * f));
+  const th = Math.acos(d), s0 = Math.sin((1 - f) * th) / Math.sin(th), s1 = Math.sin(f * th) / Math.sin(th);
+  return fromQuat(qa.map((v, i) => v * s0 + qb[i] * s1));
+}
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const VIEW_TURN_MS = 320;
+
 function shade(hex, k) {
   const n = parseInt(hex.slice(1), 16);
   return `rgb(${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * k)).join(',')})`;
@@ -130,7 +158,8 @@ function turnOf(move) {
 }
 
 // stickers: the simulator's sticker list; palette: home face -> colour.
-// Returns { element, update(stickers), reset(), animate(from, to, move, ms) }.
+// Returns { element, update(stickers), reset(), animate(from, to, move, ms) }. The y / y' / x2 / Reset buttons
+// turn the view smoothly (quaternion slerp, VIEW_TURN_MS; instant with prefers-reduced-motion).
 export function rotatableCube(stickers, { palette, label = 'Cube; drag to turn it' } = {}) {
   let view = START;
   let current = stickers;
@@ -147,6 +176,7 @@ export function rotatableCube(stickers, { palette, label = 'Cube; drag to turn i
   // drag: sideways turns about the screen's up axis, up/down about its sideways axis
   let last = null;
   stage.addEventListener('pointerdown', (e) => {
+    stopTurn();
     last = [e.clientX, e.clientY];
     stage.setPointerCapture(e.pointerId);
   });
@@ -163,6 +193,26 @@ export function rotatableCube(stickers, { palette, label = 'Cube; drag to turn i
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
 
+  // a whole-cube turn to a new view, shown turning (VIEW_TURN_MS); a press during a turn starts from where
+  // that turn is going, so two quick presses of y make a half turn
+  let goal = null, raf = 0;
+  function stopTurn() { if (goal) { cancelAnimationFrame(raf); goal = null; } }
+  function turnTo(target, ms = VIEW_TURN_MS) {
+    stopTurn();
+    if (ms <= 0 || reducedMotion()) { view = target; render(); return; }
+    const from = view, t0 = performance.now();
+    goal = target;
+    const frame = (now) => {
+      const f = Math.min(1, (now - t0) / ms);
+      const ease = f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f);
+      view = f < 1 ? slerp(from, target, ease) : target;
+      render();
+      if (f < 1) raf = requestAnimationFrame(frame); else goal = null;
+    };
+    raf = requestAnimationFrame(frame);
+  }
+  const base = () => goal || view;
+
   // buttons: whole-cube turns about the cube's own axes, as you would turn it in your hand
   const bar = document.createElement('div');
   bar.className = 'cube-rot-buttons';
@@ -171,14 +221,14 @@ export function rotatableCube(stickers, { palette, label = 'Cube; drag to turn i
     b.type = 'button';
     b.textContent = text;
     b.title = title;
-    b.addEventListener('click', () => { fn(); render(); });
+    b.addEventListener('click', () => turnTo(fn()));
     bar.appendChild(b);
   };
   // y turns the cube like U: the front face goes to the left
-  button("y'", "Turn the cube a quarter: front face to the right (y')", () => { view = mul(view, rotY(Math.PI / 2)); });
-  button('y', 'Turn the cube a quarter: front face to the left (y)', () => { view = mul(view, rotY(-Math.PI / 2)); });
-  button('x2', 'Turn the cube upside down (x2)', () => { view = mul(view, rotX(Math.PI)); });
-  button('Reset', 'Back to the starting view', () => { view = START; });
+  button("y'", "Turn the cube a quarter: front face to the right (y')", () => mul(base(), rotY(Math.PI / 2)));
+  button('y', 'Turn the cube a quarter: front face to the left (y)', () => mul(base(), rotY(-Math.PI / 2)));
+  button('x2', 'Turn the cube upside down (x2)', () => mul(base(), rotX(Math.PI)));
+  button('Reset', 'Back to the starting view', () => START);
   wrap.appendChild(bar);
   render();
   return {
@@ -187,8 +237,8 @@ export function rotatableCube(stickers, { palette, label = 'Cube; drag to turn i
     // marks: { 'x,y,z|nx,ny,nz': colour } outlines those stickers; labels: same keys -> short text on them
     setMarks(m = {}, l = {}) { marks = m; labels = l; render(); },
     // turn the whole cube to the view from direction v (see viewFrom); drag and buttons work from there
-    setView(v) { view = viewFrom(v); render(); },
-    reset() { view = START; render(); },
+    setView(v) { stopTurn(); view = viewFrom(v); render(); },
+    reset() { stopTurn(); view = START; render(); },
     // Shows one move turning, from the stickers before it (`from`) to the stickers after it (`to`,
     // from the simulator). Resolves when done. Dragging still works during the turn.
     animate(from, to, move, ms = 350) {

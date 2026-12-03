@@ -10,7 +10,7 @@ import { bldNet } from './bld-net.js?v=4';
 import { invertAlg, expandBrackets, cancelMoves } from './algs.js';
 import { applyAlg } from './cube-sim.js';
 import { trackedSolved } from './cube-laws.js';
-import { createMoveRunner } from './move-runner.js?v=1';
+import { createMoveRunner } from './move-runner.js?v=2';
 import { WHITE_TOP } from './cube-diagram.js';
 import { makeCube } from './sticker-cube.js?v=4';
 import { threeStyleTwists } from '../data/three-style-twists.js?v=2';

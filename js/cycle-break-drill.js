@@ -7,7 +7,7 @@ import { cornerMemoFrom, scrambledState } from './bld-memo.js';
 import { drillScramble } from './bld-drill.js?v=5';
 import { bldCorners } from '../data/bld.js';
 import { faceOf } from './cube-sim.js';
-import { rotatableCube } from './cube-rotatable.js?v=3';
+import { rotatableCube } from './cube-rotatable.js?v=4';
 
 const NORMAL = { U: [0, 1, 0], D: [0, -1, 0], F: [0, 0, 1], B: [0, 0, -1], R: [1, 0, 0], L: [-1, 0, 0] };
 const posOf = (piece) => { const p = [0, 0, 0]; for (const f of piece) NORMAL[f].forEach((v, i) => (p[i] += v)); return p.join(); };

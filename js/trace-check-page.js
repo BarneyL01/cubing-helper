@@ -2,6 +2,7 @@
 // Find the mistake drill, and the error log. Logic is in js/trace-check.js and js/trace-log.js (no DOM there).
 import { randomScramble } from './bld-memo.js';
 import { colourNet } from './bld-net.js?v=5';
+import { rotatableCube } from './cube-rotatable.js?v=4';
 import {
   checkTrace, scrambleFacts, coverage, parseLetters, asPairs, findMistakeItem, CODES, CODE_NAMES, CORNERS, EDGES,
 } from './trace-check.js?v=1';
@@ -19,12 +20,26 @@ const SCHEME_KEY = 'cubing-helper:bld-scheme';
 const KEY = 'cubing-helper:trace-check';
 let scheme = 'wca';
 try { if (SCHEMES[localStorage.getItem(SCHEME_KEY)]) scheme = localStorage.getItem(SCHEME_KEY); } catch { /* default */ }
-let st = { mode: 'live', fields: { edges: '', corners: '', twists: '', flips: '' }, parity: null, ticked: { corners: [], edges: [] }, weight: false };
+let st = { pic: 'net', mode: 'live', fields: { edges: '', corners: '', twists: '', flips: '' }, parity: null, ticked: { corners: [], edges: [] }, weight: false };
 try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* default */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* not saved */ } };
 let log = TL.loadLog(localStorage);
 const saveTheLog = () => { if (!TL.saveLog(localStorage, log)) $('log-msg').textContent = 'The log could not be saved on this device (storage is off or full). Export it to keep it.'; };
 let facts = null;
+
+// ---------- picture: flat net or a 3D cube you can turn (one switch for the scramble and Find the mistake)
+let mainCube = null, drillCube = null, drillCubeFor = null;
+const threeD = () => st.pic === '3d';
+function drawPic() {
+  document.querySelectorAll('[data-pic]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pic === st.pic)));
+  $('net').hidden = threeD(); $('cube3d').hidden = !threeD();
+  if (!facts) return;
+  if (threeD()) {
+    if (!mainCube) { mainCube = rotatableCube(facts.state, { palette: SCHEMES[scheme], label: 'Scrambled cube; drag to turn it' }); $('cube3d').replaceChildren(mainCube.element); }
+    else mainCube.update(facts.state);
+  } else $('net').innerHTML = colourNet(facts.state, SCHEMES[scheme]);
+}
+document.querySelectorAll('[data-pic]').forEach((b) => b.addEventListener('click', () => { st.pic = b.dataset.pic; save(); drawPic(); drawDrill(); }));
 
 const FACE_TURNS = /^([RLUDFB](2'?|'2?)?\s*)*$/;
 const clean = (s) => s.trim().split(/\s+/).filter(Boolean).join(' ');
@@ -36,7 +51,8 @@ function useScramble(scramble, keepPrevious = true) {
   st.scramble = scramble;
   facts = scrambleFacts(scramble);
   $('scramble').textContent = scramble || '(solved cube)';
-  $('net').innerHTML = colourNet(facts.state, SCHEMES[scheme]);
+  drawPic();
+  mainCube?.reset();
   $('previous-scramble').hidden = typeof st.previous !== 'string';
   const url = new URL(location.href);
   url.searchParams.set('scramble', scramble);
@@ -71,7 +87,8 @@ $('scheme').value = scheme;
 $('scheme').addEventListener('change', () => {
   scheme = $('scheme').value;
   try { localStorage.setItem(SCHEME_KEY, scheme); } catch { /* not saved */ }
-  if (facts) $('net').innerHTML = colourNet(facts.state, SCHEMES[scheme]);
+  mainCube = null; drillCube = null; // the 3D cubes take the colours when they are made
+  drawPic();
   drawDrill();
 });
 
@@ -214,7 +231,13 @@ function drawDrill() {
   if (!drill) { box.append(el('p', 'bld-muted', 'Press New trace.')); return; }
   const f = scrambleFacts(drill.scramble);
   box.append(el('p', 'drill-label', 'Scramble'), el('code', 'tc-drill-scramble', drill.scramble));
-  const net = el('div', 'tc-drill-net'); net.innerHTML = colourNet(f.state, SCHEMES[scheme]); box.append(net);
+  if (threeD()) {
+    // one cube kept across redraws, so tapping a letter does not reset how you turned it
+    if (!drillCube) drillCube = rotatableCube(f.state, { palette: SCHEMES[scheme], label: 'Scrambled cube; drag to turn it' });
+    else if (drillCubeFor !== drill.scramble) { drillCube.update(f.state); drillCube.reset(); }
+    drillCubeFor = drill.scramble;
+    const holder = el('div', 'tc-drill-cube'); holder.append(drillCube.element); box.append(holder);
+  } else { const net = el('div', 'tc-drill-net'); net.innerHTML = colourNet(f.state, SCHEMES[scheme]); box.append(net); }
   const done = drill.answer !== null;
   const chip = (label, at, extra = '') => {
     const b = el('button', `tc-chip${extra}`, label); b.type = 'button';
