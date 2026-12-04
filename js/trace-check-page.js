@@ -2,7 +2,7 @@
 // Find the mistake drill, and the error log. Logic is in js/trace-check.js and js/trace-log.js (no DOM there).
 import { randomScramble } from './bld-memo.js';
 import { colourNet } from './bld-net.js?v=5';
-import { rotatableCube } from './cube-rotatable.js?v=4';
+import { rotatableCube } from './cube-rotatable.js?v=5';
 import {
   checkTrace, scrambleFacts, coverage, parseLetters, asPairs, findMistakeItem, CODES, CODE_NAMES, CORNERS, EDGES,
 } from './trace-check.js?v=1';

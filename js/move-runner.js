@@ -3,7 +3,7 @@
 // and a line of text per part. The same layout as the runner on How Orozco works (styles .orz-*).
 import { applyAlg } from './cube-sim.js';
 import { invertAlg } from './algs.js';
-import { rotatableCube } from './cube-rotatable.js?v=4';
+import { rotatableCube } from './cube-rotatable.js?v=5';
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);

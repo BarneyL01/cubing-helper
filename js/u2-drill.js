@@ -8,7 +8,7 @@ import { trainerScramble } from './three-style-trainer.js?v=1';
 import { threeStyleOurs } from '../data/three-style-ours.js';
 import { threeStyleCorners } from '../data/three-style-corners.js';
 import { scrambledState } from './bld-memo.js';
-import { rotatableCube } from './cube-rotatable.js?v=4';
+import { rotatableCube } from './cube-rotatable.js?v=5';
 import { colourCore } from './three-style-families.js?v=12';
 
 export const u2Pool = (setups) => u2Pairs.filter((e) => setups.includes(Math.min(3, e.setupMoves)));

@@ -49,3 +49,8 @@ stats, export/import round trip and corrupt imports. Browser (390 px): no errors
   turn); dragging stops a turn. setView / reset() stay instant. Shared by Blind drills, Cycle breaks, U2 pairs, 3-Style solves,
   How Orozco works and the theory runner (importers' versions bumped).
 - Browser check at 390 px: switch, mid-turn frame differs from start and end, Reset returns to the start view, no errors.
+
+## 2026-12-04: x and x' buttons on the 3D cube
+`js/cube-rotatable.js` (v=5): buttons now y' · y · x' · x · x2 · Reset. x turns the cube like R (front face up), x' the
+other way; both turn smoothly like the others. Checked on a solved cube in the browser: after x the top is green (the front),
+after x' twice from there the top is blue (the back). Importers' versions bumped.

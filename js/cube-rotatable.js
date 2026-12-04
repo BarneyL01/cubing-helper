@@ -227,6 +227,9 @@ export function rotatableCube(stickers, { palette, label = 'Cube; drag to turn i
   // y turns the cube like U: the front face goes to the left
   button("y'", "Turn the cube a quarter: front face to the right (y')", () => mul(base(), rotY(Math.PI / 2)));
   button('y', 'Turn the cube a quarter: front face to the left (y)', () => mul(base(), rotY(-Math.PI / 2)));
+  // x turns the cube like R: the front face goes up
+  button("x'", "Turn the cube a quarter: front face down (x')", () => mul(base(), rotX(Math.PI / 2)));
+  button('x', 'Turn the cube a quarter: front face up (x)', () => mul(base(), rotX(-Math.PI / 2)));
   button('x2', 'Turn the cube upside down (x2)', () => mul(base(), rotX(Math.PI)));
   button('Reset', 'Back to the starting view', () => START);
   wrap.appendChild(bar);
