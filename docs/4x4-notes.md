@@ -63,3 +63,9 @@ setup/slice/insert pairs each case (the video shows examples, not a list).
 - `js/cube-rotatable.js` now takes `size` (4) and `turnOf`; positions are cubie units (the simulator's doubled coordinates / 2).
 - `log/2026-12-10-4x4-players-check.mjs`: every case player ends solved, and the 3D turn of each of the 21 moves used puts
   every sticker where the simulator does.
+
+## Yau data (2026-12-10)
+Gathered for a future Yau page: `docs/yau-method-research.md` (sources, what each says, conflicts, checked facts, suggested outline) and
+`log/2026-12-10-yau-check.mjs` (constants `YAU_*` in `data/four-by-four.js`). Checked: with the cross on the left (FL BL DL, open slot UL) the
+turns U, R, Rw, 3Rw, 2R, 2L keep the L and R centres and the cross; the 3-2-3 sequences `YAU_323_THREE` and `YAU_323_TWO` keep the bottom edges and
+every centre; speedcubing.org's "last cross edge" sequence does not solve a last-cross-edge case. Not read: the Speedsolving wiki (Cloudflare).
