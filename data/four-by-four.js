@@ -36,3 +36,10 @@ export const MEYER_INSERT_R = "R U' R'"; // video: "insert" with R U' R'
 export const MEYER_INSERT_F = "F' U' F"; // video: "F' U' F"
 export const MEYER_INSERT_FR = "F R U' R' F'"; // the transcript reads "F EU prime F prime": this is a reading, not a quote
 export const MEYER_TO_ROUX = "x y"; // from the bottom-back block to the left block ("rotate down, x and then y")
+
+// inner-slice OLL parity: flips the front top edge pair and changes NOTHING else (no corners, centres or other edges), so it
+// is safe in Roux's last six edges (both blocks and CMLL kept) and an alternative on the Reduction page
+export const OLL_PARITY_PURE = "2R2 B2 U2 2L U2 2R' U2 2R U2 F2 2R F2 2L' B2 2R2";
+// three edge halves and nothing else (no centres, corners or left block): front-top right half -> back-top right half ->
+// front-right lower half -> front-top right half. Checked; not (yet) a full pairing method on its own.
+export const WING_CYCLE = "2R U R U' 2R' U R' U'";

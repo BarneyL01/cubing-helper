@@ -6,3 +6,14 @@
 .nxn-cube { display: block; width: 100%; height: auto; }
 .nxn-alg { font-size: 1.05rem; overflow-wrap: anywhere; }
 .nxn-steps { counter-reset: s; }
+/* 4x4 move players (js/nxn-player.js): one under each algorithm, always shown */
+.nxn-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0.75rem; margin: 0.75rem 0 1rem; }
+.nxn-player { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.25rem 0.5rem 0.5rem; }
+.nxn-player .orz-runner { padding: 0; }
+.nxn-player .orz-moves { font-size: 1.05rem; gap: 0.25rem; }
+/* small enough to leave room beside it for scrolling the page with a thumb (dragging the cube turns it) */
+.nxn-player .cube-rot-stage { width: min(62vw, 240px); }
+.nxn-player .orz-run-caption { min-height: 0; font-size: 0.95rem; }
+.nxn-player .orz-run-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; }
+.nxn-player .orz-run-controls .rec-btn { flex: 1 1 4.5rem; min-height: 44px; }
+.nxn-player .orz-grey { justify-content: center; }
