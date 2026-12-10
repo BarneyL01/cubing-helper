@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="../css/style.css?v=43" />
   <link rel="stylesheet" href="../css/drills.css?v=10" />
-  <link rel="stylesheet" href="../css/nxn.css?v=3" />
+  <link rel="stylesheet" href="../css/nxn.css?v=4" />
   <script type="module" src="../js/site-chrome.js?v=27"></script>
 </head>
 <body>
@@ -143,6 +143,8 @@
     <p><strong>OLL parity:</strong> <code class="nxn-alg" data-from="OLL_PARITY"></code></p>
     <p><strong>OLL parity, flipping only the edge:</strong> <code class="nxn-alg" data-from="OLL_PARITY_PURE"></code> (hold a bad edge at the front top). It
       changes nothing else, so unlike the one above it is safe in the last six edges, after CMLL (checked: both blocks and the corners are kept).</p>
+    <div class="nxn-memo" data-memo="OLL_PARITY" data-title="OLL parity"></div>
+    <div class="nxn-memo" data-memo="OLL_PARITY_PURE" data-title="edge flip parity"></div>
     <p>The video's example had three bad edges, and the algorithm flips the front edge, so the count becomes even. Checked: it flips the
       front top edge pair, and it also swaps and twists some top-layer corners and swaps the left and right top edges, so do it before
       CMLL and solve the top layer as usual afterwards.</p>
@@ -152,6 +154,7 @@
     <p><strong>PLL parity:</strong> <code class="nxn-alg" data-from="PLL_PARITY"></code>, then <code class="nxn-alg" data-from="PLL_PARITY_AFTER"></code></p>
     <p>The transcript's words ("R slices", half turns of the top) match this algorithm but are not clear enough to quote it from. Checked: with the
       U2 after it, it swaps only the front and back top edge pairs.</p>
+    <div class="nxn-memo" data-memo="PLL_PARITY" data-title="swap parity"></div>
     <div class="nxn-players">
       <div class="nxn-player" data-name="OLL parity" data-alg="{OLL_PARITY}" data-before="inv({OLL_PARITY})" data-start="The front top edge is flipped (and some top corners and edges are out of place)." data-done="Edge flipped back. The top layer is then solved as usual."></div>
       <div class="nxn-player" data-name="Edge flip parity" data-alg="{OLL_PARITY_PURE}" data-before="inv({OLL_PARITY_PURE})" data-start="Only the front top edge is flipped." data-done="Only that edge has changed: both blocks and the corners are kept."></div>
@@ -217,6 +220,9 @@
       after the insert. Checked by <code>log/2026-12-10-meyer-pairing.mjs</code>: all 16 partner places, and the whole method on
       2,000 random cubes with the block and centres solved: every one fully paired, about 125 moves for the edges on average
       (median 126, at most 183). That is slower than the video's 3-2-3 is meant to be; it is a method that always works, to learn first.</p>
+    <div class="nxn-memo" data-memo="MEYER_INSERTS" data-title="the inserts"></div>
+    <div class="nxn-memo" data-memo="FLIP" data-title="flip move"></div>
+    <div class="nxn-memo" data-memo="PAIR" data-title="pairing move"></div>
     <div class="nxn-players">
       <div class="nxn-player" data-row="Front-right slot" data-row-spot="3,1,3" data-name="Pairing move" data-alg="{PAIR}" data-before="inv({PAIR})" data-only="block-bottom-back,edge-FR" data-start="Front-right slot: one green–red half is in the top of the front-left slot, the other is the top half of the front-right slot. Coloured: the block and those two halves." data-done="The green–red edge is paired in the front-right slot; the block and the centres are back in place."></div>
       <div class="nxn-player" data-row="Top, front edge" data-row-spot="1,3,3" data-name="Insert|Pairing move" data-alg="R U' R'|{PAIR}" data-before="inv(R U' R' {PAIR})" data-only="block-bottom-back,edge-FR" data-start="Top, front edge: one green–red half is in the top of the front-left slot, the other is the right half of the top-front edge. Coloured: the block and those two halves." data-done="The green–red edge is paired in the front-right slot; the block and the centres are back in place."></div>
@@ -263,6 +269,6 @@
         and <a href="https://www.speedsolving.com/wiki/index.php/Mehtad">Mehtad</a>.</li>
     </ul>
   </main>
-  <script type="module" src="../js/four-by-four-page.js?v=6"></script>
+  <script type="module" src="../js/four-by-four-page.js?v=7"></script>
 </body>
 </html>

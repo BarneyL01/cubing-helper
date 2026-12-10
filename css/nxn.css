@@ -18,3 +18,8 @@
 .nxn-player .orz-run-controls .rec-btn { flex: 1 1 4.5rem; min-height: 44px; }
 .nxn-player .orz-grey { justify-content: center; }
 .nxn-pairing code { white-space: normal; }
+
+.nxn-memo { border-left: 3px solid var(--accent, #2563eb); padding: 0.1rem 0 0.1rem 0.75rem; margin: 0.5rem 0 1rem; }
+.nxn-memo p { margin: 0.35rem 0; }
+.nxn-memo code { white-space: normal; }
+.nxn-memo td code { white-space: nowrap; }
