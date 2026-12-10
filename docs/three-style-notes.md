@@ -278,3 +278,10 @@ Owner asked how to dissolve the exceptions and shrink level 2 (I and V are the p
 - **I group (setups D/B) + V group (setups L/B)** for pairs without B D F K Q (`log/2026-12-10-i-v-helpers.mjs`, each pair checked as a
   pure 3-cycle; whole solves not run): 56 pairs move to them (34 no setup, 22 one move); **exceptions 8 → 0; level 2 52 → 28** (left:
   pairs of A N P T U W); mean per pair 11.45 → 10.94. Without L/B bases: I covers 26/36 I-pairs, V none.
+
+**Built 2026-12-10 (owner: "solve N this way too; L and B fine; anything with I, N or V; add to Pair lookup, not replace"):** Pair lookup
+shows "Option: helper I / N / V" for all 102 pairs with I, N or V. Each base is one turn + an 8-move commutator (9 moves after
+cancelling), e.g. `[R : [U2 , R D R']]`; setups keep the buffer and the helper's corner still (I: D B; N: L D; V: L B), 0/1 moves =
+72/30, a pair and its reverse share the setup; 36 bases up to reverse. Every one is shorter than the rule (1310 → 978 moves over the
+102 pairs; level-2 pairs with I/N/V 34/34 shorter; exceptions IR RI LV VL 14 → 11, RV VR 12 → 9, VW WV 13 → 9). Checked by
+`log/2026-12-10-pair-inv.mjs` (pure 3-cycles, 3,000 whole solves). The rule itself (Which group?, drills) is unchanged.

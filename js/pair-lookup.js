@@ -6,6 +6,8 @@ import { readingTable } from './buffer-moves.js?v=6';
 import { PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=3';
 import { pairQ } from '../data/pair-q.js?v=2';
 const Q_OPTION = Object.fromEntries(pairQ.map((x) => [x.pair, x]));
+import { pairINV } from '../data/pair-inv.js?v=1';
+const INV_OPTION = Object.fromEntries(pairINV.map((x) => [x.pair, x]));
 
 const KEY = 'cubing-helper:pair-lookup';
 // show the pictures straight away (the pair row builds them when it opens)
@@ -50,6 +52,18 @@ export function mountPairLookup(slot) {
     box.append(ruleSteps(RULE[e.pair]));
     box.append(openRows(groupRow(RULE[e.pair], { id: false })));
     out.append(box);
+    // I / N / V option: every pair with I, N or V, that letter as the helper (9-move bases: one turn + an 8-move commutator)
+    const v = INV_OPTION[e.pair];
+    if (v) {
+      const vb = el('div', 'wr-result');
+      const d = v.shownCount - v.count;
+      vb.append(el('p', 'pl-tag', `<strong>Option: helper ${v.helper}</strong> (pairs with I, N or V): ${d > 0 ? `${d} ${d === 1 ? 'move' : 'moves'} less (${v.count} instead of ${v.shownCount})` : `${v.count} moves (the rule: ${v.shownCount})`}. No rotation.`));
+      vb.append(el('p', 'wr-alg', `<code>${alg(v.notation)}</code>`));
+      const m = v.core.match(/^\[(\S+) : (.+)\]$/);
+      vb.append(el('p', 'bld-note', `How to read it: ${v.setup ? `the setup ${st(v.setup)} (it keeps the buffer and the ${v.helper} corner still), then ` : ''}${st(m[1])}, then the 8-move commutator <code>${alg(m[2])}</code>, then undo ${st(m[1])}${v.setup ? ' and the setup' : ''}. ${st(m[1])} moves the buffer for the commutator and puts it back. Moves once the turns cancel: <code>${v.moves}</code>`));
+      vb.append(openRows(groupRow({ ...RULE[e.pair], ...v, notationSeen: v.notation, coreSeen: v.core, setupSeen: v.setup, movesSeen: v.moves, rotation: '', rotationBack: '', seenPos: null, spotsSeen: null, exception: false, level: e.level, bufferMove: null }, { id: false })));
+      out.append(vb);
+    }
     // second option: helper Q (x' y'), where it is shorter than the rule's commutator
     const q = Q_OPTION[e.pair];
     if (q) {
