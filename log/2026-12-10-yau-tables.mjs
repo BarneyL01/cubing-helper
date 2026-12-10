@@ -11,6 +11,9 @@
 //    left) on 2,000 random cubes, against the pairing table alone.
 // 5. The Reduction page's last-two-edges rule also works with the cross on the bottom (all 16 arrangements in the two front slots).
 // 6. The Yau page's row players start at their row's case.
+// 7. Last two edges (J Perm's four algorithms, YAU_L2E): each keeps the cross and centres; for both row pairs (front+back,
+//    front+right), all 16 arrangements of the four loose halves: the row's rule picks exactly the algorithm that pairs them. Then the
+//    whole step from every placement of two loose edges (lift out of a middle slot with R U R', top turn, rule, algorithm).
 import { readFileSync } from 'node:fs';
 import * as Y from './yau-lib.mjs';
 import * as D from '../data/four-by-four.js';
@@ -190,6 +193,53 @@ function meyerMethod(st) { // the Meyer page's one-edge-at-a-time method (cross 
   ok('last-two-edges rule with the cross', n > 0 && good === n);
   console.log(`last two edges in the front slots, cross on the bottom: pairing move or flip + pairing solves ${good} of ${n}`); }
 
+
+// ---- 7. last two edges (J Perm)
+const RULE = { // which halves belong to the same edge (twin = the edge a half belongs to); left/right as seen from the front
+  'same-side': (st) => twin(Y.wingAt(st, '-1,3,3')) === twin(Y.wingAt(st, '-1,3,-3')),
+  diagonal: (st) => twin(Y.wingAt(st, '-1,3,3')) === twin(Y.wingAt(st, '1,3,-3')),
+  apart: (st) => twin(Y.wingAt(st, '-1,3,3')) === twin(Y.wingAt(st, '3,3,1')),
+  corner: (st) => twin(Y.wingAt(st, '1,3,3')) === twin(Y.wingAt(st, '3,3,1')),
+};
+const L2E_PLACES = { 'Front and back': ['m,3,3', 'm,3,-3'], 'Front and right': ['m,3,3', '3,3,m'] };
+const l2eFull = (r) => `${r.alg} ${r.after || ''}`.trim();
+const perms = (a) => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((q) => [x, ...q])));
+const loose = (places) => { const sp = spots.filter((s) => places.includes(loc(P(s)))); const out = [];
+  for (const q of perms(sp)) { const cur = new Map(spots.map((s) => [s, s])); sp.forEach((s, i) => cur.set(s, q[i])); const st = fromPerm(cur);
+    if (unpairedLocs(st).length === 2) out.push(st); }
+  return out; };
+{ for (const r of D.YAU_L2E) { ok(`L2E ${r.alg}: keeps the cross and centres`, keeps4(applyAlg(C, l2eFull(r))));
+    ok(`L2E ${r.alg}: unknown rule`, !!RULE[r.rule] && !!L2E_PLACES[r.where]); }
+  let n = 0;
+  for (const [where, places] of Object.entries(L2E_PLACES)) {
+    const rows = D.YAU_L2E.filter((r) => r.where === where);
+    for (const st of loose(places)) { n++;
+      const picked = rows.filter((r) => RULE[r.rule](st));
+      ok(`L2E ${where}: exactly one rule fits`, picked.length === 1);
+      for (const r of rows) ok(`L2E ${where} ${r.rule}: pairs exactly when its rule fits`, (unpairedLocs(applyAlg(st, l2eFull(r))).length === 0) === RULE[r.rule](st)); } }
+  // whole step: every placement of two loose edges among the 8 non-cross places, every arrangement
+  const MID = ['3,m,3', '-3,m,3', '3,m,-3', '-3,m,-3'], TOPS = ['m,3,3', 'm,3,-3', '3,3,m', '-3,3,m'];
+  const YK = { '3,m,3': '', '-3,m,3': "y'", '3,m,-3': 'y', '-3,m,-3': 'y2' }; // cube turn that brings that slot to the front right
+  const U4 = ['', 'U', 'U2', "U'"]; let good = 0, total = 0; const lifts = [0, 0, 0]; const lens = [];
+  const places8 = [...MID, ...TOPS];
+  for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) for (let st of loose([places8[i], places8[j]])) {
+    total++; let moves = ''; let nl = 0;
+    for (let g = 0; g < 3; g++) { const mid = unpairedLocs(st).find((L) => MID.includes(L)); if (!mid) break;
+      const k = YK[mid]; // turn the top so the back top edge is a paired one, then R U R' (drops it in, lifts the loose one to the front)
+      const u = U4.find((uu) => { const t = applyAlg(st, `${k} ${uu} R U R' ${invertAlg(k)}`); return unpairedLocs(t).filter((L) => MID.includes(L)).length < unpairedLocs(st).filter((L) => MID.includes(L)).length; });
+      const m = `${k} ${u} R U R' ${invertAlg(k)}`; st = applyAlg(st, m); moves += ' ' + m; nl++; }
+    lifts[nl]++;
+    const u = U4.find((uu) => { const t = applyAlg(st, uu); const L = unpairedLocs(t).sort().join('|');
+      return Object.values(L2E_PLACES).some((pl) => [...pl].sort().join('|') === L); });
+    if (u === undefined) { ok('L2E whole step: could not bring both loose edges to front+back or front+right', false); continue; }
+    st = applyAlg(st, u);
+    const where = Object.keys(L2E_PLACES).find((w) => [...L2E_PLACES[w]].sort().join('|') === unpairedLocs(st).sort().join('|'));
+    const r = D.YAU_L2E.find((x) => x.where === where && RULE[x.rule](st));
+    const end = applyAlg(st, l2eFull(r)); moves += ` ${u} ${l2eFull(r)}`;
+    if (ok('L2E whole step: all paired, cross and centres kept', unpairedLocs(end).length === 0 && keeps4(end))) { good++; lens.push(count(moves.replace(/\b[xyz]\S*/g, ''))); } }
+  ok('L2E whole step', good === total);
+  console.log(`last two edges (J Perm): ${n} arrangements on top, each picked by exactly one rule; every placement of two loose edges: ${good} of ${total} paired (lifts 0/1/2 = ${lifts.join('/')}), mean ${mean(lens)} moves, max ${Math.max(...lens)}`); }
+
 // ---- 6. page players: start at their row's case
 { let html = ''; try { html = readFileSync(new URL('../4x4/yau.html', import.meta.url), 'utf8'); } catch { /* page not written yet */ }
   const resolve = (s) => String(s || '').replace(/&#39;/g, "'").replace(/\{(\w+)\}/g, (_, k) => D[k]).replace(/inv\(([^)]*)\)/g, (_, a) => invertAlg(a)).trim();
@@ -203,6 +253,8 @@ function meyerMethod(st) { // the Meyer page's one-edge-at-a-time method (cross 
     else if (kind === 'insert') { const o = applyAlg(st, D.YAU_OPEN);       // after opening, the front-left edge: one half in the bottom of the front-left slot, the other at the row's place
       const ws = [...wingsOf(o)].filter(([h]) => twin(h) === '-3,m,3').map(([, s]) => s[0].p.join());
       ok(`player ${name}: after the opening slice the front-left edge's halves are at ${FLd} and ${spot}`, ws.includes(FLd) && ws.includes(spot)); }
+    else if (kind === 'l2e') { const r = D.YAU_L2E[Number(spot)];
+      ok(`player ${name}: starts at its last-two-edges case`, unpairedLocs(st).sort().join('|') === [...L2E_PLACES[r.where]].sort().join('|') && RULE[r.rule](st) && keeps4(st)); }
     else ok(`player ${name}: unknown check ${kind}`, false);
   }
   console.log(`${n} row players checked`); }

@@ -9,7 +9,7 @@
 //   from ONLY below (e.g. data-only="centres").
 import { solvedCube, applyAlg, invertAlg, parseMove } from './cube-nxn.js?v=1';
 import { createMoveRunner } from './move-runner.js?v=4';
-import * as D from '../data/four-by-four.js?v=4';
+import * as D from '../data/four-by-four.js?v=5';
 
 // white top, green front (as the pictures on the page)
 const PALETTE = { U: '#ffffff', D: '#ffd500', F: '#009b48', B: '#0046ad', R: '#b71234', L: '#ff5800', X: '#6b7280' };
@@ -25,6 +25,9 @@ export const ONLY = {
   'edge-FR': (p) => p[0] === 3 && p[2] === 3 && Math.abs(p[1]) === 1, // the two halves of the green–red edge only
   'edge-FL': (p) => p[0] === -3 && p[2] === 3 && Math.abs(p[1]) === 1,
   'edge-DF': (p) => p[1] === -3 && p[2] === 3 && Math.abs(p[0]) === 1,
+  'edge-UF': (p) => p[1] === 3 && p[2] === 3 && Math.abs(p[0]) === 1,
+  'edge-UB': (p) => p[1] === 3 && p[2] === -3 && Math.abs(p[0]) === 1,
+  'edge-UR': (p) => p[0] === 3 && p[1] === 3 && Math.abs(p[2]) === 1,
   cross: (p) => p[1] === -3 && p.filter((v) => Math.abs(v) === 3).length === 2, // the four bottom edges
 };
 const homeP = (s) => s.home.split('|')[0].split(',').map(Number);

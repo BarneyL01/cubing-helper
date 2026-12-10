@@ -3,7 +3,7 @@
 // the 2 suffix written literally (Rw' = Pw, 2R' = 2P, 2L' = 2J, Uw' = Vw). No new letters. Named words: Fipgar = F R' F' R, RVP = R U' R'.
 // `full` is the algorithm; `parts` joined with spaces must give exactly `full`, and `words` must decode to it
 // (checked by log/2026-12-10-4x4-memo-check.mjs). `also`: other ways to write it; each must give the same cube (checked). Shown by <div class="nxn-memo" data-memo="KEY"> on the 4x4 pages.
-import * as D from './four-by-four.js?v=4';
+import * as D from './four-by-four.js?v=5';
 
 export const MEMO = {
   OLL_PARITY: {

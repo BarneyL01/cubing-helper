@@ -110,3 +110,16 @@ export const YAU_INSERTS = [
 // before opening: take a finished pair out of the middle layer (turn the cube so it is in the front-right slot); pick the U turn that
 // drops an unpaired top edge in
 export const YAU_LIFT = "R U R'";
+// Step 5, last two edges: J Perm's four algorithms (the owner pasted them, 2026-12-10). Both loose edges on top: turn the top so they are
+// front and back, or front and right. `rule` is how to tell the cases apart (checked: each rule picks the one algorithm that pairs
+// that arrangement, all 16 arrangements per row pair, log/2026-12-10-yau-tables.mjs). `after`: a cube turn to hold it as before.
+export const YAU_L2E = [
+  { where: 'Front and back', rule: 'same-side', look: 'The two left halves have the same colours (and so do the two right halves)',
+    alg: "Rw' F R' F' R U' R U 2R" },
+  { where: 'Front and back', rule: 'diagonal', look: 'The front edge\'s left half has the same colours as the back edge\'s right half (and the other way round)',
+    alg: "x' Rw2 D2 Rw' U2 Rw D2 Rw' U2 Rw'", after: 'x' },
+  { where: 'Front and right', rule: 'apart', look: 'The front edge\'s left half has the same colours as the right edge\'s front half',
+    alg: "Rw2 D Rw' U2 Rw D' Rw' U2 Rw'" },
+  { where: 'Front and right', rule: 'corner', look: 'The two halves next to the front-right corner have the same colours',
+    alg: "Rw U2 Rw D Rw' U2 Rw D' Rw2" },
+];

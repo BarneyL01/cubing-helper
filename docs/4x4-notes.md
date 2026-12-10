@@ -99,3 +99,14 @@ Checked by `log/2026-12-10-yau-tables.mjs` (shared helpers `log/yau-lib.mjs`):
 on a 4x4; pure wing and centre 3-cycles exist as 8-move commutators (536 and 636); the pure OLL parity above is a two-wing swap. Not built: any 4BLD page or drill.
 
 Update 2026-12-10 (J Perm Yau videos): the owner pasted a summary of J Perm's full Yau tutorial and the 3-2-3 transcript, saved in `docs/sources/jperm-yau-transcripts.md`; findings in `docs/yau-method-research.md` section 9. His parity and flip algorithms equal `OLL_PARITY`, `PLL_PARITY`, `FLIP` (checked). Still missing: his three last-two-edges algorithms (shown on screen only; wide Sune/antisune do not keep centres). Yau page still not built.
+
+## Yau last two edges (2026-12-10, built)
+
+The owner pasted J Perm's four L2E algorithms. Checked (`log/2026-12-10-yau-tables.mjs` section 7):
+- All four keep the full cross and the centres (the `x'` one after a closing `x`). Corners and other top edges move.
+- Both loose edges on top, front+back: 16 arrangements, 8 each for alg 1 (the two left halves are the same edge) and alg 2 (front-left
+  with back-right). Front+right: 8 each for `Rw2 D Rw' U2 Rw D' Rw' U2 Rw'` (front-left with right-front) and
+  `Rw U2 Rw D Rw' U2 Rw D' Rw2` (the two halves at the front-right corner). Each rule picks the only algorithm that works.
+- Alg 1 also swaps the back-right slot's two halves (that edge stays paired, flipped).
+- Whole step from any two loose edges (448 placements): lift each loose middle-slot edge with `R U R'` (cube turned so it is front-right,
+  top turned so the back top edge is paired), U turn, rule, algorithm: all paired, mean 12.9 moves, max 17.

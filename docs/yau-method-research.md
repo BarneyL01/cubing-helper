@@ -158,4 +158,4 @@ Special cases the video names, in order:
 | Last two edges, both in the top layer, across from each other | One algorithm on screen (not in the text); alternative: insert both into side layers, line up, flip, go back. |
 | Last two edges, next to each other | "An O algorithm with wide R moves" (on screen only); the reverse of it when they are in the other order. |
 
-**Not identified:** the three last-two-edges (L2E) algorithms. I **checked** wide Sune (`Rw U Rw' U Rw U2 Rw'`), wide antisune and the left-side forms: none keeps the centres, so the video's algorithms are not these. The page must not invent them. Ask the owner for the algorithms (video description or on-screen text).
+**Update 2026-12-10:** the owner sent J Perm's four L2E algorithms; they are on the Yau page (see `docs/4x4-notes.md`). **Earlier, not identified:** the last-two-edges (L2E) algorithms. I **checked** wide Sune (`Rw U Rw' U Rw U2 Rw'`), wide antisune and the left-side forms: none keeps the centres, so the video's algorithms are not these. The page must not invent them. Ask the owner for the algorithms (video description or on-screen text).
