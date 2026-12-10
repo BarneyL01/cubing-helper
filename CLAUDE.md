@@ -407,7 +407,9 @@ built ahead of being asked for. As of 2026-10-03:
   cases. `data/ortega.js`.
 - **4x4** (2026-12-10, folder `4x4/`, copied by the deploy workflow; menu Other puzzles › 4x4, Home row): Reduction page
   (`4x4/index.html`: centres, edge pairing, 3x3 stage + OLL/PLL parity, Yau as the next step) and Meyer (Roux) page
-  (`4x4/meyer.html`, Partial: Meyer's edge pairing and L6E parity not built, no readable source). Our own **N×N simulator**
+  (`4x4/meyer.html`, Partial: built from the wiki text and the Kian Mansour video transcript the owner pasted 2026-12-10: steps,
+  the move sets that keep the 1x3x4 block in the left and the bottom-back positions, the 3-2-3 pairing method, parity, Shadowslice-Meyer;
+  NOT built: a table of which setup/slice pairs each case; see `log/2026-12-10-meyer.md`). Our own **N×N simulator**
   `js/cube-nxn.js` (notation R, Rw, 2R inner slice, x y z; pages write Rw and 2R, never r) and picture `js/cube-nxn-draw.js`;
   algorithms in `data/four-by-four.js`, every claim checked by `log/2026-12-10-4x4-check.mjs`. Note: the OLL parity algorithm
   also moves/twists the two front top corners (checked); PLL parity needs a U2 after it. `log/2026-12-10-4x4.md`.

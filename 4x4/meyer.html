@@ -16,42 +16,56 @@
 
   <main>
     <h1>Meyer (Roux)</h1>
-    <p class="subtitle">The Roux-style 4x4 method, by Richard Meyer: build the left block as in Roux, then the rest of the
-      centres and edges, then finish with Roux. Most Roux solvers use it on 4x4.</p>
-    <p class="page-outdated" role="note"><strong>Partly built.</strong> The step list and the centre moves are here. How Meyer
-      pairs the remaining edges and handles parity in the last step is not, because no source for it could be read from here.</p>
+    <p class="subtitle">The Roux-style 4x4 method, by Richard Meyer (about 2007): build the left 1x3x4 block, finish the centres,
+      pair the remaining edges, then solve the 3x3 stage as Roux.</p>
+    <p class="page-outdated" role="note"><strong>Partly built.</strong> The steps, the moves that keep the block, the pairing method as
+      the video shows it, parity and the Shadowslice variant are here. A table of which setup to use for each pairing case is not.</p>
     <div class="source-note">
-      <p>Step outline from the Speedsolving wiki (search summary; the page itself could not be opened from the build
-        environment). The centre moves are the ones on the <a href="index.html">Reduction</a> page; that they keep the left
-        block and the left and right centres is checked on our 4x4 simulator by <code>log/2026-12-10-4x4-check.mjs</code>.</p>
+      <p>Steps, pros, cons, improvements and the Shadowslice-Meyer variant: the Speedsolving wiki's "Meyer method" page (SpeedSolving.com
+        Wiki contributors; the owner pasted its text on 2026-12-10, because the site cannot be reached from the build environment).
+        How the centres, the edge pairing and the parity are done: Kian Mansour's "Meyer Method Tutorial" video, which the wiki links to;
+        the owner pasted its automatic transcript, so some words and moves are unclear. A move marked <em>checked</em> was run on our
+        4x4 simulator (<code>log/2026-12-10-4x4-check.mjs</code>). A move the transcript only hints at is marked as a reading.</p>
     </div>
 
     <h2 class="section-heading" id="steps" data-short="Steps">The steps</h2>
     <div class="table-wrap"><table class="bld-table">
       <thead><tr><th>Meyer step</th><th>Roux on 3x3</th><th>On this site</th></tr></thead>
       <tbody>
-        <tr><th>1. Left and right centres</th><td>(the 3x3 has them already)</td><td>Reduction step 1, then z: <a href="index.html#centres">centre moves</a></td></tr>
-        <tr><th>2. Left block: the left centre, the bottom-left corners and three paired edges (bottom-left, front-left, back-left)</th><td>First block</td><td>Build it as in Roux; pair each edge as it goes in</td></tr>
-        <tr><th>3. The last four centres</th><td>(none)</td><td>The same centre moves: checked, they keep the left block</td></tr>
-        <tr><th>4. Pair the remaining edges</th><td>(none)</td><td><span class="badge partial">Not built</span></td></tr>
-        <tr><th>5. Second block, CMLL, last six edges</th><td>The rest of Roux</td><td><a href="../3x3/roux/index.html">Roux</a>, <a href="../3x3/roux/practice.html">Block practice</a>; parity <span class="badge partial">Not built</span></td></tr>
+        <tr><th>1. Two opposite centres (usually left and right)</th><td>(the 3x3 has them already)</td><td>Reduction step 1, then z: <a href="index.html#centres">centre moves</a>. One of them is the colour of the first block.</td></tr>
+        <tr><th>2. A 1x3x4 block on the left, using one of the built centres: the left centre, the bottom-left corners and three paired edges (bottom-left, front-left, back-left)</th><td>First block</td><td><a href="#block">Block</a></td></tr>
+        <tr><th>3. The remaining four centres</th><td>(none)</td><td><a href="#centres">Centres</a>: the moves that keep the block are checked</td></tr>
+        <tr><th>4. Pair the remaining edges without disturbing the block</th><td>(none)</td><td><a href="#edges">Pairing</a></td></tr>
+        <tr><th>5. The 3x3 stage with Roux (the first block is already done)</th><td>The rest of Roux</td><td><a href="../3x3/roux/index.html">Roux</a>, <a href="../3x3/roux/practice.html">Block practice</a>, <a href="#parity">parity</a></td></tr>
       </tbody>
     </table></div>
-    <p class="bld-note">A variant, Shadowslice-Meyer (proposed by Joseph Briggs, "shadowslice", in 2015), also builds a 1x3x3
-      block on the right before the last centres, so fewer edges are hidden while you pair them. Meyer's own method is dated
-      about 2007 on the wiki. Both facts are from a search summary of the Speedsolving wiki, not the page itself.</p>
 
-    <h2 class="section-heading" id="carry" data-short="What carries over">What carries over from Roux</h2>
+    <h2 class="section-heading" id="block" data-short="Block">Step 2: the block</h2>
+    <p>This is Roux's first block with the centre and the edges doubled. The video builds it on the left with white at the bottom
+      and blue as the first-block colour:</p>
     <ul class="bld-list">
-      <li><strong>Block building</strong>: the left block is your first block with paired edges, so the same planning and
-        Block practice skills apply.</li>
-      <li><strong>CMLL</strong>: the same cases and algorithms; on a 4x4 they use outer turns only.</li>
-      <li><strong>Last six edges</strong>: the same idea, plus 4x4 parity cases.</li>
+      <li>Start with the bottom-left edge. Bring one half down with the block colour in front, put the other half at the back, slice
+        so the halves meet, and match the pair to the centre.</li>
+      <li>For the next edge, bring both halves to the top so they show different colours and sit opposite each other, then slice to
+        pair them. If both halves show the same colour, take one out and put it back first.</li>
+      <li>Then the front pair, the back pair and the two corners finish the block. (The transcript is not clear about the exact order.)</li>
+      <li>The video says to use slices and not wide turns of the top while building, so as not to break the pairs already made.</li>
     </ul>
+    <p class="bld-note">Checked: once the block is done, a wide turn of the top (<code>Uw</code>, <code>2U</code>, <code>3Uw</code>) moves it, and so do D, F, B, L and
+      whole-cube turns. The next section lists what does not.</p>
 
-    <h2 class="section-heading" id="centres" data-short="Centres">Steps 1 and 3: centres</h2>
-    <p>Build the first two centres as on the Reduction page, then turn them to the left and right (z). These moves only touch
-      the top and front centres and never the left layer below its top row, so they are safe while the left block is built:</p>
+    <h2 class="section-heading" id="centres" data-short="Centres">Step 3: the last four centres</h2>
+    <p>Build the first two centres as on the Reduction page, then turn them to the left and right (z). With the block on the left,
+      these turns leave it alone (checked for each turn, its prime and its half turn):</p>
+    <div class="table-wrap"><table class="bld-table">
+      <thead><tr><th>Keep the left block</th><th>Move it</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><code>U</code>, <code>R</code>, <code>Rw</code>, <code>3Rw</code>, <code>2R</code>, <code>2L</code></td><td class="nw"><code>Uw</code>, <code>2U</code>, <code>3Uw</code>, <code>D</code>, <code>F</code>, <code>B</code>, <code>L</code>, <code>Lw</code>, <code>x</code>, <code>y</code>, <code>z</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>The video lists these as "the slices, the double and triple turns, and the top". It builds each centre pair the same way as the first two:
+      turn a slice or a wide layer so two pieces meet, turn the top, then turn the layer back. With the last two centres left, solving one solves the other.
+      The three centre moves from the Reduction page only touch the top and front centres and never the left layer below its top row, so they are safe while the block stands:</p>
     <div class="table-wrap"><table class="bld-table">
       <thead><tr><th>Moves</th><th>What it does to the centres</th></tr></thead>
       <tbody>
@@ -65,16 +79,120 @@
       <figure><div class="nxn-pic" data-alg="Rw U2 Rw' U2 Rw U2 Rw'" data-marks="centres"></div><figcaption>Last two centres</figcaption></figure>
     </div>
 
+    <h2 class="section-heading" id="edges" data-short="Pairing">Step 4: pairing the remaining edges</h2>
+    <p><strong>Position.</strong> The video turns the cube so the first block is on the bottom and at the back: the bottom layer's back three rows.
+      Here the block is not on the left, and the useful moves change. Single turns that keep it (checked):</p>
+    <div class="table-wrap"><table class="bld-table">
+      <thead><tr><th>Keep the bottom-back block</th><th>Move it</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><code>U</code>, <code>2U</code>, <code>3U</code>, <code>Uw</code>, <code>3Uw</code>, <code>F</code></td><td class="nw"><code>R</code>, <code>L</code>, <code>B</code>, <code>D</code>, <code>Rw</code>, <code>2R</code>, <code>2F</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>So the triple turn of the top (<code>3Uw</code>) is how the video reaches the back slots, and the slices between the top and the
+      block can be turned freely. A turn of R or L moves the block, so it appears only inside a sandwich that puts the block back.</p>
+    <p class="bld-note">An earlier search here found no short pairing move with the block on the left. That position leaves only the
+      right-hand turns, the two inner slices and U; the position above is the one the video uses.</p>
+
+    <p><strong>The method: 3-2-3 pairing</strong></p>
+    <ol class="bld-list">
+      <li><strong>First the edge that belongs next to the block.</strong> The video pairs the green-white edge and puts it in its place, like
+        the last cross edge: bring it to the top, flip it so white is on top, then move it over.</li>
+      <li><strong>Three edges.</strong> Look at an edge and turn the top with a wide or triple turn (<code>Uw</code>, <code>3Uw</code>) so one half
+        is where you can reach it, then insert the other half so that when the slice turns back the two pair up. The video does this for three edges before slicing back.</li>
+      <li><strong>Two edges.</strong> Turn the top to bring the next slot to the front. Insert the half that matches the first
+        unpaired half, slice, then insert the half that matches the second, so turning the slice back makes two pairs.</li>
+      <li><strong>The last three.</strong> Do the same as for two. The third pairs by itself.</li>
+      <li><strong>Two edges left.</strong> The video puts one half in the left slot and the other in the right slot so they show the same colours,
+        slices over, and uses the flip below; the last pair then forms.</li>
+    </ol>
+    <p>The video does not rotate the whole cube between edges (as Yau does), because using that slot would break the block.</p>
+
+    <p><strong>Moves the video uses here</strong></p>
+    <div class="table-wrap"><table class="bld-table">
+      <thead><tr><th>Moves</th><th>Used for</th><th>Checked: bottom-back block and centres</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><code class="nxn-alg" data-from="MEYER_INSERT_R"></code></td><td>Insert an edge half</td><td>Both stay</td></tr>
+        <tr><td class="nw"><code class="nxn-alg" data-from="MEYER_INSERT_F"></code></td><td>Insert an edge half from the other side</td><td>Both stay</td></tr>
+        <tr><td class="nw"><code class="nxn-alg" data-from="MEYER_INSERT_FR"></code></td><td>Insert (a reading of the transcript, "F EU prime F prime")</td><td>Both stay</td></tr>
+        <tr><td class="nw"><code class="nxn-alg" data-from="FLIP"></code></td><td>Flip a half, so it shows the other colour (the video's "flipping algorithm")</td><td>Both stay</td></tr>
+      </tbody>
+    </table></div>
+    <div class="nxn-figs">
+      <figure><div class="nxn-pic" data-alg="R U' R'" data-marks="changed"></div><figcaption><code>R U' R'</code>: outlined stickers change (visible faces)</figcaption></figure>
+      <figure><div class="nxn-pic" data-alg="F' U' F" data-marks="changed"></div><figcaption><code>F' U' F</code></figcaption></figure>
+    </div>
+    <p>When all the edges are paired, the video turns the cube down: <code class="nxn-alg" data-from="MEYER_TO_ROUX"></code> (checked: this puts the block on the left), and
+      finishes as Roux.</p>
+
+    <h2 class="section-heading" id="parity" data-short="Parity">Step 5: parity</h2>
+    <p>A 4x4 centre or edge can be in more than one arrangement that looks solved, so the 3x3 stage can show two parities. Both of these
+      algorithms leave the left and right blocks and every centre alone (checked), so they can be used at the Roux stage.</p>
+    <p><strong>Before CMLL: orientation parity</strong></p>
+    <p>Count the edges that are misoriented, as in Roux: an edge showing white or yellow on top or on the bottom is good, anything else is
+      bad. On a 3x3 the count is always even. If it is odd, flip one edge with:</p>
+    <p><strong>OLL parity:</strong> <code class="nxn-alg" data-from="OLL_PARITY"></code></p>
+    <p>The video's example had three bad edges, and the algorithm flips the front edge, so the count becomes even. Checked: it flips the
+      front top edge pair, and it also swaps and twists some top-layer corners and swaps the left and right top edges, so do it before
+      CMLL and solve the top layer as usual afterwards.</p>
+    <p><strong>In the last six edges: permutation parity</strong></p>
+    <p>When the left and right edges are in, everything can be solved except two swapped edges. They are never the left and right
+      ones. Bring them to the top and do:</p>
+    <p><strong>PLL parity:</strong> <code class="nxn-alg" data-from="PLL_PARITY"></code>, then <code class="nxn-alg" data-from="PLL_PARITY_AFTER"></code></p>
+    <p>The transcript's words ("R slices", half turns of the top) match this algorithm but are not clear enough to quote it from. Checked: with the
+      U2 after it, it swaps only the front and back top edge pairs.</p>
+
+    <h2 class="section-heading" id="notes" data-short="Pros and cons">Pros, cons and improvements</h2>
+    <ul class="bld-list">
+      <li><strong>Pro:</strong> pairing with M slices is arguably more ergonomic than the E slices used in Yau.</li>
+      <li><strong>Pro:</strong> it suits Roux solvers.</li>
+      <li><strong>Pro:</strong> instead of rotating, as in Yau, you can do the more ergonomic <code>Rw</code> turns and pair with the M slices.</li>
+      <li><strong>Con:</strong> the M slice can be difficult in the 3x3 stage, and gets harder with each size the cube grows by.</li>
+      <li><strong>Improvement, mismatching centres:</strong> you do not have to be colour neutral. Build any two opposite centres and the first block you usually
+        build, and at the 3x3 stage fix it with <code>U'M*U</code> (written like this on the wiki; the <code>*</code> is not explained). If you are colour neutral, build whichever
+        centres and block are easiest, which cuts the move count.</li>
+      <li><strong>Improvement, CMLL with orientation parity:</strong> if you see during CMLL that you have orientation parity, do the algorithm from an angle that cancels moves
+        or gives a better CMLL. Sometimes setup moves to the parity and then undoing them solves the CMLL.</li>
+    </ul>
+
+    <h2 class="section-heading" id="shadowslice" data-short="Shadowslice">Shadowslice-Meyer variant</h2>
+    <p>Proposed by Joseph Briggs ("shadowslice") in 2015, also a 4x4 reduction leading to a Roux 3x3 stage. After the 1x3x4 block on the left it builds a second block,
+      a 1x3x3 on the right, so fewer edges are hidden (1, against 2 for Meyer and Yau: hidden means you cannot see it without rotating the cube). Briggs proposed it
+      semi-independently as a variant of Yau, with no prior knowledge of Meyer, and later decided it was a variant of Meyer.</p>
+    <ol class="bld-list">
+      <li>Two opposite centres.</li>
+      <li>The 1x3x4 block on the left.</li>
+      <li>A 1x3x3 block on the right and one more paired edge, in the front-right.</li>
+      <li>Finish the centres.</li>
+      <li>Move the front-right edge pair to the top-left and finish the edge pairing (3-3 edge pairing is recommended).</li>
+      <li>The 3x3 stage: finish the second block, CMLL and the last six edges.</li>
+    </ol>
+
+    <h2 class="section-heading" id="carry" data-short="What carries over">What carries over from Roux</h2>
+    <ul class="bld-list">
+      <li><strong>Block building</strong>: the left block is your first block with paired edges, so the same planning and
+        Block practice skills apply.</li>
+      <li><strong>CMLL</strong>: the same cases and algorithms; on a 4x4 they use outer turns only.</li>
+      <li><strong>Last six edges</strong>: the same idea, plus the two parity cases above.</li>
+    </ul>
+
     <h2 class="section-heading" id="not-built" data-short="Not built">Not built yet</h2>
     <ul class="bld-list">
-      <li><strong>Pairing the remaining edges</strong> without breaking the left block. The Reduction pairing move turns the
-        front face, which breaks the block (checked), and a search here found no short move made of R, U and right-side slices
-        that pairs an edge and keeps the block and the centres.</li>
-      <li><strong>Parity in the last six edges</strong>. The Reduction parity algorithms assume a solved first two layers.</li>
+      <li><strong>A pairing table</strong>: which setup, which slice and which insert to use for each position of two matching halves. The video shows examples of the
+        idea, not a list, and building one means searching on the simulator with the block and centres kept.</li>
+      <li><strong>Unclear in the transcript</strong>: the insert <code class="nxn-alg" data-from="MEYER_INSERT_FR"></code> is a reading; the video also names L turns here ("R, U, F and L"), and L
+        alone moves the bottom-back block, so they are probably inside a sandwich; neither is checked as the video uses it.</li>
+      <li><strong>The block</strong>: the build order beyond the video's example, and drills for it.</li>
     </ul>
-    <p class="bld-note">To fill these in: paste the method's text from a tutorial you trust, or allow the site
-      speedsolving.com for this environment, and each move will be checked on the simulator before it goes on the page.</p>
+
+    <h2 class="section-heading" id="links" data-short="Links">Sources and links</h2>
+    <ul class="bld-list">
+      <li><a href="https://www.speedsolving.com/wiki/index.php/Meyer_method">Meyer method</a>, Speedsolving wiki.</li>
+      <li><a href="https://www.youtube.com/watch?v=-L86AodUUzE">Meyer Method Tutorial by Kian Mansour</a> (video).</li>
+      <li><a href="https://www.speedsolving.com/forum/showthread.php?53278-The-Meyer-Thread-4x4-Reduction-Sub-Method">The Meyer thread</a>, Speedsolving forum.</li>
+      <li>See also: the <a href="https://www.speedcubing.ch/l%C3%B6sungsanleitungen/4x4-stadler-methode/">Stadler method</a>, <a href="https://www.speedsolving.com/wiki/index.php/Yau_method">Yau</a>
+        and <a href="https://www.speedsolving.com/wiki/index.php/Mehtad">Mehtad</a>.</li>
+    </ul>
   </main>
-  <script type="module" src="../js/four-by-four-page.js?v=1"></script>
+  <script type="module" src="../js/four-by-four-page.js?v=2"></script>
 </body>
 </html>

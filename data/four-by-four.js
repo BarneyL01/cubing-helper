@@ -23,3 +23,16 @@ export const FLIP = "R U R' F R' F' R"; // swaps the two halves in the front-rig
 export const OLL_PARITY = "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'";
 export const PLL_PARITY = "2R2 U2 2R2 Uw2 2R2 Uw2";
 export const PLL_PARITY_AFTER = 'U2'; // the algorithm also turns the top layer a half turn
+
+// Meyer (Roux) method, 4x4/meyer.html. From the Speedsolving wiki's Meyer page and Kian Mansour's Meyer tutorial video
+// (transcript pasted by the owner); the effects below are checked in log/2026-12-10-4x4-check.mjs.
+// "Left block" = the 1x3x4 block: the left layer's bottom three rows. "Bottom-back block" = the same block as the video holds
+// it while pairing edges: the bottom layer's back three rows (turn the cube with x y to get the block back on the left).
+export const MEYER_LEFT_SAFE = ["U", "R", "Rw", "3Rw", "2R", "2L"]; // each turn (also ' and 2) leaves the left block alone
+export const MEYER_LEFT_BREAKS = ["Uw", "2U", "3Uw", "D", "F", "B", "L", "Lw", "x", "y", "z"]; // each one moves it
+export const MEYER_BOTTOM_SAFE = ["U", "2U", "3U", "Uw", "3Uw", "F"]; // single turns that leave the bottom-back block alone
+export const MEYER_BOTTOM_BREAKS = ["R", "L", "B", "D", "Rw", "2R", "2F"]; // single turns that move it (R and L only inside a sandwich)
+export const MEYER_INSERT_R = "R U' R'"; // video: "insert" with R U' R'
+export const MEYER_INSERT_F = "F' U' F"; // video: "F' U' F"
+export const MEYER_INSERT_FR = "F R U' R' F'"; // the transcript reads "F EU prime F prime": this is a reading, not a quote
+export const MEYER_TO_ROUX = "x y"; // from the bottom-back block to the left block ("rotate down, x and then y")

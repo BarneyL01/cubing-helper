@@ -2,7 +2,8 @@
 //   node log/2026-12-10-4x4-check.mjs     prints facts and ALL OK
 import { solvedCube, applyAlg, isSolved, changedStickers, keyOf, invertAlg } from '../js/cube-nxn.js';
 import * as S3 from '../js/cube-sim.js';
-import { CENTRE_MOVES, PAIR, FLIP, OLL_PARITY, PLL_PARITY, PLL_PARITY_AFTER } from '../data/four-by-four.js';
+import { CENTRE_MOVES, PAIR, FLIP, OLL_PARITY, PLL_PARITY, PLL_PARITY_AFTER, MEYER_LEFT_SAFE, MEYER_LEFT_BREAKS, MEYER_BOTTOM_SAFE, MEYER_BOTTOM_BREAKS,
+  MEYER_INSERT_R, MEYER_INSERT_F, MEYER_INSERT_FR, MEYER_TO_ROUX } from '../data/four-by-four.js';
 const fails = []; const ok = (n, c) => { if (!c) fails.push(n); };
 let seed = 44; const rnd = () => ((seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 2147483648);
 const randAlg = (faces, n) => Array.from({ length: n }, () => faces[Math.floor(rnd() * faces.length)] + ['', "'", '2'][Math.floor(rnd() * 3)]).join(' ');
@@ -82,4 +83,34 @@ const changedKinds = (a) => changedStickers(applyAlg(C, a));
 { const ch = changedKinds(`${PLL_PARITY} ${PLL_PARITY_AFTER}`);
   console.log('PLL parity + U2 changes', ch.map(keyOf).join(' '));
   ok('PLL parity + U2: only the front-top and back-top edges swap', ch.length === 4 && ch.every((s) => s.p[1] === 3 && Math.abs(s.p[0]) === 1 && Math.abs(s.p[2]) === 3)); }
+
+// 6. Meyer: which moves keep the 1x3x4 block, in the two positions the video uses
+const inLeft = (s) => s.p[0] === -3 && s.p[1] < 3; // left layer, bottom three rows
+const inRight = (s) => s.p[0] === 3 && s.p[1] < 3;
+const inBottomBack = (s) => s.p[1] === -3 && s.p[2] < 3; // bottom layer, back three rows
+const keeps = (st, f) => st.filter(f).every((s) => s.colour === FACE[s.n.join()]);
+for (const m of MEYER_LEFT_SAFE) for (const suf of ['', "'", '2']) ok(`left block kept by ${m}${suf}`, keeps(applyAlg(C, m + suf), inLeft));
+for (const m of MEYER_LEFT_BREAKS) ok(`left block moved by ${m}`, !keeps(applyAlg(C, m), inLeft));
+for (const m of MEYER_BOTTOM_SAFE) for (const suf of ['', "'", '2']) ok(`bottom-back block kept by ${m}${suf}`, keeps(applyAlg(C, m + suf), inBottomBack));
+for (const m of MEYER_BOTTOM_BREAKS) ok(`bottom-back block moved by ${m}`, !keeps(applyAlg(C, m), inBottomBack));
+for (let i = 0; i < 300; i++) {
+  ok('random safe moves keep the left block', keeps(applyAlg(C, randAlg(MEYER_LEFT_SAFE, 25)), inLeft));
+  ok('random safe moves keep the bottom-back block', keeps(applyAlg(C, randAlg(MEYER_BOTTOM_SAFE, 25)), inBottomBack));
+}
+// the video's insertion sandwiches and the flip keep the bottom-back block (and leave every centre alone) even though R alone would not
+for (const [name, a] of [['R U\' R\'', MEYER_INSERT_R], ["F' U' F", MEYER_INSERT_F], ["F R U' R' F'", MEYER_INSERT_FR], ['FLIP', FLIP]]) {
+  const st = applyAlg(C, a);
+  ok(`${name} keeps the bottom-back block`, keeps(st, inBottomBack));
+  ok(`${name} leaves the centres alone`, centresOk(st));
+  console.log(`${name}: bottom-back block kept, centres untouched`);
+}
+ok("R U' R' keeps the left block but moves the right block", keeps(applyAlg(C, MEYER_INSERT_R), inLeft) && !keeps(applyAlg(C, MEYER_INSERT_R), inRight));
+// "rotate down, x and then y": the bottom-back block ends on the left
+{ const members = new Set(C.filter(inBottomBack).map((s) => s.home)); const where = applyAlg(C, MEYER_TO_ROUX).filter((s) => members.has(s.home));
+  ok('x y takes the bottom-back block to the left block', where.every(inLeft) && where.length === C.filter(inLeft).length); }
+// both parity algorithms leave the left and right blocks (and every centre) alone, so they can be used at the Meyer 3x3 stage
+for (const [name, a] of [['OLL parity', OLL_PARITY], ['PLL parity + U2', `${PLL_PARITY} ${PLL_PARITY_AFTER}`]]) {
+  const st = applyAlg(C, a);
+  ok(`${name} keeps the left block`, keeps(st, inLeft)); ok(`${name} keeps the right block`, keeps(st, inRight)); ok(`${name} keeps the centres`, centresOk(st));
+  console.log(`${name}: left and right blocks and centres kept`); }
 console.log(fails.length ? `FAIL ${fails.length}\n${fails.slice(0, 10).join('\n')}` : 'ALL OK');
