@@ -1,7 +1,7 @@
 // Checks the Yau facts recorded in docs/yau-method-research.md on the 4x4 simulator.
 //   node log/2026-12-10-yau-check.mjs     prints facts and ALL OK
 import { solvedCube, applyAlg, invertAlg, changedStickers } from '../js/cube-nxn.js';
-import { YAU_LEFT_SAFE, YAU_LEFT_BREAKS, YAU_323_THREE, YAU_323_THREE_AFTER, YAU_323_TWO, OLL_PARITY, PLL_PARITY, PLL_PARITY_AFTER } from '../data/four-by-four.js';
+import { YAU_LEFT_SAFE, YAU_LEFT_BREAKS, YAU_323_THREE, YAU_323_THREE_AFTER, YAU_323_TWO, OLL_PARITY, PLL_PARITY, FLIP, PLL_PARITY_AFTER } from '../data/four-by-four.js';
 const fails = []; const ok = (n, c) => { if (!c) fails.push(n); };
 let seed = 91; const rnd = () => ((seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 2147483648);
 const randAlg = (faces, n) => Array.from({ length: n }, () => faces[Math.floor(rnd() * faces.length)] + ['', "'", '2'][Math.floor(rnd() * 3)]).join(' ');
@@ -48,4 +48,14 @@ for (const [name, a] of [['three edges', `${YAU_323_THREE} ${YAU_323_THREE_AFTER
   console.log(`PLL parity: 2R2 form changes ${inner.length} stickers, the Rw2 form ${wide.length}`); }
 // OLL parity: three sources (zeroplay.io, the Google Sites guide, our data) give the same 17 moves
 ok('OLL parity matches the sources (18 tokens, with the x)', OLL_PARITY.split(' ').length === 18 && OLL_PARITY === "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'");
+
+// 5. J Perm's videos (owner paste 2026-12-10): his parity and flip algorithms are ours (r = Rw, l = Lw, u = Uw)
+{ const jp = (t) => t.replace(/\br\b/g, 'Rw').replace(/\br'/g, "Rw'").replace(/\bl\b/g, 'Lw').replace(/\bu2\b/g, 'Uw2');
+  ok('J Perm OLL parity = ours', jp("r U2 x r U2 r U2 r' U2 l U2 r' U2 r U2 r' U2 r'") === OLL_PARITY);
+  ok('J Perm PLL parity = ours', jp('2R2 U2 2R2 u2 2R2 u2') === PLL_PARITY);
+  ok('J Perm flip = ours', "R U R' F R' F' R" === FLIP);
+  // wide Sune and antisune do not keep the centres, so they are not his last-two-edges algorithms
+  for (const a of ["Rw U Rw' U Rw U2 Rw'", "Rw U2 Rw' U' Rw U' Rw'"]) {
+    const st = applyAlg(C, a);
+    ok(`wide ${a} does not keep centres`, !st.filter((s) => hard(s) === 1).every(right)); } }
 console.log(fails.length ? `FAIL ${fails.length}\n${fails.slice(0, 10).join('\n')}` : 'ALL OK');

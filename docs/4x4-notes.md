@@ -82,3 +82,5 @@ every centre; speedcubing.org's "last cross edge" sequence does not solve a last
 `docs/4bld-guide.md` (how to do 4BLD from the owner's 3-style: what transfers, wing and centre bases, parity, what is not established) and
 `log/2026-12-10-4bld-check.mjs` (`--search` re-runs the commutator search). Checked: all 378 corner commutators of the pair rule move only three corners
 on a 4x4; pure wing and centre 3-cycles exist as 8-move commutators (536 and 636); the pure OLL parity above is a two-wing swap. Not built: any 4BLD page or drill.
+
+Update 2026-12-10 (J Perm Yau videos): the owner pasted a summary of J Perm's full Yau tutorial and the 3-2-3 transcript, saved in `docs/sources/jperm-yau-transcripts.md`; findings in `docs/yau-method-research.md` section 9. His parity and flip algorithms equal `OLL_PARITY`, `PLL_PARITY`, `FLIP` (checked). Still missing: his three last-two-edges algorithms (shown on screen only; wide Sune/antisune do not keep centres). Yau page still not built.

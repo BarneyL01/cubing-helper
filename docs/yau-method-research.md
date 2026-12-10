@@ -16,6 +16,7 @@ detail behind a full page. Nothing is built here. Facts marked **checked** were 
 | Cubelelo blog (https://www.cubelelo.com/blogs/cubing/4x4-cube-yau-method-why-it-is-effective) | Yes | Steps, history, why it is faster (no moves) |
 | Google Sites guide (https://sites.google.com/view/rubiks-cube-pare-website/4-by-4/yau-method) | Yes (images not rendered) | Steps, parity algorithms |
 | J Perm, "4x4: How To Get Faster" (https://www.jperm.net/4x4/faster) | Yes | Steps, 4x4 speed guide, parity tips; says the four last-two-edges (L2E) algorithms are at the end of its video |
+| J Perm, "Learn How to Solve a 4x4 in 10 Minutes (Full Yau Method Tutorial)" (KWOZHbDdOeo) and "4x4 Yau Method: 3-2-3 Edge Pairing (+ special cases)" (XfNVsSl30LQ) | Yes: owner pasted a summary of the first and the full transcript of the second (`docs/sources/jperm-yau-transcripts.md`, 2026-12-10) | Whole method, beginner pairing, 3-2-3 as a talk-through, nine example cases, parity and flip algorithms. Algorithms shown only on screen are not in the text. See section 9. |
 | Speedsolving wiki "Yau method" (Yau, Yau4, Yau_method pages) | **No**: Cloudflare challenge (403), not worked around | Only search snippets |
 | speedsolving2.fandom.com "Yau Method" | **No**: HTTP 402 | — |
 
@@ -129,3 +130,32 @@ Phone first, tables for comparisons, no similes. A Yau page under Other puzzles 
 6. "Not built yet" and a source note (list in section 1; the page must say the Speedsolving wiki could not be read).
 
 Questions for the owner: keep the last-cross-edge step as a description only? Use cross-on-left or cross-on-bottom as the default hold? Paste the Speedsolving Yau page or a video transcript (as with Meyer) to fill the L2E and special cases?
+
+## 9. J Perm's two videos (owner paste, 2026-12-10)
+
+Text is in `docs/sources/jperm-yau-transcripts.md`. Part 1 is a tool-written summary, part 2 an automatic transcript.
+
+**Agrees with the other sources (checked where it is an algorithm):**
+- Same six steps. White centre on the left, three white cross edges placed by the colour scheme (blue, orange, green, red with white on the left), then rotate so the three edges are on the bottom.
+- Last four centres: keep the unsolved white-edge slot at the top; use triple-layer turns instead of rotations.
+- Flip `R U R' F R' F' R`, OLL parity (`r U2 x r U2 r U2 r' U2 l U2 r' U2 r U2 r' U2 r'`) and PLL parity (`2R2 U2 2R2 u2 2R2 u2`) are token-identical to `FLIP`, `OLL_PARITY`, `PLL_PARITY` (r = Rw, l = Lw, u = Uw). **Checked** in `log/2026-12-10-yau-check.mjs`.
+
+**New: the last cross edge, beginner way (summary, 05:22):** move pieces out of the bottom/white centre, bring top-layer edge pieces into the middle layer, align across horizontal slices to pair, swap with an unsolved edge, restore the centres, move the finished white edge to the bottom. No moves are given.
+**New: beginner pairing for the rest (07:18), and last two pairs (07:22):** same slice-and-swap; at the end align the final four pieces across from each other (flip if needed) and pair them before restoring centres. J Perm says 3-2-3 is faster for advanced solvers.
+
+**3-2-3 as talked through (part 2).** Slice with U (`Uw'`/`U` as in the video), pick a top edge, put its match in the slice so the slice back pairs them, pair as many as possible (3, then 2, then 3). Before each slice back, look at the edge about to be paired and insert its partner while taking the edge out ("preserve the edge").
+Special cases the video names, in order:
+
+| Case | What he does |
+|---|---|
+| An edge is already paired | Ignore it; no need to take it out. Slice and carry on. Four edges can pair in the first group, so 3-2-3 is not exact; put any unsolved top edge in the slice and continue with fewer edges. |
+| Two swaps (red-blue / red-blue and green-red / green-red crossed) | Pair the first two, insert a random unsolved edge, `U2` to pair the other two (the orange-blue edge stays in the slice), then insert it again and slice back: four edges in one go. |
+| The next piece you need is stuck in a pair you already made | Pair it, insert any other edge, slice back (one extra edge done), then continue. |
+| One or three extra edges done by the first slice | Carry on as usual; only four edges (not five) remain at the end. |
+| An edge was paired by the slice and sits in the way | Ignore it: if the last edge of the group replaces it, it preserves itself. Edges that solve themselves while slicing stay solved. |
+| Matching piece is across the layer you want to leave alone | Take the other one out and insert it in front (or the back, without rotating), instead of turning `U2` to preserve it. |
+| Last edge of a group is blocked (its piece sits next to the slot you cannot disturb) | Finish the slice with two edges, then go straight into the next group. |
+| Last two edges, both in the top layer, across from each other | One algorithm on screen (not in the text); alternative: insert both into side layers, line up, flip, go back. |
+| Last two edges, next to each other | "An O algorithm with wide R moves" (on screen only); the reverse of it when they are in the other order. |
+
+**Not identified:** the three last-two-edges (L2E) algorithms. I **checked** wide Sune (`Rw U Rw' U Rw U2 Rw'`), wide antisune and the left-side forms: none keeps the centres, so the video's algorithms are not these. The page must not invent them. Ask the owner for the algorithms (video description or on-screen text).
