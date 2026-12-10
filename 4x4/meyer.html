@@ -6,7 +6,8 @@
   <title>4x4: Meyer (Roux) — Cubing Helper</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="../css/style.css?v=43" />
-  <link rel="stylesheet" href="../css/nxn.css?v=1" />
+  <link rel="stylesheet" href="../css/drills.css?v=10" />
+  <link rel="stylesheet" href="../css/nxn.css?v=2" />
   <script type="module" src="../js/site-chrome.js?v=27"></script>
 </head>
 <body>
@@ -60,10 +61,13 @@
         <tr><td class="nw"><code>Rw U2 Rw' U2 Rw U2 Rw'</code></td><td>The right columns of the top and front centres swap</td></tr>
       </tbody>
     </table></div>
-    <div class="nxn-figs">
-      <figure><div class="nxn-pic" data-alg="Rw U Rw'" data-marks="centres"></div><figcaption><code>Rw U Rw'</code>: the left layer is untouched</figcaption></figure>
-      <figure><div class="nxn-pic" data-alg="Rw U2 Rw' U2 Rw U2 Rw'" data-marks="centres"></div><figcaption>Last two centres</figcaption></figure>
+<div class="nxn-players">
+      <div class="nxn-player" data-name="One piece" data-alg="Rw U Rw'" data-done="The front centre's top-right piece and the top centre's front-left piece have swapped."></div>
+      <div class="nxn-player" data-name="Two pieces" data-alg="Rw U2 Rw'" data-done="The front centre's right column and the top centre's left column have swapped."></div>
+      <div class="nxn-player" data-name="Last two centres" data-alg="Rw U2 Rw' U2 Rw U2 Rw'" data-done="The right columns of the top and front centres have swapped."></div>
     </div>
+    <p class="bld-note">Each cube starts solved: press Play or Next to see the move. Turn the cube with y' to watch the left
+      layer: it never moves.</p>
 
     <h2 class="section-heading" id="parity" data-short="Parity">Parity in the last six edges</h2>
     <p>Two cases a 3x3 cannot have. Both fixes below keep both blocks and the CMLL corners (checked), so do them as soon as you
@@ -77,9 +81,9 @@
           <code class="nxn-alg" data-from="PLL_PARITY"></code>, then U2; only those two swap</td></tr>
       </tbody>
     </table></div>
-    <div class="nxn-figs">
-      <figure><div class="nxn-pic" data-alg="{OLL_PARITY_PURE}" data-marks="changed"></div><figcaption>Edge flip parity on a solved cube</figcaption></figure>
-      <figure><div class="nxn-pic" data-alg="{PLL_PARITY} {PLL_PARITY_AFTER}" data-marks="changed"></div><figcaption>Swap parity, then U2</figcaption></figure>
+    <div class="nxn-players">
+      <div class="nxn-player" data-name="Edge flip parity" data-alg="{OLL_PARITY_PURE}" data-before="inv({OLL_PARITY_PURE})" data-start="Only the front top edge is flipped." data-done="Only that edge has changed: both blocks and the corners are kept."></div>
+      <div class="nxn-player" data-name="Swap parity|Last turn" data-alg="{PLL_PARITY}|{PLL_PARITY_AFTER}" data-before="inv({PLL_PARITY} {PLL_PARITY_AFTER})" data-start="Only the front top and back top edges are swapped." data-done="Solved: only those two edges moved."></div>
     </div>
 
     <h2 class="section-heading" id="not-built" data-short="Not built">Not built yet</h2>
@@ -93,9 +97,12 @@
             but with short setups it did not pair every case either (it needs blindfold-style planning).</li>
         </ul></li>
     </ul>
+    <div class="nxn-players">
+      <div class="nxn-player" data-name="Edge 3-cycle" data-alg="{WING_CYCLE}" data-done="From solved: three edge halves have moved, nothing else."></div>
+    </div>
     <p class="bld-note">To fill these in: paste the method's text from a tutorial you trust, or allow the site
       speedsolving.com for this environment, and each move will be checked on the simulator before it goes on the page.</p>
   </main>
-  <script type="module" src="../js/four-by-four-page.js?v=2"></script>
+  <script type="module" src="../js/four-by-four-page.js?v=3"></script>
 </body>
 </html>

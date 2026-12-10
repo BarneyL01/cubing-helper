@@ -6,7 +6,8 @@
   <title>4x4: Reduction — Cubing Helper</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="../css/style.css?v=43" />
-  <link rel="stylesheet" href="../css/nxn.css?v=1" />
+  <link rel="stylesheet" href="../css/drills.css?v=10" />
+  <link rel="stylesheet" href="../css/nxn.css?v=2" />
   <script type="module" src="../js/site-chrome.js?v=27"></script>
 </head>
 <body>
@@ -65,12 +66,13 @@
         <tr><td class="nw"><code>Rw U2 Rw' U2 Rw U2 Rw'</code></td><td>Last two centres: the right columns of the top and front centres swap</td></tr>
       </tbody>
     </table></div>
-    <div class="nxn-figs">
-      <figure><div class="nxn-pic" data-alg="Rw U Rw'" data-marks="centres"></div><figcaption><code>Rw U Rw'</code> on a solved cube</figcaption></figure>
-      <figure><div class="nxn-pic" data-alg="Rw U2 Rw'" data-marks="centres"></div><figcaption><code>Rw U2 Rw'</code></figcaption></figure>
-      <figure><div class="nxn-pic" data-alg="Rw U2 Rw' U2 Rw U2 Rw'" data-marks="centres"></div><figcaption><code>Rw U2 Rw' U2 Rw U2 Rw'</code></figcaption></figure>
+<div class="nxn-players">
+      <div class="nxn-player" data-name="One piece" data-alg="Rw U Rw'" data-done="The front centre's top-right piece and the top centre's front-left piece have swapped."></div>
+      <div class="nxn-player" data-name="Two pieces" data-alg="Rw U2 Rw'" data-done="The front centre's right column and the top centre's left column have swapped."></div>
+      <div class="nxn-player" data-name="Last two centres" data-alg="Rw U2 Rw' U2 Rw U2 Rw'" data-done="The right columns of the top and front centres have swapped."></div>
     </div>
-    <p class="bld-note">Outlined: the centre pieces that moved. These moves also move edge pieces and corners. That does not
+    <p class="bld-note">Each cube starts solved: press Play or Next to see the move, drag the cube or use the y / x buttons to
+      look at other sides. These moves also move edge pieces and corners. That does not
       matter yet: edges are paired in step 2, and the 3x3 stage solves the rest.</p>
 
     <h2 class="section-heading" id="edges" data-short="Edges">Step 2: pairing the edges</h2>
@@ -87,9 +89,9 @@
       <li>Move finished pairs out of the two front side slots (for example R' then put the next pieces in). The pairing move only
         changes those two slots and moves top-layer pairs around (they stay paired), so pairs anywhere else are safe.</li>
     </ol>
-    <div class="nxn-figs">
-      <figure><div class="nxn-pic" data-alg="inv({PAIR})" data-marks="front"></div><figcaption>Ready to pair: the two top halves look the same. The pairing move fixes this.</figcaption></figure>
-      <figure><div class="nxn-pic" data-alg="inv({PAIR}) inv({FLIP})" data-marks="front"></div><figcaption>Top halves look different: the flip move first, then the pairing move.</figcaption></figure>
+    <div class="nxn-players">
+      <div class="nxn-player" data-name="Pairing move" data-alg="{PAIR}" data-before="inv({PAIR})" data-start="Ready to pair: the two top halves of the front side slots look the same." data-done="Paired: the edge is in the front-right slot."></div>
+      <div class="nxn-player" data-name="Flip move|Pairing move" data-alg="{FLIP}|{PAIR}" data-before="inv({PAIR}) inv({FLIP})" data-start="Top halves look different: the flip move first, then the pairing move." data-done="Paired."></div>
     </div>
     <p><strong>Last two edges.</strong> Put the two unpaired edges in the front-left and front-right slots. If the two top
       halves look the same: the pairing move. If not: the flip move, then the pairing move. Checked on all 16 ways the four
@@ -109,10 +111,10 @@
     <p><strong>Or the pure OLL parity</strong> (inner slices, flips only that edge, nothing else moves):
       <code class="nxn-alg" data-from="OLL_PARITY_PURE"></code></p>
     <p><strong>PLL parity:</strong> <code class="nxn-alg" data-from="PLL_PARITY"></code>, then U2</p>
-    <div class="nxn-figs">
-      <figure><div class="nxn-pic" data-alg="{OLL_PARITY}" data-marks="changed"></div><figcaption>OLL parity on a solved cube: the front top edge flips; the two front top corners also move. Then solve the top layer as usual.</figcaption></figure>
-      <figure><div class="nxn-pic" data-alg="{OLL_PARITY_PURE}" data-marks="changed"></div><figcaption>Pure OLL parity: only the front top edge flips.</figcaption></figure>
-      <figure><div class="nxn-pic" data-alg="{PLL_PARITY} {PLL_PARITY_AFTER}" data-marks="changed"></div><figcaption>PLL parity, then U2, on a solved cube: only the front and back top edges swap.</figcaption></figure>
+    <div class="nxn-players">
+      <div class="nxn-player" data-name="OLL parity" data-alg="{OLL_PARITY}" data-before="inv({OLL_PARITY})" data-start="The front top edge is flipped (and the two front top corners are out of place)." data-done="Edge flipped back. On a real solve the corners are then solved with the rest of the top layer."></div>
+      <div class="nxn-player" data-name="Pure OLL parity" data-alg="{OLL_PARITY_PURE}" data-before="inv({OLL_PARITY_PURE})" data-start="Only the front top edge is flipped." data-done="Only that edge has changed."></div>
+      <div class="nxn-player" data-name="PLL parity|Last turn" data-alg="{PLL_PARITY}|{PLL_PARITY_AFTER}" data-before="inv({PLL_PARITY} {PLL_PARITY_AFTER})" data-start="Only the front and back top edges are swapped." data-done="Solved: only those two edges moved."></div>
     </div>
     <ul class="bld-list">
       <li><strong>OLL parity</strong> keeps the first two layers and all centres. Do it as soon as you see an odd number of
@@ -142,6 +144,6 @@
     <p>Yes, there is a Roux-style 4x4 method: the <a href="meyer.html">Meyer method</a>. It builds blocks on the left and right
       as in Roux, then finishes with CMLL and the last six edges.</p>
   </main>
-  <script type="module" src="../js/four-by-four-page.js?v=2"></script>
+  <script type="module" src="../js/four-by-four-page.js?v=3"></script>
 </body>
 </html>

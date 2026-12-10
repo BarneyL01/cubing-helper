@@ -3,7 +3,8 @@
 // stickers come from the simulator, as everywhere else. Orthographic view: the faces turned
 // towards the viewer never overlap on a cube, so no depth sorting is needed.
 const BODY = '#111827';
-const H = 1.5; // half the cube's width in cubie units
+// Sizes are in cubie units: a 3x3 is 3 wide (H = 1.5, the half width), a 4x4 is 4 wide (H = 2). Sticker positions are
+// cubie centres in those units (3x3: -1, 0, 1; 4x4: -1.5, -0.5, 0.5, 1.5).
 const STICKER = 0.43; // half a sticker's width
 
 // 3x3 rotation matrices, rows.
@@ -57,7 +58,9 @@ function inPlane(n) {
   return others;
 }
 
-function draw(stickers, view, palette, label, marks = {}, labels = {}) {
+const radiusOf = (H) => (H === 1.5 ? 2.75 : H * 1.84); // the drawing area covers the cube from any side
+
+function draw(stickers, view, palette, label, marks = {}, labels = {}, H = 1.5) {
   const light = [0.35, 0.8, 0.5];
   const polys = [];
   const overlay = [];
@@ -98,7 +101,7 @@ function draw(stickers, view, palette, label, marks = {}, labels = {}) {
     }
   }
   polys.push(...overlay);
-  const R = 2.75; // covers the cube from any side (half its diagonal is 2.6)
+  const R = radiusOf(H);
   return `<svg class="cube-rot-svg" viewBox="${-R} ${-R} ${2 * R} ${2 * R}" role="img" aria-label="${label}">${polys.join('')}</svg>`;
 }
 
@@ -112,15 +115,16 @@ const rotAxis = (axis, t) => {
   if (axis === 1) return [[c, 0, s], [0, 1, 0], [-s, 0, c]];
   return [[c, -s, 0], [s, c, 0], [0, 0, 1]];
 };
-function drawTurning(stickers, view, palette, label, turn) {
+function drawTurning(stickers, view, palette, label, turn, H = 1.5) {
   const light = [0.35, 0.8, 0.5];
   const at = new Map(stickers.map((s) => [`${s.p.join()}|${s.n.join()}`, s]));
   const spin = rotAxis(turn.axis, turn.angle);
   const faces = [];
-  for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
-    if (!x && !y && !z) continue;
+  const coords = Array.from({ length: Math.round(2 * H) }, (_, i) => -H + 0.5 + i);
+  for (const x of coords) for (const y of coords) for (const z of coords) {
+    if (H === 1.5 && !x && !y && !z) continue;
     const p = [x, y, z];
-    const m = turn.layers.includes(p[turn.axis]) ? mul(view, spin) : view;
+    const m = !turn.layers || turn.layers.includes(p[turn.axis]) ? mul(view, spin) : view;
     for (const n of NORMALS) {
       const vn = apply(m, n);
       if (vn[2] <= 0.001) continue;
@@ -137,7 +141,7 @@ function drawTurning(stickers, view, palette, label, turn) {
   const pts = (q) => q.map(([px, py]) => `${px.toFixed(3)},${(-py).toFixed(3)}`).join(' ');
   const polys = faces.map((f) => `<polygon points="${pts(f.body)}" fill="${BODY}" stroke="${BODY}" stroke-width="0.04" stroke-linejoin="round"/>`
     + (f.sticker ? `<polygon points="${pts(f.sticker.pts)}" fill="${f.sticker.fill}" stroke="rgba(0,0,0,0.25)" stroke-width="0.03" stroke-linejoin="round"/>` : ''));
-  const R = 2.75;
+  const R = radiusOf(H);
   return `<svg class="cube-rot-svg" viewBox="${-R} ${-R} ${2 * R} ${2 * R}" role="img" aria-label="${label}">${polys.join('')}</svg>`;
 }
 
@@ -157,10 +161,12 @@ function turnOf(move) {
   return { axis, layers, angle: dir * amount * (Math.PI / 2) };
 }
 
-// stickers: the simulator's sticker list; palette: home face -> colour.
+// stickers: the simulator's sticker list; palette: home face -> colour. For other sizes pass `size` (4 for a 4x4; sticker
+// positions in cubie units, see above) and `turnOf(move)` -> { axis, layers (cubie units, null = whole cube), angle }.
 // Returns { element, update(stickers), reset(), animate(from, to, move, ms) }. The y / y' / x2 / Reset buttons
 // turn the view smoothly (quaternion slerp, VIEW_TURN_MS; instant with prefers-reduced-motion).
-export function rotatableCube(stickers, { palette, label = 'Cube; drag to turn it' } = {}) {
+export function rotatableCube(stickers, { palette, label = 'Cube; drag to turn it', size = 3, turnOf: turnFor = turnOf } = {}) {
+  const H = size / 2;
   let view = START;
   let current = stickers;
   const wrap = document.createElement('div');
@@ -171,7 +177,7 @@ export function rotatableCube(stickers, { palette, label = 'Cube; drag to turn i
   let turning = false; // while a move is animating, its frames do the drawing
   let marks = {};
   let labels = {};
-  const render = () => { if (!turning) stage.innerHTML = draw(current, view, palette, label, marks, labels); };
+  const render = () => { if (!turning) stage.innerHTML = draw(current, view, palette, label, marks, labels, H); };
 
   // drag: sideways turns about the screen's up axis, up/down about its sideways axis
   let last = null;
@@ -245,7 +251,7 @@ export function rotatableCube(stickers, { palette, label = 'Cube; drag to turn i
     // Shows one move turning, from the stickers before it (`from`) to the stickers after it (`to`,
     // from the simulator). Resolves when done. Dragging still works during the turn.
     animate(from, to, move, ms = 350) {
-      const t = turnOf(move);
+      const t = turnFor(move);
       if (!t || ms <= 0) { current = to; render(); return Promise.resolve(); }
       return new Promise((resolve) => {
         turning = true;
@@ -254,7 +260,7 @@ export function rotatableCube(stickers, { palette, label = 'Cube; drag to turn i
           const f = Math.min(1, (now - t0) / ms);
           const ease = f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f);
           if (f < 1) {
-            stage.innerHTML = drawTurning(from, view, palette, label, { ...t, angle: t.angle * ease });
+            stage.innerHTML = drawTurning(from, view, palette, label, { ...t, angle: t.angle * ease }, H);
             requestAnimationFrame(frame);
           } else { turning = false; current = to; render(); resolve(); }
         };

@@ -4,6 +4,7 @@
 import { solvedCube, applyAlg, changedStickers, keyOf, invertAlg } from './cube-nxn.js?v=1';
 import { cubeSvg } from './cube-nxn-draw.js?v=1';
 import * as D from '../data/four-by-four.js?v=2';
+import { mountPlayers } from './nxn-player.js?v=1';
 
 const resolve = (s) => s.replace(/\{(\w+)\}/g, (_, k) => D[k]).replace(/inv\(([^)]*)\)/g, (_, a) => invertAlg(a));
 for (const el of document.querySelectorAll('.nxn-pic')) {
@@ -16,3 +17,5 @@ for (const el of document.querySelectorAll('.nxn-pic')) {
   el.innerHTML = cubeSvg(st, { marks, label: el.dataset.label || 'A 4x4 cube' });
 }
 for (const el of document.querySelectorAll('code[data-from]')) el.textContent = D[el.dataset.from];
+// a playable 3D cube under each algorithm (js/nxn-player.js)
+mountPlayers();

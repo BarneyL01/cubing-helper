@@ -1,9 +1,9 @@
 // A step runner for the theory pages: a cube you can drag round (js/cube-rotatable.js), each move
 // turning on screen, with Back / Next / Play / Restart, the moves listed with the current one marked,
 // and a line of text per part. The same layout as the runner on How Orozco works (styles .orz-*).
-import { applyAlg } from './cube-sim.js';
-import { invertAlg } from './algs.js';
-import { rotatableCube } from './cube-rotatable.js?v=5';
+import { applyAlg as applyAlg3 } from './cube-sim.js';
+import { invertAlg as invertAlg3 } from './algs.js';
+import { rotatableCube } from './cube-rotatable.js?v=6';
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -15,7 +15,8 @@ const SPEED = { slow: 700, normal: 380, fast: 200 };
 
 // host: an empty element. Returns { set({ parts, start, shown, startText, doneText }) }.
 //   parts: [{ name, moves, text }]  start: stickers to begin from  shown: stickers -> stickers to draw
-export function createMoveRunner(host, { palette, label = 'Cube after the moves so far; drag to turn it' } = {}) {
+// Other cube sizes (the 4x4 pages): pass that simulator's applyAlg / invertAlg and the cube's `size` and `turnOf`.
+export function createMoveRunner(host, { palette, label = 'Cube after the moves so far; drag to turn it', applyAlg = applyAlg3, invertAlg = invertAlg3, size, turnOf } = {}) {
   const stage = el('div', 'drill-stage orz-runner');
   const partLabel = el('p', 'drill-label orz-run-part');
   const movesLine = el('p', 'orz-moves');
@@ -39,7 +40,7 @@ export function createMoveRunner(host, { palette, label = 'Cube after the moves 
   let pos = 0;
   let busy = false;
   let playing = false;
-  const cube = rotatableCube([], { palette, label });
+  const cube = rotatableCube([], { palette, label, ...(size ? { size } : {}), ...(turnOf ? { turnOf } : {}) });
   cubeSlot.appendChild(cube.element);
   const stateAt = (n) => applyAlg(spec.start, all.slice(0, n).map((a) => a.move).join(' '));
 

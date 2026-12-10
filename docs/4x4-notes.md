@@ -49,3 +49,13 @@ Tried and **not** good enough (all on the simulator, scripts were scratch, resul
 4. No sequence of up to 6 moves from R, U, 2R, Rw pairs an edge while keeping the block and centres.
 Next step: the owner pastes Meyer's own edge-pairing text, or allows speedsolving.com for the environment; check every
 move on the simulator before it goes on the page.
+
+## Move players (2026-12-10)
+
+- Owner asked for a 3D model on the 4x4 algorithms: plays the algorithm, always shown (not behind a button).
+- One `.nxn-player` per algorithm: centre moves (from solved), pairing move and flip + pairing (from the case), OLL parity,
+  pure OLL parity, PLL parity + U2 (from the case), and on Meyer the edge 3-cycle (from solved). They replaced the still
+  pictures of those algorithms; the four notation pictures are still pictures.
+- `js/cube-rotatable.js` now takes `size` (4) and `turnOf`; positions are cubie units (the simulator's doubled coordinates / 2).
+- `log/2026-12-10-4x4-players-check.mjs`: every case player ends solved, and the 3D turn of each of the 21 moves used puts
+  every sticker where the simulator does.
