@@ -9,7 +9,7 @@
 //   from ONLY below (e.g. data-only="centres").
 import { solvedCube, applyAlg, invertAlg, parseMove } from './cube-nxn.js?v=1';
 import { createMoveRunner } from './move-runner.js?v=4';
-import * as D from '../data/four-by-four.js?v=2';
+import * as D from '../data/four-by-four.js?v=3';
 
 // white top, green front (as the pictures on the page)
 const PALETTE = { U: '#ffffff', D: '#ffd500', F: '#009b48', B: '#0046ad', R: '#b71234', L: '#ff5800', X: '#6b7280' };
@@ -20,6 +20,7 @@ export const ONLY = {
   'block-bottom-back': (p) => p[1] === -3 && p[2] <= 1, // the same block as held while pairing (bottom layer, back three rows)
   'column-FR': (p) => p[0] === 3 && p[2] === 3 && p[1] <= 1, // the front-right edge pair and the corner below it
   'column-FL': (p) => p[0] === -3 && p[2] === 3 && p[1] <= 1,
+  'edge-FR': (p) => p[0] === 3 && p[2] === 3 && Math.abs(p[1]) === 1, // the two halves of the green–red edge only
 };
 const homeP = (s) => s.home.split('|')[0].split(',').map(Number);
 export const greyExcept = (names) => {

@@ -43,3 +43,22 @@ export const OLL_PARITY_PURE = "2R2 B2 U2 2L U2 2R' U2 2R U2 F2 2R F2 2L' B2 2R2
 // three edge halves and nothing else (no centres, corners or left block): front-top right half -> back-top right half ->
 // front-right lower half -> front-top right half. Checked; not (yet) a full pairing method on its own.
 export const WING_CYCLE = "2R U R U' 2R' U R' U'";
+
+// Meyer edge pairing, OUR method (not the video's 3-2-3): one edge at a time, the block on the bottom at the back (as the video
+// holds it). The anchor is the half in the top of the front-left slot; its partner (the other half with the same two colours)
+// is brought into the front-right slot with one insert, then PAIR (partner in the top half there) or FLIP then PAIR (bottom half).
+// Every row, the start rule and the whole method (2,000 random cubes) are checked by log/2026-12-10-meyer-pairing.mjs.
+// `pairHalf`: the half of that spot that ends in the top of the front-right slot (so PAIR alone finishes); the other half needs FLIP first.
+export const MEYER_PAIRING = [
+  { where: 'Front-right slot', insert: '', pairHalf: 'top half' },
+  { where: 'Top, front edge', insert: "R U' R'", pairHalf: 'right half' },
+  { where: 'Top, back edge', insert: "R U R'", pairHalf: 'left half (seen from the front)' },
+  { where: 'Top, right edge', insert: "F' U F", pairHalf: 'front half' },
+  { where: 'Top, left edge', insert: "F' U' F", pairHalf: 'back half' },
+  { where: 'Bottom, front edge', insert: "F2 U F2 F' U' F", pairHalf: 'right half' },
+  { where: 'Back-left slot', insert: "3Uw2 R U R' 3Uw2 R U R'", pairHalf: 'top half' },
+  { where: 'Back-right slot', insert: "3Uw R U R' 3Uw' F' U F", pairHalf: 'bottom half' },
+];
+// front-left slot already paired: drop an unpaired top edge into it (top right: F U F', top left: F U' F', top back: F U2 F';
+// top front: U first). No unpaired top edge: lift one first with the first part of the bottom-front or back-slot row, or R U R'.
+export const MEYER_ANCHOR = { right: "F U F'", left: "F U' F'", back: "F U2 F'" };

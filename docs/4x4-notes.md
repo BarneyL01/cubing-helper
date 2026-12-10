@@ -65,3 +65,9 @@ setup/slice/insert pairs each case (the video shows examples, not a list).
   every sticker where the simulator does.
 - Owner (2026-12-10): every player starts at the situation the moves solve, not from solved; `data-only` greys the pieces that
   do not matter (checked by the players checker, which fails on a player without `data-before`).
+
+## Meyer pairing table (2026-12-10, ours)
+- Owner asked to fill the gap by simulation. Built: one-edge-at-a-time pairing in the bottom-back hold (`MEYER_PAIRING`,
+  `MEYER_ANCHOR` in `data/four-by-four.js`, section `#pairing-table` on `4x4/meyer.html`). Checked by
+  `log/2026-12-10-meyer-pairing.mjs` (16 places, 2,000 whole cubes, ~125 moves). Facts: two halves of one edge in one slot always
+  match (no in-slot flip case); the back slots need a 3Uw conjugate (`3Uw R U R' 3Uw'`, `3Uw2 R U R' 3Uw2`). It is not the video's 3-2-3.

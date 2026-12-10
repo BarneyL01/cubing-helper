@@ -17,3 +17,4 @@
 .nxn-player .orz-run-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; }
 .nxn-player .orz-run-controls .rec-btn { flex: 1 1 4.5rem; min-height: 44px; }
 .nxn-player .orz-grey { justify-content: center; }
+.nxn-pairing code { white-space: normal; }
