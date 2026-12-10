@@ -124,9 +124,14 @@
     <div class="nxn-players">
       <div class="nxn-player" data-name="R U' R'" data-alg="R U' R'" data-done="From solved: the centres are untouched."></div>
       <div class="nxn-player" data-name="F' U' F" data-alg="F' U' F" data-done="From solved: the centres are untouched."></div>
+      <div class="nxn-player" data-name="F R U' R' F'" data-alg="{MEYER_INSERT_FR}" data-done="From solved: the centres are untouched."></div>
+      <div class="nxn-player" data-name="Flip" data-alg="{FLIP}" data-done="From solved: the centres are untouched."></div>
     </div>
     <p>When all the edges are paired, the video turns the cube down: <code class="nxn-alg" data-from="MEYER_TO_ROUX"></code> (checked: this puts the block on the left), and
       finishes as Roux.</p>
+    <div class="nxn-players">
+      <div class="nxn-player" data-name="To Roux" data-alg="{MEYER_TO_ROUX}" data-done="The block that was on the bottom at the back is now on the left."></div>
+    </div>
 
     <h2 class="section-heading" id="parity" data-short="Parity">Step 5: parity</h2>
     <p>A 4x4 centre or edge can be in more than one arrangement that looks solved, so the 3x3 stage can show two parities. Both of these
@@ -147,6 +152,7 @@
     <p>The transcript's words ("R slices", half turns of the top) match this algorithm but are not clear enough to quote it from. Checked: with the
       U2 after it, it swaps only the front and back top edge pairs.</p>
     <div class="nxn-players">
+      <div class="nxn-player" data-name="OLL parity" data-alg="{OLL_PARITY}" data-before="inv({OLL_PARITY})" data-start="The front top edge is flipped (and some top corners and edges are out of place)." data-done="Edge flipped back. The top layer is then solved as usual."></div>
       <div class="nxn-player" data-name="Edge flip parity" data-alg="{OLL_PARITY_PURE}" data-before="inv({OLL_PARITY_PURE})" data-start="Only the front top edge is flipped." data-done="Only that edge has changed: both blocks and the corners are kept."></div>
       <div class="nxn-player" data-name="Swap parity|Last turn" data-alg="{PLL_PARITY}|{PLL_PARITY_AFTER}" data-before="inv({PLL_PARITY} {PLL_PARITY_AFTER})" data-start="Only the front top and back top edges are swapped." data-done="Solved: only those two edges moved."></div>
     </div>

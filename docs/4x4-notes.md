@@ -57,7 +57,7 @@ setup/slice/insert pairs each case (the video shows examples, not a list).
 ## Move players (2026-12-10)
 
 - Owner asked for a 3D model on the 4x4 algorithms: plays the algorithm, always shown (not behind a button).
-- One `.nxn-player` per algorithm: centre moves (from solved), pairing move and flip + pairing (from the case), OLL parity,
+- One `.nxn-player` per algorithm (Reduction 8, Meyer 12 incl. the video's inserts, flip and x y): centre moves (from solved), pairing move and flip + pairing (from the case), OLL parity,
   pure OLL parity, PLL parity + U2 (from the case), and on Meyer the edge 3-cycle (from solved). They replaced the still
   pictures of those algorithms; the four notation pictures are still pictures.
 - `js/cube-rotatable.js` now takes `size` (4) and `turnOf`; positions are cubie units (the simulator's doubled coordinates / 2).
