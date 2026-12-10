@@ -39,6 +39,27 @@ for (const page of ['4x4/index.html', '4x4/meyer.html']) {
     const end = applyAlg(applyAlg(solvedCube(4), before), algs.join(' '));
     if (before) ok(isSolved(end), `${page}: ${attr(tag, 'name')} does not end solved`);
     else ok(!isSolved(end), `${page}: ${attr(tag, 'name')} from solved changes nothing`);
+    // 3. data-only="block-bottom-back": the block is in place at the start and the end (and after every move if the text says
+    //    it never moved);
+    //    "block-left" (To Roux): the block starts at the bottom back (doubled coords y = -3, z <= 1) and ends on the left
+    const only = attr(tag, 'only');
+    const homeP = (st) => st.home.split('|')[0].split(',').map(Number);
+    if (only.includes('block-bottom-back')) {
+      let st = applyAlg(solvedCube(4), before);
+      const inBlock = (x) => { const h = homeP(x); return h[1] === -3 && h[2] <= 1; };
+      const placed = (state) => state.filter(inBlock).every((x) => x.home === keyOf(x));
+      ok(placed(st), `${page}: ${attr(tag, 'name')} block not in place at the start`);
+      // R moves the block inside a sandwich; the text says "never moved" only where no single move touches it
+      const never = /block[^.;]*never moved/.test(attr(tag, 'done'));
+      for (const m of algs.join(' ').split(/\s+/)) { st = applyAlg(st, m); if (never) ok(placed(st), `${page}: ${attr(tag, 'name')} says never moved, but ${m} moves the block`); }
+      ok(placed(st), `${page}: ${attr(tag, 'name')} block not back in place at the end`);
+    }
+    if (only.includes('block-left')) {
+      const st = applyAlg(solvedCube(4), before);
+      const block = st.filter((x) => { const h = homeP(x); return h[0] === -3 && h[1] <= 1; });
+      ok(block.every((x) => x.p[1] === -3 && x.p[2] <= 1), `${page}: ${attr(tag, 'name')} block not at the bottom back at the start`);
+    }
+    if (!before) ok(false, `${page}: ${attr(tag, 'name')} starts from solved (owner: start at the case)`);
   }
 }
 // rotate cubie-unit positions as the 3D cube draws them

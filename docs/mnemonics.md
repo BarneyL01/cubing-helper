@@ -124,8 +124,17 @@ Examples (given by the user, 2026-10-04):
 T-perm example had `414` for the third group; the algorithm needs `434`
 (U' R' U'), so `414` looks like a typo and the site uses `434`.
 
+## 4x4 moves (2026-12-10, owner)
+
+No new letters. Wide turns, inner slices and the 2 suffix are written literally inside the word, the same way
+the 2 suffix already is: Rw = `Rw`, Rw' = `Pw`, Uw' = `Vw`, 2R' = `2P`, 2L' = `2J`, 3Uw' = `3Vw`. Rotations stay
+as written (`x`). The owner asked for the pattern first and the words second, for the parity and edge-pairing
+algorithms only (not the centre moves). New chunk names used there, both plain letter strings: `RUP` = R U R'
+(Sassy without its last U'), `GUF` / `GVF` = F' U F / F' U' F. The flip move `R U R' F R' F' R` = RUP · Fipgar.
+Data: `data/four-by-four-memo.js`, checked by `log/2026-12-10-4x4-memo-check.mjs` (every word decodes to the
+algorithm).
+
 ## Still open
 
-- No letters for L, D, B, E, S, X, Y, Z, W turns have shown up yet — ask the
-  user for these if/when Roux or another method needs them (Roux leans
-  heavily on M-slice and rotations, so more letters are likely).
+- Letters for E, S, X, Y, Z, W turns have not shown up yet (L, D, B were added 2026-10-30) — ask the
+  user for these if a method needs them.

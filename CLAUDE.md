@@ -409,13 +409,13 @@ built ahead of being asked for. As of 2026-10-03:
   (`4x4/index.html`: centres, edge pairing, 3x3 stage + OLL/PLL parity, Yau as the next step) and Meyer (Roux) page
   (`4x4/meyer.html`, Partial: built from the wiki text and the Kian Mansour video transcript the owner pasted 2026-12-10: steps,
   the move sets that keep the 1x3x4 block in the left and the bottom-back positions, the 3-2-3 pairing method as the video shows it,
-  parity (video's OLL parity, pure slice OLL parity, PLL parity; block-safe), Shadowslice-Meyer; NOT built: a table of which
-  setup/slice pairs each case; see `log/2026-12-10-meyer.md`). Our own **N×N simulator**
+  parity (video's OLL parity, pure slice OLL parity, PLL parity; block-safe), Shadowslice-Meyer; plus **our own pairing table** found by simulation (one edge
+  at a time, 8 rows, `log/2026-12-10-meyer-pairing.mjs`: 2,000 whole cubes); NOT built: the video's 3-2-3 as a case list; see `log/2026-12-10-meyer.md`). Our own **N×N simulator**
   `js/cube-nxn.js` (notation R, Rw, 2R inner slice, x y z; pages write Rw and 2R, never r) and picture `js/cube-nxn-draw.js`;
   algorithms in `data/four-by-four.js`, every claim checked by `log/2026-12-10-4x4-check.mjs`. **Move players** (owner, 2026-12-10): a
   3D cube under every algorithm, always shown, starting at the case, Back / Next / Play (`js/nxn-player.js`, `.nxn-player`
-  with `data-alg` / `data-before` / `data-name`, `|` for parts; `js/move-runner.js` and `js/cube-rotatable.js` take `size` and
-  `turnOf` for other sizes); checked by `log/2026-12-10-4x4-players-check.mjs`. The notation pictures stay still pictures. **Read `docs/4x4-notes.md` before 4x4 work** (checked facts, what was tried for Meyer edge pairing). Note: the OLL parity algorithm
+  with `data-alg` / `data-before` / `data-name` / `data-only` (grey all but centres, a block, a slot), `|` for parts; **every player starts at the case it solves, never from solved** (owner); `js/move-runner.js` and `js/cube-rotatable.js` take `size` and
+  `turnOf` for other sizes); checked by `log/2026-12-10-4x4-players-check.mjs`. The notation pictures stay still pictures. **How to remember** blocks (owner, 2026-12-10: pattern first, then cipher words with w / 2-prefix written literally, no new letters) under the parity algorithms, the pairing and flip moves and the Meyer inserts: `data/four-by-four-memo.js`, `<div class="nxn-memo" data-memo=KEY>`, checked by `log/2026-12-10-4x4-memo-check.mjs`. **Yau page: waiting for the source the owner will paste; do not build it from memory.** **Read `docs/4x4-notes.md` before 4x4 work** (checked facts, what was tried for Meyer edge pairing). Note: the OLL parity algorithm
   also moves/twists the two front top corners (checked); PLL parity needs a U2 after it. `log/2026-12-10-4x4.md`.
 - **Megaminx** — last-layer notes (Gray star, align star, Gray corners).
   Earlier steps are placeholder, and there's no interactive 3D preview yet

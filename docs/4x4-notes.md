@@ -57,12 +57,20 @@ setup/slice/insert pairs each case (the video shows examples, not a list).
 ## Move players (2026-12-10)
 
 - Owner asked for a 3D model on the 4x4 algorithms: plays the algorithm, always shown (not behind a button).
-- One `.nxn-player` per algorithm: centre moves (from solved), pairing move and flip + pairing (from the case), OLL parity,
+- One `.nxn-player` per algorithm (Reduction 8, Meyer 12 incl. the video's inserts, flip and x y): centre moves (from solved), pairing move and flip + pairing (from the case), OLL parity,
   pure OLL parity, PLL parity + U2 (from the case), and on Meyer the edge 3-cycle (from solved). They replaced the still
   pictures of those algorithms; the four notation pictures are still pictures.
 - `js/cube-rotatable.js` now takes `size` (4) and `turnOf`; positions are cubie units (the simulator's doubled coordinates / 2).
 - `log/2026-12-10-4x4-players-check.mjs`: every case player ends solved, and the 3D turn of each of the 21 moves used puts
   every sticker where the simulator does.
+- Owner (2026-12-10): every player starts at the situation the moves solve, not from solved; `data-only` greys the pieces that
+  do not matter (checked by the players checker, which fails on a player without `data-before`).
+
+## Meyer pairing table (2026-12-10, ours)
+- Owner asked to fill the gap by simulation. Built: one-edge-at-a-time pairing in the bottom-back hold (`MEYER_PAIRING`,
+  `MEYER_ANCHOR` in `data/four-by-four.js`, section `#pairing-table` on `4x4/meyer.html`). Checked by
+  `log/2026-12-10-meyer-pairing.mjs` (16 places, 2,000 whole cubes, ~125 moves). Facts: two halves of one edge in one slot always
+  match (no in-slot flip case); the back slots need a 3Uw conjugate (`3Uw R U R' 3Uw'`, `3Uw2 R U R' 3Uw2`). It is not the video's 3-2-3.
 
 ## Yau data (2026-12-10)
 Gathered for a future Yau page: `docs/yau-method-research.md` (sources, what each says, conflicts, checked facts, suggested outline) and
