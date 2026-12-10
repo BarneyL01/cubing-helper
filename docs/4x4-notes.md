@@ -77,3 +77,8 @@ Gathered for a future Yau page: `docs/yau-method-research.md` (sources, what eac
 `log/2026-12-10-yau-check.mjs` (constants `YAU_*` in `data/four-by-four.js`). Checked: with the cross on the left (FL BL DL, open slot UL) the
 turns U, R, Rw, 3Rw, 2R, 2L keep the L and R centres and the cross; the 3-2-3 sequences `YAU_323_THREE` and `YAU_323_TWO` keep the bottom edges and
 every centre; speedcubing.org's "last cross edge" sequence does not solve a last-cross-edge case. Not read: the Speedsolving wiki (Cloudflare).
+
+## 4x4 blindfolded (2026-12-10)
+`docs/4bld-guide.md` (how to do 4BLD from the owner's 3-style: what transfers, wing and centre bases, parity, what is not established) and
+`log/2026-12-10-4bld-check.mjs` (`--search` re-runs the commutator search). Checked: all 378 corner commutators of the pair rule move only three corners
+on a 4x4; pure wing and centre 3-cycles exist as 8-move commutators (536 and 636); the pure OLL parity above is a two-wing swap. Not built: any 4BLD page or drill.
