@@ -62,3 +62,11 @@ export const MEYER_PAIRING = [
 // front-left slot already paired: drop an unpaired top edge into it (top right: F U F', top left: F U' F', top back: F U2 F';
 // top front: U first). No unpaired top edge: lift one first with the first part of the bottom-front or back-slot row, or R U R'.
 export const MEYER_ANCHOR = { right: "F U F'", left: "F U' F'", back: "F U2 F'" };
+// Yau method (docs/yau-method-research.md). Every effect below is checked in log/2026-12-10-yau-check.mjs.
+// Cross held on the left (tactilecuber.com's hold): white centre left, yellow right, three cross edges FL BL DL, the open slot UL.
+export const YAU_LEFT_SAFE = ["U", "R", "Rw", "3Rw", "2R", "2L"]; // each turn (also ' and 2) keeps the L and R centres and the three cross edges
+export const YAU_LEFT_BREAKS = ["L", "Lw", "D", "Dw", "F", "B", "Uw", "2U", "Fw", "Bw", "x", "y", "z"]; // each one moves one of them
+// 3-2-3 pairing with the cross on the bottom, from speedcubing.org's 4x4 Yau tutorial: both keep the four bottom edges and every centre.
+export const YAU_323_THREE = "Uw' U' R U R' y' R U' R' y' U' R U R' Uw"; // three edges at once; leaves the cube turned y2 (two y' turns)
+export const YAU_323_THREE_AFTER = "y2"; // undo that turn to compare with the starting cube
+export const YAU_323_TWO = "Uw' R U' R' Uw"; // two edges: slice, insert one partner, slice back

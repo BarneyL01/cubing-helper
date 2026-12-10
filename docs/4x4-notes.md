@@ -71,3 +71,16 @@ setup/slice/insert pairs each case (the video shows examples, not a list).
   `MEYER_ANCHOR` in `data/four-by-four.js`, section `#pairing-table` on `4x4/meyer.html`). Checked by
   `log/2026-12-10-meyer-pairing.mjs` (16 places, 2,000 whole cubes, ~125 moves). Facts: two halves of one edge in one slot always
   match (no in-slot flip case); the back slots need a 3Uw conjugate (`3Uw R U R' 3Uw'`, `3Uw2 R U R' 3Uw2`). It is not the video's 3-2-3.
+
+## Yau data (2026-12-10)
+Gathered for a future Yau page: `docs/yau-method-research.md` (sources, what each says, conflicts, checked facts, suggested outline) and
+`log/2026-12-10-yau-check.mjs` (constants `YAU_*` in `data/four-by-four.js`). Checked: with the cross on the left (FL BL DL, open slot UL) the
+turns U, R, Rw, 3Rw, 2R, 2L keep the L and R centres and the cross; the 3-2-3 sequences `YAU_323_THREE` and `YAU_323_TWO` keep the bottom edges and
+every centre; speedcubing.org's "last cross edge" sequence does not solve a last-cross-edge case. Not read: the Speedsolving wiki (Cloudflare).
+
+## 4x4 blindfolded (2026-12-10)
+`docs/4bld-guide.md` (how to do 4BLD from the owner's 3-style: what transfers, wing and centre bases, parity, what is not established) and
+`log/2026-12-10-4bld-check.mjs` (`--search` re-runs the commutator search). Checked: all 378 corner commutators of the pair rule move only three corners
+on a 4x4; pure wing and centre 3-cycles exist as 8-move commutators (536 and 636); the pure OLL parity above is a two-wing swap. Not built: any 4BLD page or drill.
+
+Update 2026-12-10 (J Perm Yau videos): the owner pasted a summary of J Perm's full Yau tutorial and the 3-2-3 transcript, saved in `docs/sources/jperm-yau-transcripts.md`; findings in `docs/yau-method-research.md` section 9. His parity and flip algorithms equal `OLL_PARITY`, `PLL_PARITY`, `FLIP` (checked). Still missing: his three last-two-edges algorithms (shown on screen only; wide Sune/antisune do not keep centres). Yau page still not built.
