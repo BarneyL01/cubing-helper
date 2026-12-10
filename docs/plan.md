@@ -62,6 +62,9 @@ Megaminx. Hosted free on GitHub Pages.
 - `3x3/heise/index.html` — Heise method (Ryan Heise), from a pasted spec, 2026-10-20: four steps with checked
   3-cycle examples; the gaps the spec leaves are listed on the page. Partial.
 - `2x2/index.html` — Ortega: OLL and PBL done, all 7 OLL cases recorded
+- `4x4/index.html` — Reduction (centres, edge pairing, 3x3 stage, OLL/PLL parity incl. a pure slice OLL parity) + Yau
+  as the next step; `4x4/meyer.html` — Meyer (Roux-style 4x4), Partial: steps, centres and last-six-edges parity done,
+  edge pairing open. Own N×N simulator `js/cube-nxn.js`. Facts and open items: `docs/4x4-notes.md` (2026-12-10)
 - `megaminx/index.html` — Gray star, align star, and Gray corner notes
   recorded; no interactive 3D preview (see Open questions)
 - shared: `css/style.css`, `js/algs.js`, `js/render-cases.js`,
@@ -109,6 +112,7 @@ Each case shows:
 - **v5** — 2x2: Ortega (OLL + PBL) — done
 - **v6** — Megaminx: Gray star / align star / Gray corners — done (last
   layer only so far); still needs a 3D preview and earlier steps
+- **v7** — 4x4: Reduction + Yau done; Meyer (Roux) partial (2026-12-10) — see `docs/4x4-notes.md`
 
 ## Open questions / TBD
 
@@ -124,6 +128,8 @@ Each case shows:
   generated solutions, step-by-step picture strip — defaults in
   `docs/roux-block-practice-plan.md` section 10
 
+- 4x4 Meyer edge pairing: no source readable from the build environment (speedsolving.com blocked); our tries did not pair
+  every case. Needs the method's text from the owner, or speedsolving.com allowed. Details in `docs/4x4-notes.md`
 - Whether to build full OLL/PLL beyond the "struggle cases" — wait and see
 - Megaminx method choice for the earlier steps (first layer, etc.) — ask
   when we get there; last layer is settled/recorded

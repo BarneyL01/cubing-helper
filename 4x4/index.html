@@ -106,9 +106,12 @@
       </tbody>
     </table></div>
     <p><strong>OLL parity:</strong> <code class="nxn-alg" data-from="OLL_PARITY"></code></p>
+    <p><strong>Or the pure OLL parity</strong> (inner slices, flips only that edge, nothing else moves):
+      <code class="nxn-alg" data-from="OLL_PARITY_PURE"></code></p>
     <p><strong>PLL parity:</strong> <code class="nxn-alg" data-from="PLL_PARITY"></code>, then U2</p>
     <div class="nxn-figs">
       <figure><div class="nxn-pic" data-alg="{OLL_PARITY}" data-marks="changed"></div><figcaption>OLL parity on a solved cube: the front top edge flips; the two front top corners also move. Then solve the top layer as usual.</figcaption></figure>
+      <figure><div class="nxn-pic" data-alg="{OLL_PARITY_PURE}" data-marks="changed"></div><figcaption>Pure OLL parity: only the front top edge flips.</figcaption></figure>
       <figure><div class="nxn-pic" data-alg="{PLL_PARITY} {PLL_PARITY_AFTER}" data-marks="changed"></div><figcaption>PLL parity, then U2, on a solved cube: only the front and back top edges swap.</figcaption></figure>
     </div>
     <ul class="bld-list">
@@ -139,6 +142,6 @@
     <p>Yes, there is a Roux-style 4x4 method: the <a href="meyer.html">Meyer method</a>. It builds blocks on the left and right
       as in Roux, then finishes with CMLL and the last six edges.</p>
   </main>
-  <script type="module" src="../js/four-by-four-page.js?v=1"></script>
+  <script type="module" src="../js/four-by-four-page.js?v=2"></script>
 </body>
 </html>

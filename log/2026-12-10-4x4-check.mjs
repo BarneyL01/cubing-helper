@@ -2,7 +2,7 @@
 //   node log/2026-12-10-4x4-check.mjs     prints facts and ALL OK
 import { solvedCube, applyAlg, isSolved, changedStickers, keyOf, invertAlg } from '../js/cube-nxn.js';
 import * as S3 from '../js/cube-sim.js';
-import { CENTRE_MOVES, PAIR, FLIP, OLL_PARITY, PLL_PARITY, PLL_PARITY_AFTER } from '../data/four-by-four.js';
+import { CENTRE_MOVES, PAIR, FLIP, OLL_PARITY, PLL_PARITY, PLL_PARITY_AFTER, OLL_PARITY_PURE, WING_CYCLE } from '../data/four-by-four.js';
 const fails = []; const ok = (n, c) => { if (!c) fails.push(n); };
 let seed = 44; const rnd = () => ((seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 2147483648);
 const randAlg = (faces, n) => Array.from({ length: n }, () => faces[Math.floor(rnd() * faces.length)] + ['', "'", '2'][Math.floor(rnd() * 3)]).join(' ');
@@ -82,4 +82,12 @@ const changedKinds = (a) => changedStickers(applyAlg(C, a));
 { const ch = changedKinds(`${PLL_PARITY} ${PLL_PARITY_AFTER}`);
   console.log('PLL parity + U2 changes', ch.map(keyOf).join(' '));
   ok('PLL parity + U2: only the front-top and back-top edges swap', ch.length === 4 && ch.every((s) => s.p[1] === 3 && Math.abs(s.p[0]) === 1 && Math.abs(s.p[2]) === 3)); }
+// 6. block-safe tools for Meyer / Roux last six edges
+const blocks = (st) => st.filter((x) => Math.abs(x.p[0]) === 3 && x.p[1] < 3).every((x) => x.colour === FACE[x.n.join()]);
+{ const st = applyAlg(C, OLL_PARITY_PURE); const ch = changedStickers(st);
+  console.log('pure OLL parity changes', ch.map(keyOf).join(' '));
+  ok('pure OLL parity: only the front top edge pair flips (4 stickers), both blocks and corners kept', ch.length === 4 && ch.every((s) => s.p[1] === 3 && s.p[2] === 3 && Math.abs(s.p[0]) === 1) && blocks(st)); }
+{ const st = applyAlg(C, `${PLL_PARITY} ${PLL_PARITY_AFTER}`); ok('PLL parity + U2 keeps both blocks', blocks(st)); }
+{ const st = applyAlg(C, WING_CYCLE); const ch = changedStickers(st);
+  ok('wing cycle: three edge halves only, left block kept', ch.every(isWing) && new Set(ch.map(slotOf)).size === 3 && st.filter((x) => x.p[0] === -3 && x.p[1] < 3).every((x) => x.colour === FACE[x.n.join()])); }
 console.log(fails.length ? `FAIL ${fails.length}\n${fails.slice(0, 10).join('\n')}` : 'ALL OK');

@@ -18,8 +18,9 @@
     <h1>Meyer (Roux)</h1>
     <p class="subtitle">The Roux-style 4x4 method, by Richard Meyer: build the left block as in Roux, then the rest of the
       centres and edges, then finish with Roux. Most Roux solvers use it on 4x4.</p>
-    <p class="page-outdated" role="note"><strong>Partly built.</strong> The step list and the centre moves are here. How Meyer
-      pairs the remaining edges and handles parity in the last step is not, because no source for it could be read from here.</p>
+    <p class="page-outdated" role="note"><strong>Partly built.</strong> The steps, the centre moves and the parity fixes for the
+      last six edges are here and checked. How Meyer pairs the remaining edges is not: no source for it could be read from here,
+      and the ways tried here did not pair every case (see the end of the page).</p>
     <div class="source-note">
       <p>Step outline from the Speedsolving wiki (search summary; the page itself could not be opened from the build
         environment). The centre moves are the ones on the <a href="index.html">Reduction</a> page; that they keep the left
@@ -34,7 +35,7 @@
         <tr><th>2. Left block: the left centre, the bottom-left corners and three paired edges (bottom-left, front-left, back-left)</th><td>First block</td><td>Build it as in Roux; pair each edge as it goes in</td></tr>
         <tr><th>3. The last four centres</th><td>(none)</td><td>The same centre moves: checked, they keep the left block</td></tr>
         <tr><th>4. Pair the remaining edges</th><td>(none)</td><td><span class="badge partial">Not built</span></td></tr>
-        <tr><th>5. Second block, CMLL, last six edges</th><td>The rest of Roux</td><td><a href="../3x3/roux/index.html">Roux</a>, <a href="../3x3/roux/practice.html">Block practice</a>; parity <span class="badge partial">Not built</span></td></tr>
+        <tr><th>5. Second block, CMLL, last six edges</th><td>The rest of Roux</td><td><a href="../3x3/roux/index.html">Roux</a>, <a href="../3x3/roux/practice.html">Block practice</a>; <a href="#parity">parity</a> below</td></tr>
       </tbody>
     </table></div>
     <p class="bld-note">A variant (the wiki names it after Shadowslice) also builds the right block before the last centres, so
@@ -64,16 +65,37 @@
       <figure><div class="nxn-pic" data-alg="Rw U2 Rw' U2 Rw U2 Rw'" data-marks="centres"></div><figcaption>Last two centres</figcaption></figure>
     </div>
 
+    <h2 class="section-heading" id="parity" data-short="Parity">Parity in the last six edges</h2>
+    <p>Two cases a 3x3 cannot have. Both fixes below keep both blocks and the CMLL corners (checked), so do them as soon as you
+      see the case, then carry on with the last six edges.</p>
+    <div class="table-wrap"><table class="bld-table">
+      <thead><tr><th>You see</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><th>An odd number of bad (flipped) edges, so edge orientation never finishes</th><td>Hold a bad edge at the front top:
+          <code class="nxn-alg" data-from="OLL_PARITY_PURE"></code> flips only that edge</td></tr>
+        <tr><th>Two edges swapped that no last-six-edges move fixes</th><td>Hold them at the front top and back top:
+          <code class="nxn-alg" data-from="PLL_PARITY"></code>, then U2; only those two swap</td></tr>
+      </tbody>
+    </table></div>
+    <div class="nxn-figs">
+      <figure><div class="nxn-pic" data-alg="{OLL_PARITY_PURE}" data-marks="changed"></div><figcaption>Edge flip parity on a solved cube</figcaption></figure>
+      <figure><div class="nxn-pic" data-alg="{PLL_PARITY} {PLL_PARITY_AFTER}" data-marks="changed"></div><figcaption>Swap parity, then U2</figcaption></figure>
+    </div>
+
     <h2 class="section-heading" id="not-built" data-short="Not built">Not built yet</h2>
     <ul class="bld-list">
-      <li><strong>Pairing the remaining edges</strong> without breaking the left block. The Reduction pairing move turns the
-        front face, which breaks the block (checked), and a search here found no short move made of R, U and right-side slices
-        that pairs an edge and keeps the block and the centres.</li>
-      <li><strong>Parity in the last six edges</strong>. The Reduction parity algorithms assume a solved first two layers.</li>
+      <li><strong>Pairing the remaining edges</strong> without breaking the left block. Tried here, all checked on the simulator:
+        <ul>
+          <li>The Reduction pairing move breaks the block as you normally hold it. Held with y (block at the back) it keeps it,
+            but with only U and F to set up, halves on the bottom left and right cannot be reached: 20 of 20 test cubes were
+            left with 2 to 5 unpaired edges.</li>
+          <li>The edge 3-cycle <code class="nxn-alg" data-from="WING_CYCLE"></code> moves three edge halves and nothing else,
+            but with short setups it did not pair every case either (it needs blindfold-style planning).</li>
+        </ul></li>
     </ul>
     <p class="bld-note">To fill these in: paste the method's text from a tutorial you trust, or allow the site
       speedsolving.com for this environment, and each move will be checked on the simulator before it goes on the page.</p>
   </main>
-  <script type="module" src="../js/four-by-four-page.js?v=1"></script>
+  <script type="module" src="../js/four-by-four-page.js?v=2"></script>
 </body>
 </html>

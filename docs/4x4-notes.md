@@ -1,0 +1,51 @@
+# 4x4 notes (verified facts, decisions, open items)
+
+Read this before changing the 4x4 pages. Everything marked "checked" is tested by `node log/2026-12-10-4x4-check.mjs`
+(prints ALL OK); do not re-derive it.
+
+## Owner decisions (2026-12-10)
+- Pages: Reduction as the main method, Yau as a short "next step" table on the same page; Meyer (Roux-style) on its own page.
+- Build a 4x4 simulator so every 4x4 algorithm and picture is checked like the rest of the site (no unchecked algorithms).
+
+## Files
+- `js/cube-nxn.js` — N×N sticker simulator. Doubled coordinates (4x4 layers -3, -1, 1, 3). Moves: R, Rw (two layers),
+  3Rw, 2R (inner slice), lowercase r = 2R, x y z. The pages write **Rw and 2R, never r** (sites disagree on r).
+- `js/cube-nxn-draw.js` — isometric U/F/R picture, outlines; white top, green front.
+- `js/four-by-four-page.js` — fills `.nxn-pic` pictures (`data-alg`, `data-marks` = changed | centres | front) and
+  `code[data-from]` from `data/four-by-four.js`.
+- `data/four-by-four.js` — every 4x4 algorithm used on the pages. `log/2026-12-10-4x4-check.mjs` — all checks.
+
+## Checked facts
+| Item | Algorithm | Checked effect |
+|---|---|---|
+| Simulator, N = 3 | — | agrees with `js/cube-sim.js` on 300 random algorithms |
+| Centre move | `Rw U Rw'` | front centre top-right ↔ top centre front-left; bottom, left, right centres and the left block untouched |
+| Centre move | `Rw U2 Rw'` | front centre right column ↔ top centre left column |
+| Last two centres | `Rw U2 Rw' U2 Rw U2 Rw'` | right columns of the top and front centres swap |
+| Pairing move | `Uw' R U R' F R' F' R Uw` | keeps centres; pairs the halves in the top of the front-left and front-right slots |
+| Flip move | `R U R' F R' F' R` | swaps the two halves of the front-right slot; every other pair stays paired |
+| Last two edges | rule | all 16 arrangements: top halves look the same → pairing move, else flip move then pairing move |
+| OLL parity | `Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'` | flips the front top edge pair, keeps F2L and centres, **but also moves/twists the two front top corners and swaps the left/right top edges** |
+| Pure OLL parity | `2R2 B2 U2 2L U2 2R' U2 2R U2 F2 2R F2 2L' B2 2R2` | flips only the front top edge pair (4 stickers), nothing else; keeps both Roux blocks |
+| PLL parity | `2R2 U2 2R2 Uw2 2R2 Uw2` then `U2` | swaps only the front-top and back-top edge pairs; keeps both blocks. Without the U2 the top layer is also turned a half turn |
+| Edge 3-cycle | `2R U R U' 2R' U R' U'` | moves three edge halves only (UF right → UB right → FR lower → UF right); no centres, corners or left block |
+| Meyer hold | `y` | in this hold the pairing and flip moves keep the left block (block at the back) and the centres |
+
+## Meyer (Roux-style) — what is known
+- From the Speedsolving wiki via search summaries only (the page itself is blocked from here): Richard Meyer; steps = two
+  opposite centres, a 1x3x4 left block, the last four centres, the remaining edge pairs, then Roux (second block, CMLL,
+  last six edges). A variant (named after Shadowslice on the wiki) builds the right block before the last centres.
+- Built on the page: step table with Roux equivalents, centre moves (checked to keep the block), parity in the last six
+  edges (pure OLL parity, PLL parity + U2; both keep both blocks and the CMLL corners).
+
+## Open: Meyer edge pairing
+Tried and **not** good enough (all on the simulator, scripts were scratch, results recorded here):
+1. The Reduction pairing move as normally held breaks the left block.
+2. Held with y it keeps the block, but with only U and F as setups the bottom-left / bottom-right halves cannot be reached:
+   20 of 20 realistic test cubes ended with 2–5 unpaired edges.
+3. The edge 3-cycle with setups of up to 2 moves from U, R, 2R, 2L: 14 of the 18 free halves reachable by U/R setups, all
+   18 with 2R/2L setups, but a greedy pairer (with one-step lookahead) left 2–5 edges unpaired on most of 200 test cubes. It
+   works in principle (3-cycles reach every even arrangement) but needs blindfold-style planning, not a learnable method.
+4. No sequence of up to 6 moves from R, U, 2R, Rw pairs an edge while keeping the block and centres.
+Next step: the owner pastes Meyer's own edge-pairing text, or allows speedsolving.com for the environment; check every
+move on the simulator before it goes on the page.

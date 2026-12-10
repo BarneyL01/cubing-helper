@@ -23,3 +23,9 @@ export const FLIP = "R U R' F R' F' R"; // swaps the two halves in the front-rig
 export const OLL_PARITY = "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'";
 export const PLL_PARITY = "2R2 U2 2R2 Uw2 2R2 Uw2";
 export const PLL_PARITY_AFTER = 'U2'; // the algorithm also turns the top layer a half turn
+// inner-slice OLL parity: flips the front top edge pair and changes NOTHING else (no corners, centres or other edges), so it
+// is safe in Roux's last six edges (both blocks and CMLL kept) and an alternative on the Reduction page
+export const OLL_PARITY_PURE = "2R2 B2 U2 2L U2 2R' U2 2R U2 F2 2R F2 2L' B2 2R2";
+// three edge halves and nothing else (no centres, corners or left block): front-top right half -> back-top right half ->
+// front-right lower half -> front-top right half. Checked; not (yet) a full pairing method on its own.
+export const WING_CYCLE = "2R U R U' 2R' U R' U'";
