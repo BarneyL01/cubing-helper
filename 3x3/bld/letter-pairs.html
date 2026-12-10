@@ -6,8 +6,8 @@
   <title>Letter pairs — Cubing Helper</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="../../css/style.css?v=4" />
-  <link rel="stylesheet" href="../../css/drills.css?v=4" />
-  <script type="module" src="../../js/site-chrome.js?v=9"></script>
+  <link rel="stylesheet" href="../../css/drills.css?v=10" />
+  <script type="module" src="../../js/site-chrome.js?v=27"></script>
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -17,43 +17,93 @@
   <main>
     <h1>Letter pairs</h1>
     <p class="subtitle">
-      One word for every pair of memo letters: picture the word instead of saying two letters. X is said
-      “sh”. Each word starts with the first letter and has the second letter after it.
+      One word or two-word picture for every pair of memo letters: picture it instead of saying two letters. X is said
+      “sh”, J is said “y” or “j”, Q is said “qu”.
     </p>
     <div class="source-note">
       <p>
-        Our own list, made for this site (2026-10-23): 552 pairs (24 letters × 23). Words were picked to be easy to
-        picture, and no two share a stem or mean nearly the same thing, so two pairs don't blur together. Where no
-        good single word fits, there is a two-word phrase. Swap any word for one that works better for you.
-        Checked by <code>log/2026-10-23-letter-pairs-check.mjs</code>.
+        Our own list, rewritten on 2026-11-19 to your sound rules: 552 pairs (24 letters × 23). Vivid things; suggestive is fine,
+        nothing outright NSFW. Names and abbreviations you know well are fine (since 2026-11-30); initials keep their letters (PJ, UFO, TV, OK …). Checked by
+        <code>log/2026-11-19-letter-pairs-check.mjs</code>, which tests every rule below on the spelling. Swap any word
+        for one that works better for you.
       </p>
     </div>
+    <div class="table-wrap">
+      <table class="bld-table">
+        <caption>How a pair is read</caption>
+        <thead><tr><th>Kind</th><th>Rule</th><th>Examples</th></tr></thead>
+        <tbody>
+          <tr><th>One word</th><td>Starts with the 1st letter; the 2nd letter is the first and only clear consonant after it</td><td>BK beak, XD shed, NP nappy</td></tr>
+          <tr><th>Two words</th><td>The 1st word starts with the 1st letter, the 2nd word with the 2nd letter. Always for C, Q and vowels as the 2nd letter</td><td>XC shark cage, QE quirky eagle, BU beach umbrella</td></tr>
+          <tr><th>K</th><td>Always one word with a k sound (k or ck)</td><td>XK shack, DK duck</td></tr>
+          <tr><th>Vowel, one word</th><td>Only when there is no other consonant</td><td>BE bee, SE see</td></tr>
+          <tr><th>Initials</th><td>Letters you know well stay as they are</td><td>PJ, UFO, TV, AK-47, IT, GP</td></tr>
+          <tr><th>Names</th><td>People, places and characters you know well are fine</td><td>AN Annie, JB Johor Bahru, DQ Don Quixote</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table class="bld-table">
+        <caption>Letters that are not said as written</caption>
+        <thead><tr><th>Letter</th><th>Said</th><th>First in a pair</th><th>Second in a pair</th></tr></thead>
+        <tbody>
+          <tr><th>X</th><td>sh</td><td>XD shed</td><td>BX bush, XC → shark cage</td></tr>
+          <tr><th>J</th><td>y</td><td>JK yak</td><td>BJ bayou, CJ cool yo-yo</td></tr>
+          <tr><th>Q</th><td>qu (kw)</td><td>QL quail</td><td>SQ spotty quail</td></tr>
+          <tr><th>C</th><td>a hard c, spelled C</td><td>CB cab</td><td>XC shark cage (never inside one word: that would read as K)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="bld-note">Sounds that could be read two ways (ph, th, ng, x, a soft c or g) are not used where they decide a letter.</p>
     <p>Practise them in <a href="../practice/blind-drills.html">Blind drills</a> → Memo, with “Show the letter-pair words” ticked.</p>
+    <div class="ex-tabs" id="lp-order" role="group" aria-label="Group the words">
+      <button type="button" data-order="1">By 1st letter</button>
+      <button type="button" data-order="2">By 2nd letter</button>
+    </div>
+    <p class="bld-note">Use “On this page” to jump to a letter.</p>
     <div id="pairs"></div>
   </main>
 
   <script type="module">
-    import { letterPairs } from '../../data/letter-pairs.js?v=1';
+    import { letterPairs } from '../../data/letter-pairs.js?v=3';
     const host = document.getElementById('pairs');
     const L = 'ABCDEFGHIJKLMNOPQRSTUVWX';
-    for (const a of L) {
-      const h = document.createElement('h2');
-      h.className = 'section-heading';
-      h.id = `pairs-${a}`;
-      h.dataset.short = a;
-      h.textContent = a === 'X' ? 'X (sh) …' : `${a} …`;
-      const ul = document.createElement('ul');
-      ul.className = 'pair-grid';
-      for (const b of L) {
-        if (a === b) continue;
-        const li = document.createElement('li');
-        const k = document.createElement('b');
-        k.textContent = a + b;
-        li.append(k, letterPairs[a + b]);
-        ul.appendChild(li);
+    const SAID = { X: ' (sh)', J: ' (y)', Q: ' (qu)' };
+    const KEY = 'cubing-helper:letter-pairs';
+    let order = '1';
+    try { order = localStorage.getItem(KEY) === '2' ? '2' : '1'; } catch { /* keep the default */ }
+    if (location.hash.startsWith('#second-')) order = '2';
+    // by 1st letter: "A …" sections; by 2nd letter: "… A" sections (every pair ending in A)
+    function draw() {
+      host.replaceChildren();
+      for (const x of L) {
+        const h = document.createElement('h2');
+        h.className = 'section-heading';
+        h.id = order === '1' ? `pairs-${x}` : `second-${x}`;
+        h.dataset.short = order === '1' ? `${x} …` : `… ${x}`;
+        h.textContent = order === '1' ? `${x}${SAID[x] || ''} …` : `… ${x}${SAID[x] || ''}`;
+        const ul = document.createElement('ul');
+        ul.className = 'pair-grid';
+        for (const y of L) {
+          if (x === y) continue;
+          const pair = order === '1' ? x + y : y + x;
+          const li = document.createElement('li');
+          const k = document.createElement('b');
+          k.textContent = pair;
+          li.append(k, letterPairs[pair]);
+          ul.appendChild(li);
+        }
+        host.append(h, ul);
       }
-      host.append(h, ul);
+      document.querySelectorAll('#lp-order button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.order === order)));
     }
+    document.querySelectorAll('#lp-order button').forEach((b) => b.addEventListener('click', () => {
+      order = b.dataset.order;
+      try { localStorage.setItem(KEY, order); } catch { /* not saved */ }
+      draw();
+    }));
+    draw();
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   </script>
 </body>
 </html>

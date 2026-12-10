@@ -105,8 +105,19 @@ content and drills get added as they're actually needed.
   - Home (`index.html`) is grouped by the four menu groups with one `.row-card` per
     section (icon, title, one-line description, chevron) and quick links (CFOP: OLL,
     PLL, F2L map; Blind: M2 edges, Old Pochmann, Letter pairs; Commutators: Corner
-    cycles, After 8355; Practice: Recognition, Blind drills, Blind memo). `.method-card` (whole
+    cycles, After 8355; Practice: Recognition, Blind drills, Blind memo, 3-Style solves, Pair drill, Trace check). `.method-card` (whole
     card clickable via its stretched link) is only used on the CFOP hub now.
+
+## Owner preferences (learnt; apply everywhere)
+
+- Phone reader: outcome first, short, tables for comparisons, bullets for lists, no similes/metaphors/analogies.
+  Ask when something is unclear rather than guessing (the owner has said so several times).
+- **"Qig"** in a message = "questions if gaps": before building, ask about anything unclear or missing in the request (owner, 2026-11-18).
+- Blind / 3-style: **Speffz sticker letters only** — never UFR-style or "corner V" names; "the buffer" for C;
+  explain new ideas with Orozco as the bridge. Full notes, verified facts and past decisions:
+  **`docs/three-style-notes.md` — read it before 3-style work and do not re-simulate what it lists as checked.**
+- Moves: dislikes M (M′, M2 fine), L as a main move, B (setups at most). Prefers short repeated patterns
+  over shorter irregular algorithms.
 
 ## Repo layout
 
@@ -159,11 +170,18 @@ built ahead of being asked for. As of 2026-10-03:
   repeat `U' M'`, look after every pair, finish the arrow with `M' U M` or a mirror (U turn first if needed).
   One card per bad-edge pattern (32, grouped by family) with a picture after every pair; 16 patterns need a
   short fix first (they loop otherwise). Generated and checked by `log/2026-10-22-lse-eo-map.mjs --write`.
-  The Roux section has two pages (Reference / LSE map) in `MENU` and its section row.
-  **Block practice is planned, not built:** `docs/roux-block-practice-plan.md`
-  is the full spec (first block + second block drills on
-  `3x3/roux/practice.html`, an in-browser shortest-solution search in
-  `js/block-solver.js`). The
+  The Roux section has three pages (Reference / LSE map / Block practice) in `MENU` and its section row.
+  **Block practice (built 2026-11-19, `3x3/roux/practice.html`, spec `docs/roux-block-practice-plan.md`):** modes First block
+  (goals 1 edge / 2 edge then look (front pair outlined after your edge moves) / 3 square (shorter of front and back) / 4
+  whole block), Second block (U R M r, after the shortest or your own first block) and Last pair; shortest solutions + up to
+  3 one move longer with "group after move N" notes, Check my solution, faded solution (first 1-3 moves), inspection
+  countdown (Off / 15 s / 5-30 s) then "close your eyes", Keep screen on; pieces named by colour (blue–white edge …); fixed
+  hold blue–white left (colour options not built, plan 11.8); **no records**. Solver `js/block-solver.js` (no DOM; IDA*,
+  4-piece / full small tables) runs in a module worker `js/block-solver-worker.js` (tables 2.5 s at 4x CPU slowdown);
+  checked by `log/2026-11-19-roux-block-practice-check.mjs` (full BFS tables: 5,322,240 / 1,088,640 positions, longest 9 / 14).
+  Last-pair cards: `data/roux-last-pair.js` from `log/2026-11-19-roux-last-pair.mjs --write` (419 cases per square, 370 cards
+  after grouping by U turn; finish and no-B finish; "via the top"); `js/roux-last-pair.js`. State `cubing-helper:roux-practice`
+  and `cubing-helper:roux-practice-lp`; `?scramble=&mode=fb|sb|lp`. `colourNet` takes `{ only, marks }`. The
   user's one recorded LSE card (`M U2 M`) is kept in a "Your recorded LSE note"
   section. Their "2o/2" is the (U+D)-Line EO case, and `M U2 M` / `M' U2 M'`
   read as the first three moves of its two mirror-image algorithms (ours
@@ -285,11 +303,37 @@ built ahead of being asked for. As of 2026-10-03:
   Research (`docs/orozco-research-notes.md`, from cubinghistory.com and Riu's note.com tutorial) confirmed memo from C,
   the forwards/backwards rule and the helper rule; the published list (`data/orozco-published.js`, hand-copied) is shown
   under ours where different and checked by the same script. Published parity swaps UF/UB (for Orozco edges); Ra is kept for M2.
-  Owner: ours are the ones to learn, published ones are labelled alternatives. Five worked examples as tabs (`data/orozco-examples.js`). Tables switch By base / By letter (`cubing-helper:orozco-order`).
+  Owner: ours are the ones to learn, published ones are labelled alternatives. Shortcuts section (2026-11-10): 65 letter pairs in one commutator with a B-turn setup, quick test O/E/X play B (`data/orozco-b-shortcuts.js`, `log/2026-11-10-orozco-b-shortcuts.mjs`). Five worked examples as tabs (`data/orozco-examples.js`). Tables switch By base / By letter (`cubing-helper:orozco-order`).
+  **3-Style: all verified facts, numbers and owner decisions are in `docs/three-style-notes.md`.**
+  **Orozco step 2** (`3x3/bld/orozco-step2.html`, 2026-11-08, first page of the Orozco helpers menu section): pairs with P in one commutator like Orozco's pairs with B (2a: `[R U R' , D/D'/D2]`, 18 pairs; 2b: `[R' D' R , U2/U']`, 20 more), L/D setups of one turn; `data/orozco-step2.js` from `log/2026-11-08-orozco-step2.mjs --write`; 3-Style solves presets `?preset=step2a|step2`.
+  **Orozco with helper P** (`3x3/bld/orozco-p.html`, 2026-11-09, Orozco helpers section "Helper P"): Orozco with P as the helper (L/B setups; three bases `[R U R' , D]`, `[R U R' , D2]`, `[R' D' R , U2]` since 2026-11-09, owner), K/V twist with `(R D' R' D)x2 F (D' R D R')x2 F'`, parity = last letter plain Orozco + Ra; `data/orozco-p.js`, planner `js/orozco-p.js`, `log/2026-11-09-orozco-p.mjs --write` (3,000 whole solves); Blind drills corner method "Orozco with helper P" (`?mode=solve&corners=orozcoP`).
+  **Orozco with helper D** (`3x3/bld/orozco-d.html`, 2026-11-10, section "Orozco helpers"): the third helper (only B, P, D have two free faces). Bases `[R' D^k R , U']` (G, P, S), D and B setups (max 3), D skip, F/I twist `(R' D' R D)×2 U' (D' R' D R)×2 U`, parity = last letter plain Orozco + Ra; `data/orozco-d.js`, `js/orozco-d.js`, `log/2026-11-10-orozco-d.mjs --write` (3,000 whole solves); Blind drills method `?corners=orozcoD`.
+  **Which group?** (`3x3/bld/which-group.html`, 2026-11-18, replaced the Walk rule page; `walk-rule.html` redirects, `js/walk-rule.js` and `data/walk-rule.js` removed, their generator stays in `log/`): the four-helper picking rule (B, D, F, K; P not used here) in three levels: 0 the pair has a helper letter, 1 a one-turn letter E G H L O R S X (E, O, X to B, G to K), 2 only A I N P Q T U V W (first turn makes S, X, H or L; order Q A I U V W N P T), with an "All 12 bases" table (F and K as seen after the rotation), the face test and rings, worked example QT, z / y' paragraphs, the 8 exceptions (their `best` commutator) and every pair by turned letter. Owner: for F and K pairs rotate first (z / y'), then turns, setup and base as seen, rotate back; the as-held form is secondary. Pair pictures, steps and the cube runner for F/K pairs show the cube as held after the rotation (`view` option of `pairRow` in `js/three-style-page.js`; data fields `seenPos`, `spotsSeen`, `movesSeen`, `readingSeen`). `js/which-group.js` (also the shared pair code for Pair lookup), `data/pair-rule.js` from `log/2026-11-18-pair-rule.mjs --write` (378 rows, 3,000 whole solves); `log/2026-11-18-which-group-check.mjs` checks the face/ring facts typed in the JS.
+  **Buffer moves** (`3x3/bld/buffer-moves.html`, 2026-11-11, same section): the owner's 9 bases with setups that may move the buffer (R U F D first; L/B only when 1+ move shorter), where they beat the walk rule: 104 of the 132 pairs with I V Q U (grouped by base, filter Saves 2+), 32 other big savings, 28 hard pairs to keep on the walk rule. `js/buffer-moves.js`, `data/buffer-moves.js` from `log/2026-11-11-buffer-moves.mjs --write`.
+  **Orozco with helper F / helper K** (`3x3/bld/orozco-f.html`, `orozco-k.html`, 2026-11-17, Orozco helpers; F replaced the A group page, `orozco-a.html` redirects): Orozco with F (bases `[U' R' U , L^k]` = z [R' D' R , U^k] z', buffer → E/G/H → F; D/I helper D's twist) or K (`[F D F' , U^k]` = y' [R D R' , U^k] y, buffer → B/D/A → K; P/V helper P's twist). Owner: rotate once before the corners, do every letter and twist as seen in that hold, rotate back; odd count: last letter plain Orozco + Ra after rotating back. Setups 0/1/2 = 3/11/4 for both (seen after the rotation: F's are L and B, K's are F and L). Shared `js/rot-helper.js`; `data/orozco-f.js`, `data/orozco-k.js` from `log/2026-11-17-orozco-f.mjs` / `-k.mjs --write` (3,000 whole solves each; every rotated form checked). The A group (`[R' D^k R , U2]`) needed 3-move setups (A's corner has one free face); Q group (x y) rejected by the owner (two rotations).
+  **Orozco with helper Q** (`3x3/bld/orozco-q.html`, 2026-11-28, Orozco helpers section, 6th page): bases `[U F U' , B^k]` (buffer → T/R/S → Q), rotation **x' y'** (back y x; reads as Orozco's `[R D R' , U^k]`), setups D/L as held (F/L seen) 0/1/2 = 3/11/4, B/N Orozco's twist, parity plain Orozco + Ra; `data/orozco-q.js` from `log/2026-11-28-orozco-q.mjs --write` (3,000 whole solves). **Pair lookup "Option 2, helper Q"** for 86 non-exception pairs where a helper Q commutator is shorter (`data/pair-q.js` from `log/2026-11-28-pair-q.mjs --write`); the 4-helper rule itself is unchanged. See `log/2026-11-28-helper-q.md`.
+  **Buffer moves is marked Outdated** (`.page-outdated` note, 2026-11-17; the note points to Pair lookup and Which group?): still built on B, P, D; its idea is now only the optional "shorter if the buffer may move" line on Pair lookup.
+  **Helper Q in the picking rule (2026-11-30, owner):** a pair with Q always uses helper Q (level 0); two of R S T use helper Q
+  (level 1: a back-face turn puts one in Q's place, no setup). Q left the level-2 order (now A I U V W N P T). The other pairs where
+  Q is shorter stay Option 2 on Pair lookup (`data/pair-q.js`, 52 pairs). Exceptions unchanged. Which group? has a **fallback**
+  section (`#fallback`: plain Orozco; helper F for N pairs; helper K for IN/NI). `log/2026-11-30-helper-q-rule.md`.
+  **Blind study plan** (`3x3/bld/study-plan.html`, 2026-11-30, its own one-page section first in the Blindfolded group, Home row):
+  where the owner is, order to work in, per-area what to do / move-on check / tool links, a 30-minute session, not-built list.
+  Update it when the owner's level or the tools change.
+  **Pair lookup** (`3x3/bld/pair-lookup.html`, rebuilt 2026-11-18 on `data/pair-rule.js` only, section "Any pair"): two letters → level, helper, numbered steps (rotate if F/K; turn(s) and where the other letter is now; its setup; the base; undo; rotate back), the commutator as seen after the rotation (as held in small type), pictures open, exception note, optional bufferMove line with `readingTable`; "How to remember" generated from the data. `js/pair-lookup.js`, `cubing-helper:pair-lookup`, `?pair=GO`.
+  Menu (2026-11-16; "Study plan" section first since 2026-11-30): section "Orozco helpers" = Orozco step 2, Helper P, Helper D, Helper F, Helper K, Helper Q (2026-11-28); section "Any pair" = Pair lookup, Which group?, U2 family (2026-11-29, `3x3/bld/u2-family.html`: why `[R D^k R' , U2]` works, the 126 pairs), Buffer moves (2026-11-18); section "3-Style" = 3-Style, By base, Dylan / J Perm.
   **3-Style (ours)** (`3x3/bld/three-style.html`, 2026-11-03): our own table, R cores against a U/D turn, setups ≤ 3 moves of
-  R U D F, 12 groups, mean 10.7 moves; `data/three-style-ours.js` from `log/2026-11-03-3style-ours.mjs --write`. Both 3-style pages
+  R U D F (the 36 pairs with B are the owner's Orozco commutators), 12 groups, mean 10.7 moves; `data/three-style-ours.js` from `log/2026-11-03-3style-ours.mjs --write`. Both 3-style pages
   use `js/three-style-page.js` (By commutator / By 1st target; each pair opens to show what the setup moves where, the
-  core's cycle, two nets; `spots` from `log/three-style-lib.mjs`). Menu section 3-Style: "3-Style" and "Dylan / J Perm".
+  core's cycle, two nets, "Watch it" runner; each group shows its cores as see-through cubes with the 3 positions labelled by the sticker letters of the cycle (owner is learning Speffz: name positions only by sticker letter, e.g. "D' moves K into the G position"; never UFR-style or "corner V" names, on pages or in chat) and arrows in cycle order (sticker squares on their faces, `js/sticker-cube.js`; pair pictures and By base "Into" pictures are the same cubes since 2026-11-07, letter nets dropped), starting at the first of UFR UFL UBL UBR DFR DFL DBL DBR so a core and its reverse match; `spots` from `log/three-style-lib.mjs`). Menu section 3-Style: "3-Style" and "Dylan / J Perm".
+  Parity + twists on both (M2 edges): last letter X -> pair X then B + R U F Ra; twisted corners at the end with the Orozco twist after a
+  B/D/L setup into UBR, or "without B" buffer twists `[setup : [R' D R D' R' D R , U^k]]` (`data/three-style-twists.js`,
+  `log/2026-11-03-3style-twists.mjs`: 3,000 whole solves per table). Pairs known from Orozco (with B) carry an "Orozco" badge.
+  Blind drills has a "3-Style" mode (`js/three-style-drill.js`): random pair, filters, reveal, timer.
+  **3-Style by base** (`3x3/bld/three-style-bases.html`, 2026-11-05, menu 3-Style › "By base"): 3-style the Orozco way: 30 bases
+  (no-setup commutators, each with its reverse) + one extra base `[L' U L , D2]` (owner, for LT TL TX XT LR RL) + setups of D and L only (owner: no B, tried and dropped), so the buffer never moves. Tabs: One
+  target moves (184), Both targets move (122), N and Q (72, unreachable with D/L: the 3-Style page's commutators). Pairs with B
+  are the Orozco ones. "Find letters" search (1 or 2 letters). "Which base?" family table + one picture per family from `js/three-style-families.js` (also on 3-Style solves). **3-Style solves** trainer (`3x3/practice/three-style-solves.html`, Practice section, 2026-11-05): small blind solves made only of the chosen base groups / setup lengths (1-3 pairs), `js/three-style-trainer.js`, checked by `log/2026-11-05-3style-trainer-check.mjs`. `js/three-style-bases.js`, `data/three-style-bases.js` from `log/2026-11-05-3style-bases.mjs --write`.
   **3-Style corners: Dylan / J Perm** (`3x3/bld/three-style-corners.html`, 2026-11-02): all 378 pairs from
   Dylan's (J Perm's) 3-Style Learning Sheet, buffer UFR; data `data/three-style-corners.js` generated and checked by
   `log/2026-11-02-3style-corners.mjs --write` from `docs/sheets/3-style/UFR-Comms.csv` + `UFR-Types.csv`; 11 sheet
@@ -297,12 +341,22 @@ built ahead of being asked for. As of 2026-10-03:
   **How Orozco works** (`3x3/bld/orozco-explained.html`, Blind section, 2026-10-27): the base `[R D R', U']` taken apart for
   learning commutators: 3D pictures with only the three corners coloured, part by part, why only three move, and a step
   runner (rotatable cube, each move animated, Back/Next/Play, from solved or from the case); tabs for O, H, L and K (setup); switch for three corners / whole cube in colour. `log/2026-10-27-orozco-explained.md`.
+  **Pair drill** (`3x3/practice/pair-drill.html`, `js/pair-drill.js`, 2026-11-18; practice page, not yet in `MENU` when written): drills the four-helper picking rule (`docs/four-helper-picking-rule.md`, data `data/pair-rule.js`). A random pair (uniform over the filtered list); "Next step" reveals level + letter, turns (seen after the F/K rotation), where the other letter is now (+ in-between letter on level 2), its setup, then the whole commutator as seen with the rotation, count, exception note (shows `best`) and the pair's pictures (`pairRow`). Filters levels 0/1/2 (default 1, 2), helpers B/D/F/K, exceptions only; state in `cubing-helper:pair-drill`; `?pair=QT`. Step logic is DOM-free and checked for all 378 pairs by `log/2026-11-18-pair-drill-check.mjs`. See `log/2026-11-18-pair-drill.md`. **Decide mode (2026-11-19; `?mode=decide`, mode saved in the same state):** a Steps / Decide switch; Decide shows the pair and asks by buttons which letter goes into a helper's place, which helper (then the rotation) and the first turn(s) as seen (3 powers on level 1, 4 options changing one turn's power on level 2), marking each answer at once with a one-line reason, then the setup of the other letter, the base with which half (interchange = the one-move half, insertion = the three-move half) is written first and its first move, the whole commutator (and `best` for exceptions); score for this visit only. Pure functions `decideFor`, `baseDirection`, `directionText` in `js/pair-drill.js`, checked for all 378 pairs by `log/2026-11-19-pair-decide-check.mjs`. See `log/2026-11-19-pair-decide.md`.
+  **Trace check** (`3x3/practice/trace-check.html`, Practice section, 2026-11-30, spec from the owner): type your own trace
+  (edges from U, corners from C, optional twisted corners = the letter where white/yellow sits, flipped edges, required
+  Parity Yes/No); `js/trace-check.js` walks it as buffer swaps on the scrambled state and names the first mistake (9 codes) with
+  the right trace from there and Retry; Flat net / 3D cube switch (2026-12-03, `pic`); timer (2026-12-10: Start button, runs through wrong checks, stops on the first correct one, logged with `ms` and `tries`; Timed traces in the Mistakes view); worksheet (coverage tiles, Not covered, targets = unsolved pieces − 1 + cycle breaks,
+  parity from the edge count; Live / Blank modes); Find the mistake drill (one planted mistake, each verified by the checker);
+  error log `js/trace-log.js` (`cubing-helper:trace-log`: checks, real-solve mistakes by stage, drills kept apart; counts by type
+  in the last 30, accuracy over the last 10 checks, mastery default 9 of 10; export/import JSON). **Statistics and history are
+  allowed for this error log only** (owner, 2026-11-30). Checked by `log/trace-checker.mjs` (3,000 scrambles, planted errors,
+  3,000 drills); `log/2026-11-30-trace-training.md`.
   **Blind drills** (`3x3/practice/blind-drills.html`, Practice section, 2026-10-23): Letters (coloured
-  net, target sticker outlined, face names optional; timer mode 2026-10-31 like Recognition: time to answer, then the answer, then the next; Keep screen on; `letterTimer` in the saved state; picture Flat net / 3D cube 2026-11-01: `rotatableCube` with `setView(viewFrom(v))` turned so the sticker's piece faces you, `setMarks` outlines it pink and labels it; `letterPic` saved), Tracing (a cube you can drag round,
-  `js/cube-rotatable.js`, our own SVG with y / y' / x2 / Reset buttons; or the flat net), Memo, Small solves. Tracing has "Step through the trace" (2026-11-01): corners (chosen method, from E or C) then M2 edges (from U), one sticker per step on the 3D cube, turned to it and outlined (buffer blue, targets pink), with captions for cycle breaks/closes; Back/Next/Play (every N s, `traceStepTime`)/End. Tracing and Small solves have "Corners solved with: Old Pochmann / Orozco" and "Count: pieces out of place / letters to solve" (memo from UBL or UFR; moves from `js/bld-memo.js` or `js/orozco.js`).
-  Scrambles with N corners / M edges unsolved come from `js/bld-drill.js` (short pure pieces from `data/drill-pieces.js`, reversed; shortest of ~0.15 s of tries; no solver),
-  checked by `log/2026-10-23-bld-drill-check.mjs`. Letter-pair words: `data/letter-pairs.js`, X = "sh",
-  checked by `log/2026-10-23-letter-pairs-check.mjs`. See `log/2026-10-23-blind-drills.md`.
+  net, target sticker outlined, face names optional; timer mode 2026-10-31 like Recognition: time to answer, then the answer, then the next; Keep screen on; `letterTimer` in the saved state; picture Flat net / 3D cube 2026-11-01: `rotatableCube` with `setView(viewFrom(v))` turned so the sticker's piece faces you, `setMarks` outlines it pink and labels it; `letterPic` saved; Cube: Solved / Scrambled 2026-12-10, `letterCube`: on a scrambled cube the answer is the sticker's own letter from its colours, `js/letter-scrambled.js`, checked by `log/2026-12-10-scrambled-letters-check.mjs`), Tracing (a cube you can drag round,
+  `js/cube-rotatable.js`, our own SVG with y' / y / x' / x / x2 / Reset buttons (x' / x since 2026-12-04), which turn smoothly to the new view since 2026-12-03; or the flat net), Memo, Small solves. Tracing has "Step through the trace" (2026-11-01): corners (chosen method, from E or C) then M2 edges (from U), one sticker per step on the 3D cube, turned to it and outlined (buffer blue, targets pink), with captions for cycle breaks/closes; Back/Next/Play (every N s, `traceStepTime`)/End. Tracing and Small solves have "Corners solved with: Old Pochmann / Orozco" and "Count: pieces out of place / letters to solve"; with pieces out of place, "Parity: Sometimes / Always / Never" (2026-11-10; Always needs 2+ corners and 2+ edges; saved as `parityMode`) (memo from UBL or UFR; moves from `js/bld-memo.js` or `js/orozco.js`).
+  Small solves "Scramble" choice (2026-11-29, `scrambleKind`: Numbers above / Real-solve corners = corner count from real solves, parity 50% with two edges, twists as they come / Whole cube = `randomScramble(25)`; old `realCorners` = corners); "Parity: Sometimes" now decided up front (was 88% with 8 corners), `log/2026-11-29-real-solve-corners.md`. Scrambles with N corners / M edges unsolved come from `js/bld-drill.js` (short pure pieces from `data/drill-pieces.js`, reversed; shortest of ~0.15 s of tries; no solver),
+  checked by `log/2026-10-23-bld-drill-check.mjs`. Corner method "Orozco with helper Q (x' y')" (2026-11-29, `?corners=orozcoQ`, `js/orozco-q.js`). Corner method "Two sets: helper Q + U2" (2026-11-29, `?corners=qu2`, `js/q-u2-plan.js`, `data/q-u2-pairs.js` from `log/2026-11-29-q-u2.mjs --write`, 3,000 whole solves; list on the U2 family page `#two-sets`). Mode "U2 pairs" (2026-11-29, `?mode=u2`, `js/u2-drill.js`, `data/u2-pairs.js` from `log/2026-11-29-u2-pairs.mjs --write`, checked by `log/2026-11-29-u2-drill-check.mjs`): small solves of `[R D^k R' , U2]` pairs whose setup carries the buffer into the base (126 pairs shorter than now). Mode "Cycle breaks" (2026-11-20, `?mode=cbreak`, `js/cycle-break-drill.js`, checked by `log/2026-11-20-cycle-break-check.mjs`): corners-only scrambles stopped at each cycle break, answer = first corner in A B D G H K O neither solved nor traced (the rule is also on Which group? `#cycle-break`). Corner method "Four helpers (B, D, F, K)" (2026-11-18, `?corners=four`): pairs of ticked kinds (Level 0/1/2, Exceptions), 1-5 pairs (memo built with real cycle breaks), Twisted corners setting; `js/four-helper-drill.js`, checked by `log/2026-11-18-four-helper-drill-check.mjs` (`log/2026-11-18-four-helper-small-solves.md`). Letter-pair words: `data/letter-pairs.js` (rewritten 2026-11-19 to the owner's sound rules: X = "sh", J = "y", Q = "qu" only, C = hard c spelled C; one word = the 2nd letter is the first and only clear consonant; two words (2nd word starts with the 2nd letter) always for C, Q and vowels, never for K; vowel as one word only with no other consonant (bee); avoid ph/th/ng/x/soft c-g; initials stay; vivid, suggestive ok but nothing outright NSFW (2026-11-19); a 2nd word used for at most 3 pairs; **since 2026-11-30: J may be "y" or "j", and names and abbreviations the owner knows well are fine** (no-people rule dropped); the owner is choosing their own words in the Letter-pair words spreadsheet (Claude Sheets artifact https://claude.ai/artifact/9cnbp4jDESB9YfrVArhQzq, column "Use"), to be copied into this file when done and the checker loosened to match),
+  checked by `log/2026-11-19-letter-pairs-check.mjs` (the 2026-10-23 checker is superseded). Letter pairs page: By 1st / By 2nd letter switch (`cubing-helper:letter-pairs`). See `log/2026-10-23-blind-drills.md`.
   The **Commutators** section (2026-10-23): Basics, Corner cycles, Corner table, After 8355,
   Twists & parity, Edge cycles. Basics (`3x3/bld/commutators.html`, `data/commutators.js`)
   explains commutators (insertion + interchange), the effect of changing the
@@ -351,6 +405,12 @@ built ahead of being asked for. As of 2026-10-03:
   (`js/page-jump.js` was removed 2026-10-23).
 - **2x2 Ortega** — all 7 OLL (corner-orientation) cases plus all 5 PBL
   cases. `data/ortega.js`.
+- **4x4** (2026-12-10, folder `4x4/`, copied by the deploy workflow; menu Other puzzles › 4x4, Home row): Reduction page
+  (`4x4/index.html`: centres, edge pairing, 3x3 stage + OLL/PLL parity, Yau as the next step) and Meyer (Roux) page
+  (`4x4/meyer.html`, Partial: Meyer's edge pairing and L6E parity not built, no readable source). Our own **N×N simulator**
+  `js/cube-nxn.js` (notation R, Rw, 2R inner slice, x y z; pages write Rw and 2R, never r) and picture `js/cube-nxn-draw.js`;
+  algorithms in `data/four-by-four.js`, every claim checked by `log/2026-12-10-4x4-check.mjs`. Note: the OLL parity algorithm
+  also moves/twists the two front top corners (checked); PLL parity needs a U2 after it. `log/2026-12-10-4x4.md`.
 - **Megaminx** — last-layer notes (Gray star, align star, Gray corners).
   Earlier steps are placeholder, and there's no interactive 3D preview yet
   (see `docs/plan.md`'s Open questions). `data/megaminx.js`.
@@ -410,7 +470,7 @@ Method").
   in `data/` are fine even when a script generated them (keep the script and
   its checks in `log/`).
 - Practice pages: one page per drill area, listed as a page of the Practice
-  section in `MENU` (Recognition, Blind drills, Blind memo so far; the menu and
+  section in `MENU` (Recognition, Blind drills, Blind memo, 3-Style solves, Pair drill, Trace check so far; the menu and
   section row come from there — no hand-written tabs). The current item is kept in localStorage (`cubing-helper:<page>`),
   answers are hidden until a button is pressed, and anything generated (a
   scramble, a solver's solution) is checked by simulation in a Node checker
@@ -422,7 +482,7 @@ Method").
 
 ## Branch workflow
 
-Develop on the feature branch (currently `claude/intelligent-galileo-z6cd7r`),
+Develop on the session's designated feature branch (the session instructions name it; e.g. `ccr-30dfe743-5np96h`),
 verify locally (see "Verification" below), then **merge to `main` and let it
 deploy automatically** — the user has given standing permission for this, so
 it does not need to be asked for each time. Only pause to ask if something

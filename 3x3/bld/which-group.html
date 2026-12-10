@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Which group? — Cubing Helper</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../../css/style.css?v=43" />
+  <link rel="stylesheet" href="../../css/drills.css?v=10" />
+  <script type="module" src="../../js/site-chrome.js?v=27"></script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../../index.html">Cubing Helper</a>
+  </header>
+
+  <main>
+    <h1>Which group?</h1>
+    <p class="subtitle">
+      Which Orozco group (B, D, F, K, and Q for pairs with Q or two of R, S, T) to use for any pair of corner letters, in three levels. Look up one
+      pair on <a href="pair-lookup.html">Pair lookup</a>.
+    </p>
+    <div class="source-note">
+      <p>
+        Worked out here (2026-11-16 to 2026-11-18), not from your notes or a published list. All 378 commutators were
+        checked in the cube simulator (each cycles the buffer and the two letters and moves nothing else), and 3,000
+        whole solves using this table all came out solved. Built by <code>log/2026-11-18-pair-rule.mjs</code>; spec in
+        <code>docs/four-helper-picking-rule.md</code>. A pair and its reverse share one setup. Move counts do not
+        include cancellations or the rotation. Helper P is not used on this page (its own page stays).
+      </p>
+    </div>
+
+    <h2 class="section-heading" id="rule" data-short="The rule">The rule in three levels</h2>
+    <div id="wg-rule"></div>
+
+    <h2 class="section-heading" id="bases" data-short="All bases">All 15 bases</h2>
+    <p>Three bases per helper. "Position first" is the pair position → helper (forwards); "Helper first" is helper →
+      position (backwards): the same base with its halves swapped. Helpers F, K and Q are written as you see them after their
+      rotation. Helper Q is only for pairs with Q and pairs of two of R, S, T.</p>
+    <div id="wg-bases"></div>
+
+    <h2 class="section-heading" id="direction" data-short="Which half first">Which half of the base comes first</h2>
+    <p><strong>The rule:</strong> if the letter in the helper's place is the <strong>1st</strong> letter of the pair, use the
+      helper's <strong>"Helper first"</strong> base (backwards). If it is the <strong>2nd</strong> letter, use
+      <strong>"Position first"</strong> (forwards). It is the same 1st / 2nd rule as Orozco.</p>
+    <p>Which half that puts first (the one-turn interchange or the three-move insertion) depends on the helper, because
+      B's and K's bases are written insertion first and D's, F's and Q's interchange first (Q's as seen after x' y'):</p>
+    <div class="table-wrap"><table class="bld-table"><thead><tr><th>Helper</th><th>Letter in the helper's place is 1st</th><th>It is 2nd</th></tr></thead><tbody>
+      <tr><th>B, K</th><td>interchange first</td><td>insertion first</td></tr>
+      <tr><th>D, F, Q</th><td>insertion first</td><td>interchange first</td></tr>
+    </tbody></table></div>
+    <p class="bld-note">Example: A → G. G goes into K's place and G is the 2nd letter, so Position first: y', then
+      <code>[D : [R D R' , U2]]</code>, then y. The insertion R D R' comes first and starts with R, not R'. Checked for all
+      378 pairs by <code>log/2026-11-19-pair-decide-check.mjs</code>.</p>
+
+    <h2 class="section-heading" id="cycle-break" data-short="Cycle breaks">When the cycle closes (memo)</h2>
+    <p>Tracing from C, the cycle closes when the next sticker is the buffer's own (C, J or M). Don't write that letter. Check
+      the corners in this order and break into the <strong>first one that is not solved</strong> (in the wrong place, or
+      twisted), on its first letter:</p>
+    <div class="table-wrap"><table class="bld-table"><thead><tr><th>Check</th><th>Corner's letters</th><th>Note</th></tr></thead><tbody>
+      <tr><th>A</th><td>A E R</td><td></td></tr>
+      <tr><th>B</th><td>B N Q</td><td>helper B</td></tr>
+      <tr><th>D</th><td>D F I</td><td>helpers D and F</td></tr>
+      <tr><th>G</th><td>G L U</td><td></td></tr>
+      <tr><th>H</th><td>H S X</td><td></td></tr>
+      <tr><th>K</th><td>K P V</td><td>helper K</td></tr>
+      <tr><th>O</th><td>O T W</td><td></td></tr>
+    </tbody></table></div>
+    <ul class="bld-list">
+      <li>A corner you have already traced counts as solved. The helper corners are often solved: skip them.</li>
+      <li>Write the break letter, trace on as usual, and write the letter you come back to that corner on (another of its
+        letters if the corner is twisted). Then carry on pairing letters as normal.</li>
+      <li>It is the same rule every memo on this site uses (Blind memo, Blind drills, Small solves).</li>
+    </ul>
+    <p>Practise it: <a href="../practice/blind-drills.html?mode=cbreak">Blind drills › Cycle breaks</a> (tick “helper corners
+      solved” for the case where you get stuck).</p>
+
+    <h2 class="section-heading" id="level0" data-short="Level 0">Level 0: the pair has B, D, F, K or Q</h2>
+    <div id="wg-level0"></div>
+
+    <h2 class="section-heading" id="level1" data-short="Level 1">Level 1: one turn into a helper's place</h2>
+    <div id="wg-level1"></div>
+
+    <h2 class="section-heading" id="level2" data-short="Level 2">Level 2: one more turn first</h2>
+    <div id="wg-level2"></div>
+
+    <h2 class="section-heading" id="rotations" data-short="Rotations">What z, y' and x' y' mean</h2>
+    <div id="wg-rotations"></div>
+
+    <h2 class="section-heading" id="exceptions" data-short="Exceptions">Exceptions</h2>
+    <div id="wg-exceptions"></div>
+
+    <h2 class="section-heading" id="fallback" data-short="Fallback">If you can't work out a pair: fallback</h2>
+    <p>While level 2 and the exceptions are new, you can do the pair the old way: <strong>two commutators, one letter at a
+      time</strong>, through one helper (1st letter forwards, 2nd backwards), as in plain Orozco. It always works, but it is
+      longer than the rule's one commutator.</p>
+    <div class="table-wrap"><table class="bld-table"><thead><tr><th>Pairs</th><th>Fallback</th><th>Moves</th><th>The rule</th></tr></thead><tbody>
+      <tr><th>Level 2, most pairs</th><td>Plain Orozco (helper B)</td><td>about 22</td><td rowspan="3">13.5</td></tr>
+      <tr><th>Level 2 with N</th><td>Helper F letter by letter (z first): N is one of B's twist letters</td><td>about 21</td></tr>
+      <tr><th>I N, N I</th><td>Helper K letter by letter (y' first): I is one of F's twist letters</td><td>about 20</td></tr>
+      <tr><th>The 8 exceptions</th><td>Plain Orozco</td><td>20 to 23</td><td>12 to 14 (their own commutator)</td></tr>
+    </tbody></table></div>
+    <ul class="bld-list">
+      <li>Moves are after cancelling between the two commutators. Level 2 is 14% of a solve's pairs (about one pair in two
+        solves), so the fallback costs about 4 moves per solve.</li>
+      <li>Helper Q letter by letter is about 20 moves for the exceptions too, but needs x' y'; plain Orozco needs no rotation and
+        you already know it.</li>
+      <li>Drop the fallback once the rule comes quickly: <a href="../practice/pair-drill.html">Pair drill</a> (levels 2 and
+        exceptions).</li>
+    </ul>
+
+    <h2 class="section-heading" id="all" data-short="Every pair">Every pair, by the letter that is turned</h2>
+    <p>Open a letter to see its pairs; open a pair for pictures of the setup and a cube to watch. The chip shows the
+      level, the helper and the rotation; the commutator is as seen after the rotation.</p>
+    <div id="wg-all"></div>
+  </main>
+
+  <script type="module">
+    import { mountWhichGroup } from '../../js/which-group.js?v=4';
+    mountWhichGroup({ bases: 'wg-bases', rule: 'wg-rule', level0: 'wg-level0', level1: 'wg-level1', level2: 'wg-level2', rotations: 'wg-rotations', exceptions: 'wg-exceptions', all: 'wg-all' });
+  </script>
+</body>
+</html>

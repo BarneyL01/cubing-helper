@@ -29,7 +29,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          cp -r index.html css js data 3x3 2x2 megaminx _site/
+          cp -r index.html css js data 3x3 2x2 4x4 megaminx _site/
           [ -d assets ] && cp -r assets _site/ || true
 
       - name: Configure Pages

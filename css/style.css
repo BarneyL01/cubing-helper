@@ -2523,3 +2523,132 @@ a.menu-sec[aria-current="page"],
 .ts-steps { padding-left: 1.3rem; margin: 0.5rem 0; }
 .ts-steps li { margin: 0.35rem 0; }
 .ts-moves code { white-space: normal; word-break: break-word; }
+.ts-bases { margin: 0.4rem 0 0.6rem; padding-bottom: 0.4rem; border-bottom: 1px dashed var(--border, #d0d4dc); }
+.ts-base { width: 150px; }
+.ts-base .ts-net, .ts-base .bld-net { width: 150px; }
+.ts-watch { margin: 0.4rem 0; min-height: 44px; }
+.ts-runner { margin: 0.4rem 0; }
+.ts-tw-net { width: 96px; margin-top: 0.3rem; }
+.ts-tw-net .bld-net { width: 96px; }
+.ts-badge { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 999px; background: #e0ecff; color: #1d4ed8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ts-badge { background: #1e3a8a; color: #dbeafe; } }
+.ts-is-known > summary .ts-pair-name { color: #1d4ed8; }
+.ts-known { background: #eef4ff; border-radius: 6px; padding: 0.4rem 0.6rem; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ts-known { background: #172554; } }
+/* 3-Style group bases: the three corners a core moves, by name, with arrows */
+.ts-corners { width: 150px; }
+.corner-diagram { display: block; width: 100%; height: auto; overflow: visible; }
+.corner-diagram .cd-edge { stroke: var(--text-muted); stroke-width: 1.2; opacity: 0.55; }
+.corner-diagram .cd-hidden { stroke-dasharray: 3 3; }
+.corner-diagram .cd-off { fill: var(--text-muted); opacity: 0.6; }
+.corner-diagram .cd-on { fill: #e0457b; }
+.corner-diagram .cd-arrow { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+.corner-diagram .cd-head { fill: var(--accent); }
+.corner-diagram .cd-label { font: 600 13px system-ui, sans-serif; fill: var(--text); }
+/* 3-Style by base: what the setup moves, under each pair's name */
+.ts-hint { flex-basis: 100%; font-size: 0.85rem; color: var(--text-muted); }
+.ts-search { display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0 0.75rem; font-weight: 600; }
+.ts-search input { flex: 1; max-width: 12rem; min-height: 44px; font: inherit; font-weight: 400; text-transform: uppercase; padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
+.ts-swap td { line-height: 1.9; }
+.ts-swap-item { display: inline-block; margin-right: 0.9rem; white-space: nowrap; }
+.ts-swap-item code, .ts-swap-item .mv-setup { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.ts-sum-bases { display: block; margin-top: 0.2rem; font-weight: 400; }
+.ts-sum-base { display: block; font-size: 0.9rem; }
+.ts-sum-base code { margin-right: 0.35rem; }
+.ts-search input::placeholder { text-transform: none; }
+.ts-swap-alt { display: block; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+/* 3-Style solves */
+.t-group { display: block; }
+.t-group code { font-size: 0.85rem; }
+.t-all { margin: 0.25rem 0 0.5rem; }
+.t-step { border-top: 1px solid var(--border); padding-top: 0.4rem; margin-top: 0.4rem; }
+.bld-table td.nw { white-space: nowrap; }
+/* 3-Style families: one picture per family */
+.fd-fig { width: 250px; }
+.family-diagram { display: block; width: 100%; height: auto; overflow: visible; }
+.family-diagram .cd-edge { stroke: var(--text-muted); stroke-width: 1.2; opacity: 0.5; }
+.family-diagram .cd-hidden { stroke-dasharray: 3 3; }
+.family-diagram .cd-off { fill: var(--text-muted); opacity: 0.6; }
+.family-diagram .fd-on { fill: #e0457b; }
+.family-diagram .fd-buffer { fill: #2f6fed; }
+.family-diagram .fd-slot { fill: #e0457b; stroke: var(--text); stroke-width: 2.5; }
+.family-diagram circle.fd-buffer { stroke: var(--text); stroke-width: 2.5; }
+.family-diagram .fd-ins { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+.family-diagram .fd-head-ins { fill: var(--accent); }
+.family-diagram .fd-int { fill: none; stroke: #c2410c; stroke-width: 2; stroke-dasharray: 5 3; }
+.family-diagram .fd-head-int { fill: #c2410c; }
+.family-diagram .fd-label { font: 600 12px system-ui, sans-serif; fill: var(--text); }
+.t-families { margin: 0.75rem 0; }
+.t-families > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+/* sticker squares on the see-through cubes (js/sticker-cube.js) */
+.sq { stroke: var(--text); stroke-width: 1.4; stroke-linejoin: round; }
+.sq-on { fill: #e0457b; }
+.sq-slot { fill: #e0457b; stroke-width: 3; }
+.sq-buffer { fill: #2f6fed; }
+.sq-hidden { fill-opacity: 0.45; stroke-dasharray: 3 2; }
+/* family pictures: three colours (plus the blue buffer), squares match their arrows */
+.family-diagram .sq-ins { fill: #16a34a; }
+.family-diagram .sq-int { fill: #ea580c; }
+.family-diagram .sq-thick { stroke-width: 3; }
+.family-diagram .fd-ins { stroke: #16a34a; }
+.family-diagram .fd-head-ins { fill: #16a34a; }
+.family-diagram .fd-int { stroke: #ea580c; }
+.family-diagram .fd-head-int { fill: #ea580c; }
+.fd-algs { margin: 0.3rem 0 0; padding-left: 1.1rem; } .fd-algs li { margin: 0.1rem 0; }
+/* the moves that pick the pieces in a 3-style base: green = turn inside the insertion, orange = interchange */
+.mv-pick { color: #15803d; font-weight: 700; }
+.mv-turn { color: #c2410c; font-weight: 700; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mv-pick { color: #4ade80; } :root:not([data-theme="light"]) .mv-turn { color: #fb923c; } }
+:root[data-theme="dark"] .mv-pick { color: #4ade80; }
+:root[data-theme="dark"] .mv-turn { color: #fb923c; }
+/* hand-off pictures: the spot every D turn delivers to (yellow), the R move that lifts it (purple) */
+.family-diagram .sq-hand { fill: #facc15; }
+.family-diagram .fd-lift { fill: none; stroke: #7c3aed; stroke-width: 2.2; }
+.family-diagram .fd-head-lift { fill: #7c3aed; }
+.fd-sub { font-size: 0.85rem; color: var(--text-muted); margin: 0.2rem 0 0.6rem; }
+/* 3-style pair pictures: where the setup moved a piece from */
+.corner-diagram .sq-from { fill: var(--text-muted); fill-opacity: 0.25; stroke: var(--text-muted); stroke-dasharray: 2 2; }
+.corner-diagram .cd-setup { stroke: #7c3aed; stroke-width: 2; stroke-dasharray: 4 3; }
+.corner-diagram .cd-setup-head { fill: #7c3aed; }
+.corner-diagram .cd-label-from { fill: var(--text-muted); font-weight: 500; }
+/* By base: the "Both targets move" guide */
+.ts-both-guide { margin: 0.4rem 0 1rem; }
+.ts-both-guide h3 { margin: 0.6rem 0 0.2rem; }
+.ts-guide { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.3rem 0.7rem; margin: 0.5rem 0; background: var(--surface); }
+.ts-guide > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 0.3rem; }
+/* Helper P: letters that are shorter with P than in Orozco */
+.os-p-badge { background: #dcfce7; color: #166534; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .os-p-badge { background: #14532d; color: #dcfce7; } }
+:root[data-theme="dark"] .os-p-badge { background: #14532d; color: #dcfce7; }
+.bld-table tr.os-better th, .bld-table tr.os-better td { background: color-mix(in srgb, #16a34a 9%, transparent); }
+
+/* Walk rule page (js/walk-rule.js) */
+.family-diagram .sq-from { fill: var(--text-muted); fill-opacity: 0.25; stroke: var(--text-muted); stroke-dasharray: 2 2; }
+.family-diagram .sq-slot { fill: none; stroke: #e0457b; stroke-width: 3; }
+.wr-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0.5rem 0; font-weight: 600; }
+.wr-select { min-height: 44px; min-width: 4rem; font-size: 1.1rem; padding: 0 0.5rem; }
+.wr-form .rec-btn { min-height: 44px; }
+.wr-result { border: 1px solid var(--border, #d0d4dc); border-radius: 8px; padding: 0.4rem 0.7rem; margin: 0.5rem 0; }
+.wr-alg { font-size: 1.1rem; } .wr-alg code { white-space: normal; }
+.wr-wrap code { white-space: normal; }
+
+/* Walk rule: where the setup moves the pair, beside the pair's letters */
+.wr-moved { font-size: 0.9rem; color: var(--text-muted); background: var(--chip-bg, rgba(47, 111, 237, 0.08)); border-radius: 6px; padding: 0.1rem 0.45rem; }
+.wr-moved strong { color: var(--text, inherit); }
+.wr-bases tr.wr-base-head > th { background: var(--surface-2, rgba(47, 111, 237, 0.06)); text-align: left; }
+.wr-bases td code { font-size: 0.85rem; }
+.wr-bases td, .wr-bases th { padding-left: 0.4rem; padding-right: 0.4rem; }
+/* Pair lookup: which method the shown commutator comes from */
+.pl-tag { margin: 0.8rem 0 0.2rem; }
+.pl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin: 0.9rem 0 0.3rem; }
+.pl-head p { margin: 0; }
+.pl-pair { font-size: 1.8rem; font-weight: 800; line-height: 1.1; }
+.pl-meta { font-size: 1rem; }
+.pl-where { margin: 0.3rem 0; }
+.pl-where td strong { font-size: 1.1rem; }
+.pl-base { margin: 0.3rem 0 0.6rem; }
+.pl-exceptions h4 { margin: 0.9rem 0 0.3rem; font-size: 0.95rem; }
+/* A page that has not been redone after a change elsewhere */
+.page-outdated { border: 1px solid var(--partial, #8a6408); border-left-width: 4px; border-radius: 6px; padding: 0.5rem 0.7rem; margin: 0.6rem 0; }
+.rh-cube .cube-3d, .rh-cube .cube-3d.with-mirrors { width: 100%; max-width: 100%; height: auto; display: block; }

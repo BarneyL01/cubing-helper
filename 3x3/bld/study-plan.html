@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Blind study plan — Cubing Helper</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../../css/style.css?v=43" />
+  <script type="module" src="../../js/site-chrome.js?v=27"></script>
+  <style>
+    .sp-next { border-left: 4px solid var(--accent); padding: 0.25rem 0 0.25rem 0.75rem; margin: 0.75rem 0; }
+    .sp-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0.9rem; }
+    .sp-tools a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.8rem; border: 1px solid var(--border);
+      border-radius: var(--radius); background: var(--surface); text-decoration: none; }
+    .sp-done { color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../../index.html">Cubing Helper</a>
+  </header>
+
+  <main>
+    <h1>Blind study plan</h1>
+    <p class="subtitle">Where you are now, what to train next in each area, and the page on this site for it. Written for your
+      current level (30 November 2026): M2 edges, Orozco corners, learning the helper rule, solving sighted.</p>
+
+    <p class="sp-next"><strong>Next:</strong> get your trace right before anything else. Use <a href="../practice/trace-check.html">Trace
+      check</a> until it shows <strong>9 of your last 10 traces correct</strong>, then start doing the solves with your eyes closed.</p>
+
+    <h2 class="section-heading" id="where" data-short="Where you are">Where you are</h2>
+    <div class="table-wrap"><table class="bld-table">
+      <thead><tr><th>Area</th><th>Now</th><th>Next goal</th></tr></thead>
+      <tbody>
+        <tr><th>Letters (Speffz)</th><td>Known; still learning to read them fast</td><td>Name any sticker without thinking</td></tr>
+        <tr><th>Tracing</th><td>Your main source of mistakes (wrong targets). About 5 minutes per trace</td><td>9 of 10 traces correct, then faster</td></tr>
+        <tr><th>Cycle breaks</th><td>Rule known (A B D G H K O)</td><td>No hesitation at a closed cycle</td></tr>
+        <tr><th>Parity</th><td>Once retraced a solve as parity by mistake</td><td>Read it from the edge count only, every time</td></tr>
+        <tr><th>Edges</th><td>M2</td><td>Stay on M2 (Eka saves about 8 moves a solve, not worth changing yet)</td></tr>
+        <tr><th>Corners</th><td>Orozco; learning the helper rule (B, D, F, K, Q)</td><td>Levels 0 and 1 without looking up, then level 2</td></tr>
+        <tr><th>Memory</th><td>Letter-pair words written, not learnt</td><td>Words for the pairs you meet most</td></tr>
+        <tr><th>Execution</th><td>Sighted solves</td><td>Whole solves eyes closed, with no DNF</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 class="section-heading" id="order" data-short="Order">The order to work in</h2>
+    <ol class="bld-list">
+      <li><strong>Tracing accuracy.</strong> A wrong letter ruins the solve whatever else you do, so it comes first.</li>
+      <li><strong>Parity and coverage.</strong> Count, don't decide by feel.</li>
+      <li><strong>Executing what you already know</strong> (M2 + plain Orozco) eyes closed, on whole cubes.</li>
+      <li><strong>The helper rule</strong>, one level at a time. Plain Orozco is the fallback for any pair you can't work out yet.</li>
+      <li><strong>Letter-pair words</strong>, once tracing is reliable: they speed up memo, they don't fix wrong letters.</li>
+      <li><strong>3-Style corners</strong>, when the helper rule is quick. Edges stay M2 until then.</li>
+    </ol>
+    <p class="bld-note">One area at a time. Move on when the check for that area (below) is met, not by time spent.</p>
+
+    <h2 class="section-heading" id="tracing" data-short="Tracing">1. Tracing</h2>
+    <ul class="bld-list">
+      <li>Write the trace, then check it straight away. The checker names the first wrong letter and shows the right trace from there.</li>
+      <li>Every check goes in the mistake log. Look at the top kind of mistake and practise that one.</li>
+      <li><strong>Find the mistake</strong> gives you a trace with one planted error: it trains you to check your own.</li>
+      <li>Move on when: <strong>9 of your last 10 checked traces are correct</strong> (the page shows it).</li>
+    </ul>
+    <div class="sp-tools">
+      <a href="../practice/trace-check.html#check">Trace check</a>
+      <a href="../practice/trace-check.html#drill">Find the mistake</a>
+      <a href="../practice/blind-drills.html?mode=trace">Blind drills › Tracing (step through)</a>
+      <a href="../practice/blind-drills.html?mode=letters">Blind drills › Letters</a>
+    </div>
+
+    <h2 class="section-heading" id="parity" data-short="Parity">2. Parity, cycle breaks and coverage</h2>
+    <ul class="bld-list">
+      <li><strong>Parity:</strong> odd number of edge letters = parity. That is all. It does not change the trace: never retrace for it.</li>
+      <li><strong>Coverage:</strong> after tracing, check every piece is in your letters, solved, or listed as twisted / flipped. The
+        worksheet on Trace check shows "Not covered" for you; "A real cube" mode works for a cube in your hands.</li>
+      <li><strong>Cycle breaks:</strong> when you come back to C, J or M, break into the first unsolved corner of A B D G H K O.</li>
+      <li>Move on when: no parity or "not covered" mistakes in the last 10 checks.</li>
+    </ul>
+    <div class="sp-tools">
+      <a href="../practice/trace-check.html#check">Trace check worksheet</a>
+      <a href="../practice/blind-drills.html?mode=cbreak">Blind drills › Cycle breaks</a>
+      <a href="which-group.html#cycle-break">The cycle-break rule</a>
+      <a href="m2.html#bld-parity">M2 parity</a>
+      <a href="orozco.html#parity">Orozco parity</a>
+    </div>
+
+    <h2 class="section-heading" id="execution" data-short="Execution">3. Executing eyes closed</h2>
+    <ul class="bld-list">
+      <li>Start small: a few pieces, then more, then whole cubes. Do it with what you already know: M2 edges and plain Orozco.</li>
+      <li>After a wrong solve, press "Log a mistake from a real solve" and pick where it went wrong: memo, recall or execution.
+        That tells you which area to go back to.</li>
+      <li>Move on when: whole-cube solves come out right most of the time, and the log shows few execution mistakes.</li>
+    </ul>
+    <div class="sp-tools">
+      <a href="../practice/blind-drills.html?mode=solve">Blind drills › Small solves</a>
+      <a href="practice.html">Blind memo (whole cube)</a>
+      <a href="../practice/trace-check.html#mistakes">Log a mistake</a>
+    </div>
+    <p class="bld-note">Small solves has "Scramble: Whole cube" for a normal random scramble, and "Real-solve corners" for corners as they come in a real solve.</p>
+
+    <h2 class="section-heading" id="corners" data-short="Corners">4. Corners: the helper rule</h2>
+    <ul class="bld-list">
+      <li><strong>Level 0</strong> (a pair with B, D, F, K or Q): nothing new, just each helper's usual setup. Learn first.</li>
+      <li><strong>Level 1</strong> (E G H L O R S X, and two of R S T): one turn, then the other letter's setup.</li>
+      <li><strong>Level 2</strong> and the 8 exceptions last. Until then use the fallback on Which group?: two plain Orozco commutators.</li>
+      <li>Drill with Pair drill: Steps mode to learn, Decide mode to test the choices. Then Small solves with "Four helpers",
+        ticking only the levels you know.</li>
+      <li>Move on when: you can say the helper and the turn for any level 0 and 1 pair without looking it up.</li>
+    </ul>
+    <div class="sp-tools">
+      <a href="which-group.html">Which group?</a>
+      <a href="which-group.html#fallback">Fallback</a>
+      <a href="../practice/pair-drill.html">Pair drill</a>
+      <a href="../practice/pair-drill.html?mode=decide">Pair drill › Decide</a>
+      <a href="pair-lookup.html">Pair lookup</a>
+      <a href="../practice/blind-drills.html?mode=solve&amp;corners=four">Small solves › Four helpers</a>
+    </div>
+
+    <h2 class="section-heading" id="memory" data-short="Memory">5. Memory: letter-pair words</h2>
+    <ul class="bld-list">
+      <li>Learn the words a few first letters at a time (the page lists them by 1st or 2nd letter).</li>
+      <li>Use them in Memo drills: say the word for each pair instead of the two letters.</li>
+      <li>Change any word that does not come to mind at once: a word you remember beats a "correct" one.</li>
+      <li>Move on when: you can recall the words for a whole cube's memo after a short wait.</li>
+    </ul>
+    <div class="sp-tools">
+      <a href="letter-pairs.html">Letter pairs</a>
+      <a href="../practice/blind-drills.html?mode=memo">Blind drills › Memo</a>
+    </div>
+
+    <h2 class="section-heading" id="three-style" data-short="3-Style">6. Later: 3-Style corners</h2>
+    <ul class="bld-list">
+      <li>The helper rule already is one commutator per pair. 3-Style is the next step: shorter commutators, fewer rotations.</li>
+      <li>Start with "By base": it works the Orozco way (D and L setups, the buffer never moves).</li>
+      <li>Measured corner moves per solve: Old Pochmann 135, Orozco 87, helper rule 62, our 3-Style table 55.</li>
+    </ul>
+    <div class="sp-tools">
+      <a href="three-style-bases.html">3-Style by base</a>
+      <a href="three-style.html">3-Style (ours)</a>
+      <a href="../practice/three-style-solves.html">3-Style solves</a>
+    </div>
+
+    <h2 class="section-heading" id="session" data-short="A session">A practice session (about 30 minutes)</h2>
+    <div class="table-wrap"><table class="bld-table">
+      <thead><tr><th>Minutes</th><th>What</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td>5</td><td>Letters, with the timer</td><td><a href="../practice/blind-drills.html?mode=letters">Blind drills › Letters</a></td></tr>
+        <tr><td>10</td><td>Two or three traces, checked</td><td><a href="../practice/trace-check.html">Trace check</a></td></tr>
+        <tr><td>5</td><td>Find the mistake</td><td><a href="../practice/trace-check.html#drill">Trace check</a></td></tr>
+        <tr><td>5</td><td>The helper rule, one level</td><td><a href="../practice/pair-drill.html">Pair drill</a></td></tr>
+        <tr><td>5</td><td>One small or whole solve, eyes closed</td><td><a href="../practice/blind-drills.html?mode=solve">Small solves</a></td></tr>
+      </tbody>
+    </table></div>
+    <p class="bld-note">Change the mix to match the top mistake in your log.</p>
+
+    <h2 class="section-heading" id="not-built" data-short="Not built">Not on the site yet</h2>
+    <ul class="bld-list">
+      <li>A letter-pair word drill (pair shown, say the word).</li>
+      <li>Memo recall practice: memorise, wait, recall, then check.</li>
+      <li>Reviews spaced over days for the pairs and words you get wrong.</li>
+      <li>A timed whole solve with your times kept.</li>
+      <li>3-Style edges, and anything between M2 and 3-Style edges.</li>
+    </ul>
+    <p class="bld-note">Ask for any of these when you need it.</p>
+
+    <p class="source-note">Our own plan, written from what you have told us about your solving and from the site's own
+      measurements (logs in <code>log/2026-11-19-corner-methods-compare.md</code> and <code>log/2026-11-19-eka-vs-m2.md</code>).
+      The "move on when" checks are suggestions; change them on Trace check (mastery target) to suit you.</p>
+  </main>
+</body>
+</html>

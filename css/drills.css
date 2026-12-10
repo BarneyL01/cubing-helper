@@ -1,12 +1,12 @@
 /* Blind drills and Letter pairs pages (kept apart from style.css). */
 .drill-modes {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.5rem;
   margin: 1rem 0;
 }
 @media (min-width: 700px) {
-  .drill-modes { grid-template-columns: repeat(4, 1fr); }
+  .drill-modes { grid-template-columns: repeat(5, 1fr); }
 }
 .drill-mode {
   min-height: 48px;
@@ -125,3 +125,34 @@ text.net-letter-on-colour {
 .trace-buttons .rec-btn, .trace-buttons .rec-btn-primary { grid-column: auto; min-height: 48px; padding: 0 0.3rem; font-size: 1rem; }
 .trace-time { display: flex; align-items: center; gap: 0.4rem; min-height: 44px; font-size: 0.95rem; }
 .trace-time input { width: 4em; }
+
+/* 3-Style pairs drill */
+.ts-drill-answer { text-align: left; }
+.ts-drill-answer .case-alg code { white-space: normal; }
+
+/* Pair drill */
+.pd-pair { margin: 0.5rem 0; font-size: 1.4rem; font-weight: 700; text-align: center; }
+.pd-big { font-size: 3rem; line-height: 1.1; padding: 0 0.15em; }
+.pd-steps { list-style: none; margin: 0.5rem 0; padding: 0; }
+.pd-step { margin: 0 0 0.6rem; padding: 0.6rem 0.8rem; border: 1px solid var(--border, #d4d4d8); border-radius: 8px; }
+.pd-step h3 { margin: 0 0 0.3rem; font-size: 1rem; }
+.pd-line { margin: 0.25rem 0; overflow-wrap: anywhere; }
+.pd-line code { white-space: normal; }
+.pd-letter { font-size: 1.15em; }
+.pd-controls .rec-btn { flex: 1 1 8rem; min-height: 48px; }
+.pd-empty { text-align: center; color: var(--text-muted); }
+
+.pd-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin: 0.4rem 0; }
+.pd-modes .rec-btn { min-height: 48px; }
+.pd-modes .rec-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+.pd-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: 0.4rem; }
+.pd-choice { min-height: 48px; font-size: 1.1rem; font-weight: 600; }
+.pd-ok { color: #1d7a3a; font-weight: 600; }
+.pd-bad { color: #b3261e; font-weight: 600; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pd-ok { color: #6fd08c; } :root:not([data-theme="light"]) .pd-bad { color: #ff8a80; } }
+:root[data-theme="dark"] .pd-ok { color: #6fd08c; }
+:root[data-theme="dark"] .pd-bad { color: #ff8a80; }
+.pd-score { margin: 0.3rem 0; text-align: center; color: var(--text-muted); min-height: 1.3em; }
+
+/* Letters on a scrambled cube: the outlined sticker on the flat net (same as Roux practice) */
+rect.net-outline { stroke: #e0218a; stroke-width: 1.4; }

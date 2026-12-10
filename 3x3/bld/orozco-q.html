@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Orozco with helper Q — Cubing Helper</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../../css/style.css?v=43" />
+  <link rel="stylesheet" href="../../css/drills.css?v=10" />
+  <script type="module" src="../../js/site-chrome.js?v=27"></script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../../index.html">Cubing Helper</a>
+  </header>
+
+  <main>
+    <h1>Orozco with helper Q</h1>
+    <p class="subtitle">
+      Your Orozco with Q in B's place, done from one double rotation: <strong>x' y'</strong>, then Orozco's own base
+      <code>[R D R' , U / U' / U2]</code>, then <strong>y x</strong> when the corners are done. Rotate once for all the
+      corners; the setups are never more than two moves.
+    </p>
+    <div class="source-note">
+      <p>
+        Worked out here (2026-11-28), not from your notes or a published list. Q is the back sticker of helper B's corner,
+        so its setups are D and L turns (the only faces that move neither the buffer nor Q). Every commutator was checked
+        in the cube simulator, the x' y' view was checked to be the same moves, and Orozco with helper Q solved 3,000 whole
+        random solves (M2 edges, then these corners). Built by <code>log/2026-11-28-orozco-q.mjs</code>.
+      </p>
+    </div>
+
+    <h2 class="section-heading" id="flow" data-short="A solve">How a solve goes</h2>
+    <div id="hf-flow"></div>
+
+    <h2 class="section-heading" id="idea" data-short="The idea">The idea</h2>
+    <ul class="bld-list">
+      <li>Memo from C as always. The 1st letter of each pair forwards (buffer → letter → Q), the 2nd backwards
+        (buffer → Q → letter).</li>
+      <li>Rotate once (<strong>x' y'</strong>), do every letter while you hold the cube that way, rotate back
+        (<strong>y x</strong>). Seen after x' y', the setups are F and L turns (they were D and L before the rotation).</li>
+      <li>After x' y' the base is <code>[R D R' , U^k]</code>: Orozco's O base, with the U turn picking T, R or S.
+        Without the rotation it is <code>[U F U' , B^k]</code>.</li>
+      <li>Why Q: Q is a level-2 letter today, and one B turn takes T into Q's place, so pairs with Q or T stop being level 2.
+        Pair lookup shows a helper Q option wherever it is shorter.</li>
+    </ul>
+    <div id="hf-bases"></div>
+
+    <h2 class="section-heading" id="rotation" data-short="x' y' rotation">What "x' y'" means</h2>
+    <div id="hf-rotation"></div>
+
+    <h2 class="section-heading" id="by-position" data-short="By position">By position: what goes where</h2>
+    <div id="hf-groups"></div>
+
+    <h2 class="section-heading" id="letters" data-short="Letters">Every letter</h2>
+    <div class="table-wrap wr-wrap"><table class="bld-table" id="hf-table"></table></div>
+
+    <h2 class="section-heading" id="helper" data-short="Q B N">Q, B and N (the helper's letters)</h2>
+    <ul class="bld-list" id="hf-helper"></ul>
+
+    <h2 class="section-heading" id="parity" data-short="Parity">Odd number of letters (parity)</h2>
+    <p>The same as the other helpers: do the last letter the plain Orozco way (helper B), then the Ra-perm
+      <code id="hf-ra"></code>.</p>
+
+    <h2 class="section-heading" id="replaces" data-short="Replaces">Pairs where helper Q is used or shorter</h2>
+    <p><strong>In the rule since 2026-11-30:</strong> every pair with Q (36 pairs) and every pair of two of R, S, T (6 pairs:
+      a back-face turn puts one in Q's place) use helper Q. See <a href="which-group.html#level0">Which group?</a>.</p>
+    <p>For the pairs below helper Q is also shorter, but they follow no letter rule, so the rule keeps its own commutator and
+      Pair lookup shows helper Q as <strong>Option 2</strong> (the 8 exception pairs are left out for now). Shortest saving
+      first; each pair links to Pair lookup.</p>
+    <div id="q-replaces"></div>
+
+    <h2 class="section-heading" id="compare" data-short="Compared">Compared with helper P</h2>
+    <p>Corner moves per solve with the best setup for each pair (not the picking rule), weighted by how often a pair comes
+      up in 2,000 random solves. "Buffer still": D, L and B setups; the last column counts letter pairs (of 378) that need
+      a setup of three or more moves that way. Rotations are not counted as moves here.</p>
+    <div id="hf-compare"></div>
+  </main>
+
+  <script type="module">
+    import { orozcoQ, OROZCO_Q_BASES, OROZCO_Q_COMPARE, OROZCO_Q_TWIST, OROZCO_Q_TWIST_REV, OROZCO_Q_HELPER_RULES, OROZCO_Q_TWIST_VIEW } from '../../data/orozco-q.js?v=1';
+    import { mountRotHelper } from '../../js/rot-helper.js?v=6';
+    mountRotHelper({
+      helper: 'Q', rot: "x' y'", back: 'y x', rows: orozcoQ, bases: OROZCO_Q_BASES, compare: OROZCO_Q_COMPARE,
+      compareRows: [['BDFK', 'B + D + F + K (now)'], ['BDFKP', 'B + D + F + K + P'], ['BDFKQ', '<strong>B + D + F + K + Q</strong>'], ['BDFKPQ', 'all six']],
+      twist: OROZCO_Q_TWIST, twistRev: OROZCO_Q_TWIST_REV, rules: OROZCO_Q_HELPER_RULES, twistView: OROZCO_Q_TWIST_VIEW, twistLetters: ['B', 'N'],
+      twistNote: "Orozco's twist: Q, B and N are stickers of the same corner",
+      rotText: [
+        "<strong>x'</strong> turns the whole cube the same way as an R' turn, all three layers at once: the top goes to the front, the front to the bottom.",
+        "<strong>y'</strong> then turns it the same way as a U' turn: the front goes to the right, the right to the back.",
+        'Starting with white on top and green in front, you end with blue on top and orange in front (white on the right). Nothing on the cube changes, only how you hold it.',
+        '<strong>y x</strong> is the way back: y first, then x.',
+        "Do x' y' once before the corners and y x once after them, not for every letter."],
+      seen: [['The buffer', 'O'], ['Q', 'B (the usual Orozco helper place)'], ['T, R, S', 'A, C, D']],
+    }, { flow: 'hf-flow', rotation: 'hf-rotation', bases: 'hf-bases', groups: 'hf-groups', table: 'hf-table', helper: 'hf-helper', ra: 'hf-ra', compare: 'hf-compare' });
+  
+    // the pairs Pair lookup offers helper Q for (data/pair-q.js, log/2026-11-28-pair-q.mjs)
+    import('../../data/pair-q.js?v=2').then(async ({ pairQ }) => {
+      const { colourCore } = await import('../../js/three-style-families.js?v=12');
+      const { pairRule } = await import('../../data/pair-rule.js?v=3');
+      const RULE = Object.fromEntries(pairRule.map((r) => [r.pair, r]));
+      const st = (m) => `<span class="mv-setup">${m}</span>`;
+      const fmt = (n) => { const m = n.match(/^\[([^:]+) : (\[.*\])\]$/); return m ? `[${st(m[1])} : ${colourCore(m[2])}]` : colourCore(n); };
+      const host = document.getElementById('q-replaces');
+      const groups = [['3 or more moves shorter', (x) => x.saves >= 3], ['2 moves shorter', (x) => x.saves === 2], ['1 move shorter', (x) => x.saves === 1]];
+      host.insertAdjacentHTML('beforeend', `<p class="bld-note">${pairQ.length} pairs of 378: ${pairQ.filter((x) => x.saves >= 3).length} save 3 or more moves, ${pairQ.filter((x) => x.saves === 2).length} save 2, ${pairQ.filter((x) => x.saves === 1).length} save 1. ${pairQ.filter((x) => RULE[x.pair].level === 2).length} of them are level-2 pairs.</p>`);
+      for (const [title, f] of groups) {
+        const list = pairQ.filter(f).sort((a, b) => b.saves - a.saves || a.pair.localeCompare(b.pair));
+        const d = document.createElement('details');
+        d.className = 'ts-core';
+        d.open = title.startsWith('3');
+        d.innerHTML = `<summary><span><strong>${title}</strong><span class="ts-sum-base bld-muted">${list.length} pairs: ${list.map((x) => x.pair).join(' ')}</span></span></summary>
+          <div class="table-wrap wr-wrap"><table class="bld-table"><thead><tr><th>Pair</th><th>Helper Q, seen after x' y'</th><th>Moves</th><th>Instead of</th></tr></thead><tbody>
+          ${list.map((x) => { const r = RULE[x.pair]; return `<tr><th><a href="pair-lookup.html?pair=${x.pair}">${x.pair[0]} → ${x.pair[1]}</a></th><td><code>${fmt(x.notationSeen)}</code></td><td>${x.count}</td><td>${x.shownCount} <span class="bld-muted">(level ${r.level}, helper ${r.helper})</span></td></tr>`; }).join('')}
+          </tbody></table></div>`;
+        host.appendChild(d);
+      }
+    });
+</script>
+</body>
+</html>

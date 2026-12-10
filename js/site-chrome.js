@@ -44,6 +44,7 @@ const MENU = [
         pages: [
           { label: 'Reference', path: '3x3/roux/index.html' },
           { label: 'LSE map', path: '3x3/roux/lse-map.html' },
+          { label: 'Block practice', path: '3x3/roux/practice.html' },
         ],
       },
       { label: "Beginner's", path: '3x3/beginners/index.html' },
@@ -65,6 +66,7 @@ const MENU = [
   {
     group: 'Blindfolded',
     sections: [
+      { label: 'Study plan', path: '3x3/bld/study-plan.html' },
       {
         label: 'Blind',
         pages: [
@@ -88,9 +90,30 @@ const MENU = [
         ],
       },
       {
+        label: 'Orozco helpers',
+        pages: [
+          { label: 'Orozco step 2', path: '3x3/bld/orozco-step2.html' },
+          { label: 'Helper P', path: '3x3/bld/orozco-p.html' },
+          { label: 'Helper D', path: '3x3/bld/orozco-d.html' },
+          { label: 'Helper F', path: '3x3/bld/orozco-f.html' },
+          { label: 'Helper K', path: '3x3/bld/orozco-k.html' },
+          { label: 'Helper Q', path: '3x3/bld/orozco-q.html' },
+        ],
+      },
+      {
+        label: 'Any pair',
+        pages: [
+          { label: 'Pair lookup', path: '3x3/bld/pair-lookup.html' },
+          { label: 'Which group?', path: '3x3/bld/which-group.html' },
+          { label: 'U2 family', path: '3x3/bld/u2-family.html' },
+          { label: 'Buffer moves', path: '3x3/bld/buffer-moves.html' },
+        ],
+      },
+      {
         label: '3-Style',
         pages: [
           { label: '3-Style', path: '3x3/bld/three-style.html' },
+          { label: 'By base', path: '3x3/bld/three-style-bases.html' },
           { label: 'Dylan / J Perm', path: '3x3/bld/three-style-corners.html' },
         ],
       },
@@ -105,6 +128,9 @@ const MENU = [
           { label: 'Recognition', path: '3x3/practice/recognition.html' },
           { label: 'Blind drills', path: '3x3/practice/blind-drills.html' },
           { label: 'Blind memo', path: '3x3/bld/practice.html' },
+          { label: '3-Style solves', path: '3x3/practice/three-style-solves.html' },
+          { label: 'Pair drill', path: '3x3/practice/pair-drill.html' },
+          { label: 'Trace check', path: '3x3/practice/trace-check.html' },
         ],
       },
     ],
@@ -113,6 +139,7 @@ const MENU = [
     group: 'Other puzzles',
     sections: [
       { label: '2x2', path: '2x2/index.html' },
+      { label: '4x4', pages: [{ label: 'Reduction', path: '4x4/index.html' }, { label: 'Meyer (Roux)', path: '4x4/meyer.html' }] },
       { label: 'Megaminx', path: 'megaminx/index.html', badge: 'Partial' },
     ],
   },

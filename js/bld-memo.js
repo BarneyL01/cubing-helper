@@ -20,6 +20,10 @@ const key = (p, n) => `${p.join()}|${n.join()}`;
 const table = (rows) => Object.fromEntries(rows.map((r) => [r.letter, stickerOf(r.piece)]));
 const EDGE = table(bldEdges);
 const CORNER = table(bldCorners);
+// Letter -> its solved sticker { p, n }, for code that walks a trace on the scrambled state (js/trace-check.js).
+export const EDGE_STICKERS = EDGE;
+export const CORNER_STICKERS = CORNER;
+export const stickerKey = key;
 
 // Memo references: edges from the buffer's U sticker (DF), corners from its
 // E sticker (LUB) — "U goes to A", "E goes to V" in the notes.
@@ -88,6 +92,11 @@ function memo(state, stickers, ref) {
 // Corner memo traced from any buffer sticker (Orozco uses C, the U sticker of UFR).
 export function cornerMemoFrom(state, ref) {
   return memo(state, CORNER, ref);
+}
+
+// Edge memo traced from any buffer sticker (3-style / Eka edges use C, the U sticker of UF).
+export function edgeMemoFrom(state, ref) {
+  return memo(state, EDGE, ref);
 }
 
 // "(U' M')×3" -> "U' M' U' M' U' M'"
