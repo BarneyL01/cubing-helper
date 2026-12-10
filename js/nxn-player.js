@@ -9,10 +9,12 @@
 //   from ONLY below (e.g. data-only="centres").
 import { solvedCube, applyAlg, invertAlg, parseMove } from './cube-nxn.js?v=1';
 import { createMoveRunner } from './move-runner.js?v=4';
-import * as D from '../data/four-by-four.js?v=3';
+import * as D from '../data/four-by-four.js?v=4';
 
 // white top, green front (as the pictures on the page)
 const PALETTE = { U: '#ffffff', D: '#ffd500', F: '#009b48', B: '#0046ad', R: '#b71234', L: '#ff5800', X: '#6b7280' };
+// data-palette="white-bottom" (Yau page): the same cube turned z2 in colour only: white bottom, yellow top, green front, orange right
+const PALETTES = { 'white-bottom': { ...PALETTE, U: PALETTE.D, D: PALETTE.U, R: PALETTE.L, L: PALETTE.R } };
 // piece groups by home position (doubled coordinates: -3, -1, 1, 3)
 export const ONLY = {
   centres: (p) => p.filter((v) => Math.abs(v) === 3).length === 1,
@@ -21,6 +23,9 @@ export const ONLY = {
   'column-FR': (p) => p[0] === 3 && p[2] === 3 && p[1] <= 1, // the front-right edge pair and the corner below it
   'column-FL': (p) => p[0] === -3 && p[2] === 3 && p[1] <= 1,
   'edge-FR': (p) => p[0] === 3 && p[2] === 3 && Math.abs(p[1]) === 1, // the two halves of the green–red edge only
+  'edge-FL': (p) => p[0] === -3 && p[2] === 3 && Math.abs(p[1]) === 1,
+  'edge-DF': (p) => p[1] === -3 && p[2] === 3 && Math.abs(p[0]) === 1,
+  cross: (p) => p[1] === -3 && p.filter((v) => Math.abs(v) === 3).length === 2, // the four bottom edges
 };
 const homeP = (s) => s.home.split('|')[0].split(',').map(Number);
 export const greyExcept = (names) => {
@@ -43,7 +48,7 @@ export function mountPlayers(root = document) {
     const algs = (host.dataset.alg || '').split('|');
     const names = (host.dataset.name || 'Moves').split('|');
     const runner = createMoveRunner(host, {
-      palette: PALETTE,
+      palette: PALETTES[host.dataset.palette] || PALETTE,
       label: '4x4 cube after the moves so far; drag to turn it',
       applyAlg: (st, a) => applyAlg(st, a, 4),
       invertAlg,

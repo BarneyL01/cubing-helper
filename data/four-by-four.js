@@ -70,3 +70,43 @@ export const YAU_LEFT_BREAKS = ["L", "Lw", "D", "Dw", "F", "B", "Uw", "2U", "Fw"
 export const YAU_323_THREE = "Uw' U' R U R' y' R U' R' y' U' R U R' Uw"; // three edges at once; leaves the cube turned y2 (two y' turns)
 export const YAU_323_THREE_AFTER = "y2"; // undo that turn to compare with the starting cube
 export const YAU_323_TWO = "Uw' R U' R' Uw"; // two edges: slice, insert one partner, slice back
+// Yau, our own tables (2026-12-10, owner: cross on the bottom; found and checked on the simulator by log/2026-12-10-yau-tables.mjs).
+// Colours as the Yau page shows them: white cross on the bottom, green front, orange right (data-palette="white-bottom").
+// Step 4, last cross edge (green–white, open slot at the front). The "left half" = the half that sits on the left of the front-bottom
+// edge when solved; in the top of the front-left slot it shows green at the front and white on the left.
+// 4a: bring the left half into the top of the front-left slot. `then`: 'top' = it is now on top, use the top rows.
+export const YAU_ANCHOR = [
+  { where: 'On top, white facing up', moves: "F'", note: 'U until it is in the front top edge first', then: '' },
+  { where: 'On top, white facing a side', moves: "R U' R' F2", note: 'U until it is in the front top edge (white facing you) first', then: '' },
+  { where: 'Front-right slot, bottom half', moves: 'F2', then: '' },
+  { where: 'Front-right slot, top half', moves: "F'", then: 'top' },
+  { where: 'Front-left slot, bottom half', moves: 'F', then: 'top' },
+  { where: 'Back-right slot', moves: "R' U R", then: 'top' },
+  { where: 'Back-left slot', moves: "3Uw R' U R 3Uw'", then: 'top' },
+  { where: 'Bottom front, right half', moves: 'F2', then: 'top' },
+  { where: 'Bottom front, left half', moves: 'F', then: '' },
+];
+// 4b: its partner: the Meyer pairing table (MEYER_PAIRING: insert, then PAIR, or FLIP then PAIR), then this to put the pair in the cross.
+export const YAU_CROSS_FINISH = 'F';
+export const YAU_CROSS_PAIRED = "F'"; // partner already in the bottom of the front-left slot: the edge is paired there
+// Step 5, our 3-2-3: open the slice (Uw'), put the partner of the front-left bottom half into the top of the front-right slot (this table),
+// turn the cube, repeat (up to 3), close (Uw). Each insert takes out whatever is in the front-right slot.
+export const YAU_OPEN = "Uw'";
+export const YAU_CLOSE = 'Uw';
+export const YAU_INSERTS = [
+  { where: 'Top front edge, right half', insert: "R U' R'" },
+  { where: 'Top front edge, left half', insert: "U F' U' F" },
+  { where: 'Top back edge, left half (seen from the front)', insert: "R U R'" },
+  { where: 'Top back edge, right half (seen from the front)', insert: "F' U2 F" },
+  { where: 'Top right edge, front half', insert: "F' U F" },
+  { where: 'Top right edge, back half', insert: "U R U' R'" },
+  { where: 'Top left edge, back half', insert: "F' U' F" },
+  { where: 'Top left edge, front half', insert: "R U2 R'" },
+  { where: 'Front-right slot, top half', insert: '' },
+  { where: 'Front-right slot, bottom half', insert: "F' U F R U2 R'" },
+  { where: 'Back-right slot, bottom half', insert: "R' U R2 U' R'" },
+  { where: 'Back-right slot, top half', insert: "R' U' R F' U2 F" },
+];
+// before opening: take a finished pair out of the middle layer (turn the cube so it is in the front-right slot); pick the U turn that
+// drops an unpaired top edge in
+export const YAU_LIFT = "R U R'";

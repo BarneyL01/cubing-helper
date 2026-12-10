@@ -78,6 +78,21 @@ Gathered for a future Yau page: `docs/yau-method-research.md` (sources, what eac
 turns U, R, Rw, 3Rw, 2R, 2L keep the L and R centres and the cross; the 3-2-3 sequences `YAU_323_THREE` and `YAU_323_TWO` keep the bottom edges and
 every centre; speedcubing.org's "last cross edge" sequence does not solve a last-cross-edge case. Not read: the Speedsolving wiki (Cloudflare).
 
+## Yau page (2026-12-10, built)
+Owner answers: cross on the bottom; last cross edge and 3-2-3 = ours by simulation; last two edges = wait for J Perm's (owner sends).
+Checked by `log/2026-12-10-yau-tables.mjs` (shared helpers `log/yau-lib.mjs`):
+- Last cross edge: hold the open slot at the front. The **left half** (DF-left wing; in the front-left top it shows green front, white left)
+  must be the one in the top of the front-left slot: with the other half there, many partner places have no short solution. Then the
+  partner rows are exactly the Meyer rows (+ PAIR or FLIP PAIR) and `F` finishes; partner below it in the same slot: `F'`. 17/17 places
+  each, 2,000 cubes, mean 20.6 moves, max 35.
+- 3-2-3: pairs made while the slice is open are split by closing, and pairs made by closing are split by the next opening, so middle-layer
+  pairs go to the top before opening (`R U^k R'`, dropping an unpaired top edge). Inserts change only the front-right column and the top
+  (back-right rows also the back-right column; never drop a finished pair there). Over 2,000 cubes: 63% reach two edges or none by slices
+  alone; with the pairing table for the rest all pair; ~56 moves vs ~109 with the table alone.
+- PAIR, FLIP, the Meyer inserts and the Reduction last-two-edges rule (16/16) all keep the full bottom cross.
+- Tried and dropped: inserting while closed and opened alternately (about 40-50% reach two edges); rotations only, no lifting (stalls
+  after the first slice).
+
 ## 4x4 blindfolded (2026-12-10)
 `docs/4bld-guide.md` (how to do 4BLD from the owner's 3-style: what transfers, wing and centre bases, parity, what is not established) and
 `log/2026-12-10-4bld-check.mjs` (`--search` re-runs the commutator search). Checked: all 378 corner commutators of the pair rule move only three corners

@@ -29,7 +29,7 @@ const ok = (cond, msg) => { if (!cond) { fails++; console.log('FAIL', msg); } };
 const attr = (tag, name) => { const m = tag.match(new RegExp(`data-${name}="([^"]*)"`)); return m ? m[1].replace(/&#39;/g, "'") : ''; };
 const moves = new Set();
 let players = 0;
-for (const page of ['4x4/index.html', '4x4/meyer.html']) {
+for (const page of ['4x4/index.html', '4x4/meyer.html', '4x4/yau.html']) {
   const html = readFileSync(join(root, page), 'utf8');
   for (const tag of html.match(/<div class="nxn-player"[^>]*>/g) || []) {
     players++;

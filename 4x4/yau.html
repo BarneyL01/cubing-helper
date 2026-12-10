@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>4x4: Yau — Cubing Helper</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../css/style.css?v=43" />
+  <link rel="stylesheet" href="../css/drills.css?v=10" />
+  <link rel="stylesheet" href="../css/nxn.css?v=4" />
+  <script type="module" src="../js/site-chrome.js?v=28"></script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../index.html">Cubing Helper</a>
+  </header>
+
+  <main>
+    <h1>Yau</h1>
+    <p class="subtitle">The 4x4 method most fast solvers use (Robert Yau, 2009): the same moves as Reduction in a different order, so
+      the cross is built while you pair edges and the edges pair several at a time.</p>
+    <p class="page-outdated" role="note"><strong>Partly built.</strong> The steps, the hold, our own last-cross-edge table and our own
+      3-2-3 table (both found and checked on the simulator) are here. Not here yet: J Perm's last-two-edges algorithms (you are sending
+      them), and the Speedsolving wiki's page (it could not be read).</p>
+    <div class="source-note">
+      <p>The steps, the hold and the grip: Feliks Zemdegs' CubeSkills PDF, tactilecuber.com, speedcubing.org, zeroplay.io and J Perm's
+        two Yau videos (the owner pasted their text on 2026-12-10). The Speedsolving wiki's Yau page could not be read from the build
+        environment. <strong>Our own, not from those sources:</strong> the last-cross-edge table and the 3-2-3 insert table, found by
+        searching on our 4x4 simulator and checked on 2,000 random cubes each (<code>log/2026-12-10-yau-tables.mjs</code>). The two
+        speedcubing.org sequences and the safe centre moves are checked in <code>log/2026-12-10-yau-check.mjs</code>.</p>
+    </div>
+
+    <h2 class="section-heading" id="steps" data-short="Steps">The six steps</h2>
+    <div class="table-wrap"><table class="bld-table">
+      <thead><tr><th>Step</th><th>What you solve</th><th>Moves on this site</th></tr></thead>
+      <tbody>
+        <tr><th>1</th><td>Two opposite centres (white and yellow)</td><td><a href="index.html#centres">Reduction, centres</a></td></tr>
+        <tr><th>2</th><td>Three white cross edges, each paired as it goes in, leaving one slot open</td><td>Pairing as in Reduction</td></tr>
+        <tr><th>3</th><td>The last four centres, keeping those three edges</td><td><a href="#centres">Safe moves</a></td></tr>
+        <tr><th>4</th><td>The last cross edge</td><td><a href="#last-cross">Our table</a></td></tr>
+        <tr><th>5</th><td>The other eight edges, several per slice (3-2-3)</td><td><a href="#three-two-three">Our table</a></td></tr>
+        <tr><th>6</th><td>The 3x3 stage, cross already done: F2L, OLL, PLL, and parity</td><td><a href="index.html#three">Reduction, parity</a></td></tr>
+      </tbody>
+    </table></div>
+    <p>Why it is faster than Reduction: the cross is done before the 3x3 stage, there is nothing to keep on the bottom while pairing, so
+      several edges pair per slice, and you rotate the cube less.</p>
+
+    <h2 class="section-heading" id="hold" data-short="Hold">Hold and colours</h2>
+    <ul class="bld-list">
+      <li><strong>Steps 1-3</strong> (Feliks, tactilecuber): hold the white and yellow centres on the left and right, the cross edges on
+        the left. Grip: thumb on the front cross edge, middle finger on the back one, and keep them there while you build the last four
+        centres.</li>
+      <li><strong>Steps 4-6</strong> (J Perm): turn the cube so the cross is on the bottom. This page uses that hold: white cross on the
+        bottom, yellow on top, green at the front, orange on the right, red on the left.</li>
+      <li>Every cube on this page starts at the case its moves solve. The grey pieces do not matter for that case.</li>
+    </ul>
+
+    <h2 class="section-heading" id="centres" data-short="Centres">Step 3: the last four centres</h2>
+    <p>Held with the cross on the left (open slot at the top left), these turns keep the white and yellow centres and the three cross
+      edges (checked). Use the centre moves from the <a href="index.html#centres">Reduction page</a> with these turns only.</p>
+    <div class="table-wrap"><table class="bld-table">
+      <thead><tr><th>Safe (also ′ and 2)</th><th>Break the cross or centres</th></tr></thead>
+      <tbody><tr><td><code class="nxn-alg" data-list="YAU_LEFT_SAFE"></code></td><td><code class="nxn-alg" data-list="YAU_LEFT_BREAKS"></code></td></tr></tbody>
+    </table></div>
+    <p class="bld-note">Rw, 3Rw and the inner slices replace the cube rotations of Reduction. Keep the open cross slot where you need it.</p>
+
+    <h2 class="section-heading" id="last-cross" data-short="Last cross edge">Step 4: the last cross edge (our table)</h2>
+    <p class="bld-note"><strong>Ours, from the simulator.</strong> No source gives moves for this step that could be checked (speedcubing.org's
+      sequence does not solve it). Hold the open cross slot at the front. The edge is white–green.</p>
+    <ol class="bld-list">
+      <li><strong>Find its left half</strong>: the half that is on the left when the edge is solved. In the top of the front-left slot it
+        shows green at the front and white on the left.</li>
+      <li><strong>Bring it into the top of the front-left slot</strong> (table 4a). Rows marked "then top" put it on top first: use the top rows after.</li>
+      <li><strong>Find its partner</strong> (the other white–green half) and do the moves for its place (table 4b): the insert, then the
+        pairing move (or the flip move, then the pairing move), then <code class="nxn-alg" data-from="YAU_CROSS_FINISH"></code>.</li>
+    </ol>
+    <p><strong>4a. The left half into the top of the front-left slot</strong></p>
+    <div class="table-wrap"><table class="bld-table nxn-pairing">
+      <thead><tr><th>Left half is</th><th>Moves</th></tr></thead>
+      <tbody id="yau-anchor"></tbody>
+    </table></div>
+    <div class="nxn-players">
+      <div class="nxn-player" data-palette="white-bottom" data-check="anchor:1,3,3" data-name="Bring it over|Pairing move|Into the cross" data-alg="F&#39;|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(F&#39; {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="On top, white facing up: the left half of the white–green edge. Coloured: that edge, the bottom edges and the centres." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="anchor:-1,3,3" data-name="Bring it over|Pairing move|Into the cross" data-alg="R U&#39; R&#39; F2|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(R U&#39; R&#39; F2 {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="On top, white facing a side: the left half of the white–green edge. Coloured: that edge, the bottom edges and the centres." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="anchor:3,-1,3" data-name="Bring it over|Pairing move|Into the cross" data-alg="F2|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(F2 {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="Front-right slot, bottom half: the left half of the white–green edge. Coloured: that edge, the bottom edges and the centres." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="anchor:3,1,3" data-name="Bring it over|Top row|Pairing move|Into the cross" data-alg="F&#39;|R U&#39; R&#39; F2|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(F&#39; R U&#39; R&#39; F2 {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="Front-right slot, top half: the left half of the white–green edge. Coloured: that edge, the bottom edges and the centres." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="anchor:-3,-1,3" data-name="Bring it over|Top row|Pairing move|Into the cross" data-alg="F|R U&#39; R&#39; F2|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(F R U&#39; R&#39; F2 {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="Front-left slot, bottom half: the left half of the white–green edge. Coloured: that edge, the bottom edges and the centres." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="anchor:3,-1,-3" data-name="Bring it over|Top row|Pairing move|Into the cross" data-alg="R&#39; U R|F&#39;|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(R&#39; U R F&#39; {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="Back-right slot: the left half of the white–green edge. Coloured: that edge, the bottom edges and the centres." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="anchor:-3,-1,-3" data-name="Bring it over|Top row|Pairing move|Into the cross" data-alg="3Uw R&#39; U R 3Uw&#39;|U F&#39;|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(3Uw R&#39; U R 3Uw&#39; U F&#39; {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="Back-left slot: the left half of the white–green edge. Coloured: that edge, the bottom edges and the centres." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="anchor:1,-3,3" data-name="Bring it over|Top row|Pairing move|Into the cross" data-alg="F2|R U&#39; R&#39; F2|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(F2 R U&#39; R&#39; F2 {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="Bottom front, right half: the left half of the white–green edge. Coloured: that edge, the bottom edges and the centres." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="anchor:-1,-3,3" data-name="Bring it over|Pairing move|Into the cross" data-alg="F|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(F {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="Bottom front, left half: the left half of the white–green edge. Coloured: that edge, the bottom edges and the centres." data-done="The white–green edge is in the cross."></div>
+    </div>
+    <p><strong>4b. Its partner</strong>: the same inserts as the <a href="meyer.html#pairing-table">Meyer pairing table</a> (checked here
+      with the cross on the bottom), then <code class="nxn-alg" data-from="YAU_CROSS_FINISH"></code>.</p>
+    <div class="table-wrap"><table class="bld-table nxn-pairing">
+      <thead><tr><th>Partner is in</th><th>Moves</th><th>No flip if it was the</th></tr></thead>
+      <tbody id="yau-partner"></tbody>
+    </table></div>
+    <p class="bld-note">Otherwise (the other half of that place) do the flip move <code class="nxn-alg" data-from="FLIP"></code> before the pairing move
+      <code class="nxn-alg" data-from="PAIR"></code>. Checked: all 17 places of the left half, all 17 places of its partner, and the whole step on
+      2,000 random cubes (the other three cross edges and the centres kept every time); about 21 moves on average, at most 35.</p>
+    <div class="nxn-players">
+      <div class="nxn-player" data-palette="white-bottom" data-check="partner:3,1,3" data-name="Pairing move|Into the cross" data-alg="{PAIR}|{YAU_CROSS_FINISH}" data-before="inv({PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="The left half is in the top of the front-left slot; its partner is in: front-right slot (top half)." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="partner:1,3,3" data-name="Insert|Pairing move|Into the cross" data-alg="R U&#39; R&#39;|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(R U&#39; R&#39; {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="The left half is in the top of the front-left slot; its partner is in: top, front edge (right half)." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="partner:-1,3,-3" data-name="Insert|Pairing move|Into the cross" data-alg="R U R&#39;|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(R U R&#39; {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="The left half is in the top of the front-left slot; its partner is in: top, back edge (left half (seen from the front))." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="partner:3,3,1" data-name="Insert|Pairing move|Into the cross" data-alg="F&#39; U F|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(F&#39; U F {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="The left half is in the top of the front-left slot; its partner is in: top, right edge (front half)." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="partner:-3,3,-1" data-name="Insert|Pairing move|Into the cross" data-alg="F&#39; U&#39; F|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(F&#39; U&#39; F {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="The left half is in the top of the front-left slot; its partner is in: top, left edge (back half)." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="partner:1,-3,3" data-name="Insert|Pairing move|Into the cross" data-alg="F2 U F2 F&#39; U&#39; F|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(F2 U F2 F&#39; U&#39; F {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="The left half is in the top of the front-left slot; its partner is in: bottom, front edge (right half)." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="partner:-3,1,-3" data-name="Insert|Pairing move|Into the cross" data-alg="3Uw2 R U R&#39; 3Uw2 R U R&#39;|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(3Uw2 R U R&#39; 3Uw2 R U R&#39; {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="The left half is in the top of the front-left slot; its partner is in: back-left slot (top half)." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="partner:3,-1,-3" data-name="Insert|Pairing move|Into the cross" data-alg="3Uw R U R&#39; 3Uw&#39; F&#39; U F|{PAIR}|{YAU_CROSS_FINISH}" data-before="inv(3Uw R U R&#39; 3Uw&#39; F&#39; U F {PAIR} {YAU_CROSS_FINISH})" data-only="edge-DF,cross,centres" data-start="The left half is in the top of the front-left slot; its partner is in: back-right slot (bottom half)." data-done="The white–green edge is in the cross."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="partner:-3,-1,3" data-name="Into the cross" data-alg="{YAU_CROSS_PAIRED}" data-before="inv({YAU_CROSS_PAIRED})" data-only="edge-DF,cross,centres" data-start="Both halves are in the front-left slot (left half on top): already a pair." data-done="The white–green edge is in the cross."></div>
+    </div>
+
+    <h2 class="section-heading" id="three-two-three" data-short="3-2-3">Step 5: 3-2-3 edge pairing (our table)</h2>
+    <p>With the cross done, only the top layer and the middle layer are left. A slice turn (<code class="nxn-alg" data-from="YAU_OPEN"></code>)
+      moves the top halves of the four middle edges one place; set up partners while it is open, and turning it back
+      (<code class="nxn-alg" data-from="YAU_CLOSE"></code>) pairs them all at once. Sources pair 3, then 2, then 3 edges this way.</p>
+    <p class="bld-note"><strong>Our version, from the simulator.</strong> The sources talk this through by example (J Perm) or give two
+      sequences (speedcubing.org, below); this is a fixed procedure with a table.</p>
+    <ol class="bld-list">
+      <li><strong>Take pairs out of the middle layer.</strong> A finished pair in the middle layer would be split by the slice. Turn the cube
+        (y) so it is in the front-right slot and do <code class="nxn-alg" data-from="YAU_LIFT"></code> (or <code>R U' R'</code>, <code>R U2 R'</code>):
+        pick the one that drops an unpaired top edge in.</li>
+      <li><strong>Open</strong>: <code class="nxn-alg" data-from="YAU_OPEN"></code>.</li>
+      <li><strong>Set up one edge</strong>: look at the half in the bottom of the front-left slot. Find its partner and do the row for its
+        place (table). The partner is now in the top of the front-right slot.</li>
+      <li><strong>Turn the cube</strong> (y, y′ or y2) to a front-left bottom half you have not used yet, and repeat step 3, up to three times.
+        Never insert into a front-right slot that holds a half you placed or a half that is waiting.</li>
+      <li><strong>Close</strong>: <code class="nxn-alg" data-from="YAU_CLOSE"></code>. Every edge you set up is now paired.</li>
+      <li>Repeat until two edges are left (or none). If no row fits, pair one edge with the step 4b table (it works for any edge), then
+        go back to 3-2-3.</li>
+    </ol>
+    <div class="table-wrap"><table class="bld-table nxn-pairing">
+      <thead><tr><th>Partner is (slice open)</th><th>Insert</th></tr></thead>
+      <tbody id="yau-inserts"></tbody>
+    </table></div>
+    <p class="bld-note">Each insert also takes out whatever was in the front-right slot (to the top). The back-right rows also drop a top edge
+      into the back-right slot: use them only when that edge is not a finished pair. Checked: every row from its place, and the whole step on
+      2,000 random cubes: on 63% the slices leave two edges or none; the table finishes the rest. All 2,000 ended fully paired with the cross
+      and centres kept. About 56 moves on average for the eight edges, against about 109 with the pairing table alone.</p>
+    <div class="nxn-players">
+      <div class="nxn-player" data-palette="white-bottom" data-check="insert:1,3,3" data-name="Open|Insert|Close" data-alg="{YAU_OPEN}|R U&#39; R&#39;|{YAU_CLOSE}" data-before="inv({YAU_OPEN} R U&#39; R&#39; {YAU_CLOSE})" data-only="edge-FL,cross,centres" data-start="After the opening slice, one green–red half is in the bottom of the front-left slot and its partner is in: top front edge, right half. Coloured: that edge, the bottom edges and the centres." data-done="The green–red edge is paired in the front-left slot; the centres are back."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="insert:-1,3,3" data-name="Open|Insert|Close" data-alg="{YAU_OPEN}|U F&#39; U&#39; F|{YAU_CLOSE}" data-before="inv({YAU_OPEN} U F&#39; U&#39; F {YAU_CLOSE})" data-only="edge-FL,cross,centres" data-start="After the opening slice, one green–red half is in the bottom of the front-left slot and its partner is in: top front edge, left half. Coloured: that edge, the bottom edges and the centres." data-done="The green–red edge is paired in the front-left slot; the centres are back."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="insert:-1,3,-3" data-name="Open|Insert|Close" data-alg="{YAU_OPEN}|R U R&#39;|{YAU_CLOSE}" data-before="inv({YAU_OPEN} R U R&#39; {YAU_CLOSE})" data-only="edge-FL,cross,centres" data-start="After the opening slice, one green–red half is in the bottom of the front-left slot and its partner is in: top back edge, left half (seen from the front). Coloured: that edge, the bottom edges and the centres." data-done="The green–red edge is paired in the front-left slot; the centres are back."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="insert:1,3,-3" data-name="Open|Insert|Close" data-alg="{YAU_OPEN}|F&#39; U2 F|{YAU_CLOSE}" data-before="inv({YAU_OPEN} F&#39; U2 F {YAU_CLOSE})" data-only="edge-FL,cross,centres" data-start="After the opening slice, one green–red half is in the bottom of the front-left slot and its partner is in: top back edge, right half (seen from the front). Coloured: that edge, the bottom edges and the centres." data-done="The green–red edge is paired in the front-left slot; the centres are back."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="insert:3,3,1" data-name="Open|Insert|Close" data-alg="{YAU_OPEN}|F&#39; U F|{YAU_CLOSE}" data-before="inv({YAU_OPEN} F&#39; U F {YAU_CLOSE})" data-only="edge-FL,cross,centres" data-start="After the opening slice, one green–red half is in the bottom of the front-left slot and its partner is in: top right edge, front half. Coloured: that edge, the bottom edges and the centres." data-done="The green–red edge is paired in the front-left slot; the centres are back."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="insert:3,3,-1" data-name="Open|Insert|Close" data-alg="{YAU_OPEN}|U R U&#39; R&#39;|{YAU_CLOSE}" data-before="inv({YAU_OPEN} U R U&#39; R&#39; {YAU_CLOSE})" data-only="edge-FL,cross,centres" data-start="After the opening slice, one green–red half is in the bottom of the front-left slot and its partner is in: top right edge, back half. Coloured: that edge, the bottom edges and the centres." data-done="The green–red edge is paired in the front-left slot; the centres are back."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="insert:-3,3,-1" data-name="Open|Insert|Close" data-alg="{YAU_OPEN}|F&#39; U&#39; F|{YAU_CLOSE}" data-before="inv({YAU_OPEN} F&#39; U&#39; F {YAU_CLOSE})" data-only="edge-FL,cross,centres" data-start="After the opening slice, one green–red half is in the bottom of the front-left slot and its partner is in: top left edge, back half. Coloured: that edge, the bottom edges and the centres." data-done="The green–red edge is paired in the front-left slot; the centres are back."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="insert:-3,3,1" data-name="Open|Insert|Close" data-alg="{YAU_OPEN}|R U2 R&#39;|{YAU_CLOSE}" data-before="inv({YAU_OPEN} R U2 R&#39; {YAU_CLOSE})" data-only="edge-FL,cross,centres" data-start="After the opening slice, one green–red half is in the bottom of the front-left slot and its partner is in: top left edge, front half. Coloured: that edge, the bottom edges and the centres." data-done="The green–red edge is paired in the front-left slot; the centres are back."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="insert:3,1,3" data-name="Open|Close" data-alg="{YAU_OPEN}|{YAU_CLOSE}" data-before="inv({YAU_OPEN} {YAU_CLOSE})" data-only="edge-FL,cross,centres" data-start="After the opening slice, one green–red half is in the bottom of the front-left slot and its partner is in: front-right slot, top half. Coloured: that edge, the bottom edges and the centres." data-done="The green–red edge is paired in the front-left slot; the centres are back."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="insert:3,-1,3" data-name="Open|Insert|Close" data-alg="{YAU_OPEN}|F&#39; U F R U2 R&#39;|{YAU_CLOSE}" data-before="inv({YAU_OPEN} F&#39; U F R U2 R&#39; {YAU_CLOSE})" data-only="edge-FL,cross,centres" data-start="After the opening slice, one green–red half is in the bottom of the front-left slot and its partner is in: front-right slot, bottom half. Coloured: that edge, the bottom edges and the centres." data-done="The green–red edge is paired in the front-left slot; the centres are back."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="insert:3,-1,-3" data-name="Open|Insert|Close" data-alg="{YAU_OPEN}|R&#39; U R2 U&#39; R&#39;|{YAU_CLOSE}" data-before="inv({YAU_OPEN} R&#39; U R2 U&#39; R&#39; {YAU_CLOSE})" data-only="edge-FL,cross,centres" data-start="After the opening slice, one green–red half is in the bottom of the front-left slot and its partner is in: back-right slot, bottom half. Coloured: that edge, the bottom edges and the centres." data-done="The green–red edge is paired in the front-left slot; the centres are back."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-check="insert:3,1,-3" data-name="Open|Insert|Close" data-alg="{YAU_OPEN}|R&#39; U&#39; R F&#39; U2 F|{YAU_CLOSE}" data-before="inv({YAU_OPEN} R&#39; U&#39; R F&#39; U2 F {YAU_CLOSE})" data-only="edge-FL,cross,centres" data-start="After the opening slice, one green–red half is in the bottom of the front-left slot and its partner is in: back-right slot, top half. Coloured: that edge, the bottom edges and the centres." data-done="The green–red edge is paired in the front-left slot; the centres are back."></div>
+    </div>
+    <p><strong>Taking a pair out</strong></p>
+    <div class="nxn-players">
+      <div class="nxn-player" data-palette="white-bottom" data-name="Take it out" data-alg="{YAU_LIFT}" data-before="inv({YAU_LIFT})" data-only="edge-FR,cross,centres" data-start="A finished pair (green–orange) is in the front-right slot." data-done="It is on top, still paired; a top edge dropped into the slot."></div>
+    </div>
+    <p><strong>J Perm's special cases</strong> (from his video, as he says them; not checked one by one)</p>
+    <ul class="bld-list">
+      <li>An edge is already paired: ignore it; you may pair fewer than three in that slice.</li>
+      <li>Two edges crossed (each slot holds one half of each): pair the first two, insert any unpaired edge, U2, and pair the other two: four in one slice.</li>
+      <li>The piece you need is in a pair you made: pair it, insert any other edge, slice back, then go on.</li>
+      <li>One or three extra edges pair by themselves: carry on; fewer are left at the end.</li>
+      <li>The partner is across the layer you are keeping: take the other one out and insert it at the front (or the back), instead of U2.</li>
+      <li>The last edge of a group is blocked: finish the slice with two edges and start the next group.</li>
+    </ul>
+    <p><strong>speedcubing.org's two sequences</strong> (checked: they keep the cross and the centres)</p>
+    <div class="nxn-players">
+      <div class="nxn-player" data-palette="white-bottom" data-name="Three edges|Turn back" data-alg="{YAU_323_THREE}|{YAU_323_THREE_AFTER}" data-before="inv({YAU_323_THREE} {YAU_323_THREE_AFTER})" data-start="Three edges set up to pair in one slice." data-done="Three more edges paired; the cross and centres are kept."></div>
+      <div class="nxn-player" data-palette="white-bottom" data-name="Two edges" data-alg="{YAU_323_TWO}" data-before="inv({YAU_323_TWO})" data-start="Edges set up to pair in one slice with one insert." data-done="Paired; the cross and centres are kept."></div>
+    </div>
+
+    <h2 class="section-heading" id="last-two" data-short="Last two edges">The last two edges</h2>
+    <p>J Perm uses algorithms for these that are only on screen in his video, not in its text. They go here when you send them.</p>
+    <p>Until then (both checked with the cross on the bottom): pair them with the step 4b table, or put the two edges in the front-left and
+      front-right slots and use the Reduction page's rule: if the top halves of the two slots look the same, the pairing move
+      <code class="nxn-alg" data-from="PAIR"></code>; if not, the flip move first (all 16 arrangements solved).</p>
+
+    <h2 class="section-heading" id="parity" data-short="3x3 stage">Step 6: the 3x3 stage and parity</h2>
+    <p>Solve it as a 3x3 from F2L (the cross is done). OLL parity and PLL parity can still come up, about half the time each: use the
+      algorithms on the <a href="index.html#three">Reduction page</a> (they are the same in every source checked, including J Perm's).</p>
+
+    <h2 class="section-heading" id="not-built" data-short="Not built">Not built yet</h2>
+    <ul class="bld-list">
+      <li>J Perm's last-two-edges algorithms (you are sending them).</li>
+      <li>The Speedsolving wiki's Yau page (could not be read; it also has a "6-2" variant).</li>
+      <li>Half centres and the freeslice variant (named by the sources, no moves given).</li>
+    </ul>
+  </main>
+  <script type="module" src="../js/four-by-four-page.js?v=9"></script>
+</body>
+</html>
