@@ -262,3 +262,19 @@ a Tracing practice page, levels 1-5). Not built; owner to confirm.
   `js/three-style-bases.js?v=` in three-style-bases.html when they change. `sticker-cube.js?v=` is imported by
   page, families and bases modules — keep them equal.
 - The local `python3 -m http.server 8765` dies between turns; restart before screenshots.
+
+## I and V: floating buffer and I / V groups (exploration, 2026-12-10, nothing built)
+
+Owner asked how to dissolve the exceptions and shrink level 2 (I and V are the problem; N is fine, twist it).
+- **Permanent buffer B changes nothing:** turn the cube `y` and B is in C's place; the hard letters become M, R, W (I, N, V as seen).
+- **Floating** (after C's cycle closes with an even count, turn so B / D / A is the buffer, trace on as seen): rough simulation
+  `log/2026-12-10-float-buffer.mjs` (3,000 scrambles, twists/parity not modelled, tracer not yet checked by executing):
+  35.3 → 32.2 corner moves per solve (B, else D, else A; floats 29% of solves), mostly from saved cycle breaks; level-2 pairs per
+  solve 0.43 → 0.37, exceptions unchanged. Floating to B makes M never a target, but R and W become hard in that part.
+- **No 8-move commutator with the buffer contains I, N or V; 9-move ones do** (12-move commutators that cancel to 9, e.g.
+  `[R U2 R' , R2 D^k R2]` = `R U2 R D^k R' U2 R D^-k R2`, BI XI UI): 24 no-setup pairs each for I and V, in families of 3 like Orozco.
+  I families: `[R U2 R' , R2 D^k R2]`, `[R' F2 R , R2 B^k R2]`, `[L F2 L' , L2 B^k L2]`, `[L' U2 L , L2 D^k L2]` (+ reverses).
+  V families: `[D' F2 D , D2 B^k D2]`, `[D R2 D' , D2 L^k D2]`, `[U' R2 U , U2 L^k U2]`, `[U F2 U' , U2 B^k U2]` (+ reverses; all use L or B).
+- **I group (setups D/B) + V group (setups L/B)** for pairs without B D F K Q (`log/2026-12-10-i-v-helpers.mjs`, each pair checked as a
+  pure 3-cycle; whole solves not run): 56 pairs move to them (34 no setup, 22 one move); **exceptions 8 → 0; level 2 52 → 28** (left:
+  pairs of A N P T U W); mean per pair 11.45 → 10.94. Without L/B bases: I covers 26/36 I-pairs, V none.
