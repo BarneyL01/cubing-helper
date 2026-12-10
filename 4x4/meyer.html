@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>4x4: Meyer (Roux) — Cubing Helper</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../css/style.css?v=43" />
+  <link rel="stylesheet" href="../css/nxn.css?v=1" />
+  <script type="module" src="../js/site-chrome.js?v=27"></script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../index.html">Cubing Helper</a>
+  </header>
+
+  <main>
+    <h1>Meyer (Roux)</h1>
+    <p class="subtitle">The Roux-style 4x4 method, by Richard Meyer: build the left block as in Roux, then the rest of the
+      centres and edges, then finish with Roux. Most Roux solvers use it on 4x4.</p>
+    <p class="page-outdated" role="note"><strong>Partly built.</strong> The step list and the centre moves are here. How Meyer
+      pairs the remaining edges and handles parity in the last step is not, because no source for it could be read from here.</p>
+    <div class="source-note">
+      <p>Step outline from the Speedsolving wiki (search summary; the page itself could not be opened from the build
+        environment). The centre moves are the ones on the <a href="index.html">Reduction</a> page; that they keep the left
+        block and the left and right centres is checked on our 4x4 simulator by <code>log/2026-12-10-4x4-check.mjs</code>.</p>
+    </div>
+
+    <h2 class="section-heading" id="steps" data-short="Steps">The steps</h2>
+    <div class="table-wrap"><table class="bld-table">
+      <thead><tr><th>Meyer step</th><th>Roux on 3x3</th><th>On this site</th></tr></thead>
+      <tbody>
+        <tr><th>1. Left and right centres</th><td>(the 3x3 has them already)</td><td>Reduction step 1, then z: <a href="index.html#centres">centre moves</a></td></tr>
+        <tr><th>2. Left block: the left centre, the bottom-left corners and three paired edges (bottom-left, front-left, back-left)</th><td>First block</td><td>Build it as in Roux; pair each edge as it goes in</td></tr>
+        <tr><th>3. The last four centres</th><td>(none)</td><td>The same centre moves: checked, they keep the left block</td></tr>
+        <tr><th>4. Pair the remaining edges</th><td>(none)</td><td><span class="badge partial">Not built</span></td></tr>
+        <tr><th>5. Second block, CMLL, last six edges</th><td>The rest of Roux</td><td><a href="../3x3/roux/index.html">Roux</a>, <a href="../3x3/roux/practice.html">Block practice</a>; parity <span class="badge partial">Not built</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="bld-note">A variant (the wiki names it after Shadowslice) also builds the right block before the last centres, so
+      fewer edges are hidden while you pair them.</p>
+
+    <h2 class="section-heading" id="carry" data-short="What carries over">What carries over from Roux</h2>
+    <ul class="bld-list">
+      <li><strong>Block building</strong>: the left block is your first block with paired edges, so the same planning and
+        Block practice skills apply.</li>
+      <li><strong>CMLL</strong>: the same cases and algorithms; on a 4x4 they use outer turns only.</li>
+      <li><strong>Last six edges</strong>: the same idea, plus 4x4 parity cases.</li>
+    </ul>
+
+    <h2 class="section-heading" id="centres" data-short="Centres">Steps 1 and 3: centres</h2>
+    <p>Build the first two centres as on the Reduction page, then turn them to the left and right (z). These moves only touch
+      the top and front centres and never the left layer below its top row, so they are safe while the left block is built:</p>
+    <div class="table-wrap"><table class="bld-table">
+      <thead><tr><th>Moves</th><th>What it does to the centres</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><code>Rw U Rw'</code></td><td>The front centre's top-right piece and the top centre's front-left piece swap</td></tr>
+        <tr><td class="nw"><code>Rw U2 Rw'</code></td><td>The front centre's right column and the top centre's left column swap</td></tr>
+        <tr><td class="nw"><code>Rw U2 Rw' U2 Rw U2 Rw'</code></td><td>The right columns of the top and front centres swap</td></tr>
+      </tbody>
+    </table></div>
+    <div class="nxn-figs">
+      <figure><div class="nxn-pic" data-alg="Rw U Rw'" data-marks="centres"></div><figcaption><code>Rw U Rw'</code>: the left layer is untouched</figcaption></figure>
+      <figure><div class="nxn-pic" data-alg="Rw U2 Rw' U2 Rw U2 Rw'" data-marks="centres"></div><figcaption>Last two centres</figcaption></figure>
+    </div>
+
+    <h2 class="section-heading" id="not-built" data-short="Not built">Not built yet</h2>
+    <ul class="bld-list">
+      <li><strong>Pairing the remaining edges</strong> without breaking the left block. The Reduction pairing move turns the
+        front face, which breaks the block (checked), and a search here found no short move made of R, U and right-side slices
+        that pairs an edge and keeps the block and the centres.</li>
+      <li><strong>Parity in the last six edges</strong>. The Reduction parity algorithms assume a solved first two layers.</li>
+    </ul>
+    <p class="bld-note">To fill these in: paste the method's text from a tutorial you trust, or allow the site
+      speedsolving.com for this environment, and each move will be checked on the simulator before it goes on the page.</p>
+  </main>
+  <script type="module" src="../js/four-by-four-page.js?v=1"></script>
+</body>
+</html>

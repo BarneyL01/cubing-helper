@@ -1,0 +1,25 @@
+// 4x4 algorithms used on 4x4/index.html (Reduction, Yau) and 4x4/meyer.html. Every effect written here is checked on the
+// simulated cube (js/cube-nxn.js) by log/2026-12-10-4x4-check.mjs. Holding: white on top, green in front unless a step says so.
+export const NOTATION = [
+  { move: 'R', text: 'the outer right layer (as on a 3x3)' },
+  { move: 'Rw', text: 'the two right layers together ("wide")' },
+  { move: '2R', text: 'only the inner layer next to R (an "inner slice")' },
+  { move: 'x', text: 'the whole cube, the way R turns' },
+];
+
+// centres: the moves only touch the top (U) and front (F) centres, so the bottom centre (and, after z, the left and right
+// centres) stay as they are. `effect`: the centre pieces that move (as seen holding the cube), checked.
+export const CENTRE_MOVES = [
+  { alg: "Rw U Rw'", name: 'One piece', effect: "the front centre's top-right piece and the top centre's front-left piece swap" },
+  { alg: "Rw U2 Rw'", name: 'Two pieces', effect: "the front centre's right column (2 pieces) and the top centre's left column swap" },
+  { alg: "Rw U2 Rw' U2 Rw U2 Rw'", name: 'Last two centres', effect: "the right columns of the top and front centres swap" },
+];
+
+// edges
+export const PAIR = "Uw' R U R' F R' F' R Uw"; // pairs the two halves in the top halves of the front-left and front-right slots
+export const FLIP = "R U R' F R' F' R"; // swaps the two halves in the front-right slot (and moves top-layer pairs round)
+
+// 3x3 stage parities
+export const OLL_PARITY = "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'";
+export const PLL_PARITY = "2R2 U2 2R2 Uw2 2R2 Uw2";
+export const PLL_PARITY_AFTER = 'U2'; // the algorithm also turns the top layer a half turn

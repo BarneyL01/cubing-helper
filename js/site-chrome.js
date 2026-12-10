@@ -139,6 +139,7 @@ const MENU = [
     group: 'Other puzzles',
     sections: [
       { label: '2x2', path: '2x2/index.html' },
+      { label: '4x4', pages: [{ label: 'Reduction', path: '4x4/index.html' }, { label: 'Meyer (Roux)', path: '4x4/meyer.html' }] },
       { label: 'Megaminx', path: 'megaminx/index.html', badge: 'Partial' },
     ],
   },
