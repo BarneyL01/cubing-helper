@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="../../css/style.css?v=43" />
   <link rel="stylesheet" href="../../css/drills.css?v=10" />
-  <script type="module" src="../../js/site-chrome.js?v=28"></script>
+  <script type="module" src="../../js/site-chrome.js?v=29"></script>
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -79,7 +79,7 @@
 
   <script type="module">
     import { orozcoQ, OROZCO_Q_BASES, OROZCO_Q_COMPARE, OROZCO_Q_TWIST, OROZCO_Q_TWIST_REV, OROZCO_Q_HELPER_RULES, OROZCO_Q_TWIST_VIEW } from '../../data/orozco-q.js?v=1';
-    import { mountRotHelper } from '../../js/rot-helper.js?v=6';
+    import { mountRotHelper } from '../../js/rot-helper.js?v=7';
     mountRotHelper({
       helper: 'Q', rot: "x' y'", back: 'y x', rows: orozcoQ, bases: OROZCO_Q_BASES, compare: OROZCO_Q_COMPARE,
       compareRows: [['BDFK', 'B + D + F + K (now)'], ['BDFKP', 'B + D + F + K + P'], ['BDFKQ', '<strong>B + D + F + K + Q</strong>'], ['BDFKPQ', 'all six']],

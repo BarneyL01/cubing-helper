@@ -13,3 +13,16 @@ Owner asked how to dissolve the exceptions and shrink level 2 (I and V the probl
   "Option: helper I / N / V" with how to read it, the cancelled moves and the pair row (pictures, steps, cube runner).
   Browser check at 390 px: no console errors, no sideways scroll.
 - Not changed: the picking rule, Which group?, Pair drill, Blind drills.
+
+## Page and drill (same day)
+
+Owner: one page under Orozco helpers after Helper Q; drills for these; 3D models starting at the unsolved case, with the
+see-through cubes before them explaining what the model shows.
+- `3x3/bld/orozco-inv.html` + `js/orozco-inv.js`: why; how to read the pictures; worked example B → I (open); per helper I / N / V:
+  "No setup (the bases)" and "One setup move" lists; each pair opens to three see-through cubes (pair, after the setup, after the
+  turn with the 8-move commutator's arrows) and a 3D runner (parts Setup / Turn / Commutator / Undo turn / Undo setup) starting at
+  the case; the 8 exceptions table. Menu: Orozco helpers › "Helpers I N V" (7th page). site-chrome v=29 on every page.
+- Data gained `turn`, `base8`, `afterSetup`, `afterTurn` (checked in `log/2026-12-10-pair-inv.mjs`).
+- Pair drill: third mode "I N V" (`?mode=inv&pair=BI`), own filters and state; `log/2026-12-10-inv-drill-check.mjs` checks the
+  steps for all 102 pairs (positions by simulation, moves, pool, no repeats). Pair drill / decide / which-group checkers still ALL OK.
+- Browser at 390 px: page and drill, no console errors, no sideways scroll; runners draw.

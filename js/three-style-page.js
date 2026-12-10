@@ -61,7 +61,7 @@ function coreCorners(e) {
 const CUBE = makeCube(114, 96, 46);
 // opts.buffer: the letter to draw blue (default: any of C J M); opts.from: [[start, now]] for pieces a setup moved,
 // drawn as a pale square where they started with a purple arrow to where they are now.
-function cornerDiagram(cycle, labels, opts = {}) {
+export function cornerDiagram(cycle, labels, opts = {}) {
   const f = (v) => v.toFixed(1);
   const from = opts.from || [];
   const isBuffer = (l) => (opts.buffer ? l === opts.buffer : 'CJM'.includes(l));
@@ -100,7 +100,7 @@ function cornerDiagram(cycle, labels, opts = {}) {
 }
 // An animated cube for one algorithm in parts: only the given corners in colour.
 // start (optional): the position to start from instead of the moves undone on a solved cube (the rotated view).
-function watch(host, parts, moves, keepPieces, startText, doneText, start) {
+export function watch(host, parts, moves, keepPieces, startText, doneText, start) {
   const runner = createMoveRunner(host, { palette: PALETTE });
   const keep = new Set(keepPieces.map(coords));
   runner.set({ parts, start: start || applyAlg(trackedSolved(), invertAlg(moves)), shown: (st) => greyed(st, keep), startText, doneText });
@@ -118,7 +118,7 @@ function coloured(e) {
 // A pair as a see-through cube: the buffer (blue) and the two targets with the cycle arrows; from: pieces the
 // setup moved (pale square where they started, purple arrow to where they are now).
 // names (optional): text to write at a position instead of its own letter (the pieces' letters in the rotated view).
-function pairCube(buffer, first, second, from = [], names) {
+export function pairCube(buffer, first, second, from = [], names) {
   const d = el('div', 'ts-corners');
   d.innerHTML = cornerDiagram([buffer, first, second].map(cornerName), [buffer, first, second], { buffer, from, names });
   return d;

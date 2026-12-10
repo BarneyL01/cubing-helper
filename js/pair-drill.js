@@ -201,7 +201,7 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 
 export async function mountPairDrill(root) {
   const [{ pairRow }, { colourCore }] = await Promise.all([
-    import('./three-style-page.js?v=18'),
+    import('./three-style-page.js?v=19'),
     import('./three-style-families.js?v=12'),
   ]);
   const $ = (id) => root.querySelector(`#${id}`);
@@ -214,10 +214,10 @@ export async function mountPairDrill(root) {
     // saved before helper Q joined the rule: all four ticked -> all five
     helpers: Array.isArray(saved.helpers) ? (saved.helpers.length === 4 && !saved.helpers.includes('Q') ? [...HELPERS] : saved.helpers.filter((x) => HELPERS.includes(x))) : [...DEFAULT_FILTERS.helpers],
     exceptionsOnly: saved.exceptionsOnly === true,
-    mode: saved.mode === 'decide' ? 'decide' : 'steps',
+    mode: ['decide', 'inv'].includes(saved.mode) ? saved.mode : 'steps',
   };
   const wantedMode = new URLSearchParams(location.search).get('mode');
-  if (wantedMode === 'decide' || wantedMode === 'steps') st.mode = wantedMode;
+  if (['decide', 'steps', 'inv'].includes(wantedMode)) st.mode = wantedMode;
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch { /* private mode */ } };
   const filters = () => ({ levels: st.levels, helpers: st.helpers, exceptionsOnly: st.exceptionsOnly });
 
@@ -382,14 +382,20 @@ export async function mountPairDrill(root) {
   if (rowOf(wanted)) ds.row = rowOf(wanted);
   $('pd-dnext').addEventListener('click', decideNext);
 
-  function applyMode() {
-    const dec = st.mode === 'decide';
-    $('pd-steps-mode').hidden = dec;
+  let invMounted = false;
+  async function applyMode() {
+    const dec = st.mode === 'decide', inv = st.mode === 'inv';
+    $('pd-steps-mode').hidden = dec || inv;
     $('pd-decide-mode').hidden = !dec;
-    $('pd-mode-steps').setAttribute('aria-pressed', String(!dec));
+    $('pd-inv-mode').hidden = !inv;
+    $('pd-form').hidden = inv; $('filters').hidden = inv;
+    $('pd-mode-steps').setAttribute('aria-pressed', String(!dec && !inv));
     $('pd-mode-decide').setAttribute('aria-pressed', String(dec));
+    $('pd-mode-inv').setAttribute('aria-pressed', String(inv));
+    if (inv) { if (!invMounted) { invMounted = true; const { mountInvDrill } = await import('./orozco-inv.js?v=1'); mountInvDrill($('pd-inv-mode')); } return; }
     if (dec) { if (!ds.row) decideNext(); else renderDecide(); } else render();
   }
+  $('pd-mode-inv').addEventListener('click', () => { st.mode = 'inv'; save(); applyMode(); });
   $('pd-mode-steps').addEventListener('click', () => { st.mode = 'steps'; save(); applyMode(); });
   $('pd-mode-decide').addEventListener('click', () => { st.mode = 'decide'; save(); applyMode(); });
 

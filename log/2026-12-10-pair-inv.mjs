@@ -59,6 +59,16 @@ for (const r of pairRule) {
   rows.push({ pair: rr.pair, first: rr.first, second: rr.second, ...best, core, notation, moves, count: len(moves), notationSeen: notation, spots: spots(rr.first, rr.second, best.setup, core), shownCount: rr.count, saves: rr.count - len(moves) });
 }
 rows.sort((a, b) => (a.pair < b.pair ? -1 : 1));
+// the turn, the 8-move commutator, and where the buffer and the two letters are after the setup and after the turn
+for (const x of rows) { const m = x.core.match(/^\[(\S+) : (\[.+\])\]$/); check(`${x.pair}: core is [turn : base]`, !!m); if (!m) continue;
+  x.turn = m[1]; x.base8 = m[2];
+  const at = (alg, l) => letterAt.get(permOf(alg)[spotOf(l)]);
+  const pos = (alg) => ({ buffer: at(alg, 'C'), first: at(alg, x.first), second: at(alg, x.second) });
+  x.afterSetup = pos(x.setup || ''); x.afterTurn = pos(`${x.setup} ${x.turn}`.trim());
+  const P = permOf(expandBrackets(x.base8)); const [b, f, s2] = [x.afterTurn.buffer, x.afterTurn.first, x.afterTurn.second].map(spotOf);
+  check(`${x.pair}: ${x.base8} cycles ${x.afterTurn.buffer} -> ${x.afterTurn.first} -> ${x.afterTurn.second}`, P[b] === f && P[f] === s2 && P[s2] === b);
+  check(`${x.pair}: setup keeps the buffer`, x.afterSetup.buffer === 'C');
+  check(`${x.pair}: base is 8 moves`, len(expandBrackets(x.base8)) === 8); }
 // exceptions: compare with their best
 import { PAIR_RULE_STATS } from '../data/pair-rule.js';
 for (const e of PAIR_RULE_STATS.exceptions) { const x = rows.find((y) => y.pair === e.pair); if (x) { x.shownCount = e.bestCount; x.saves = e.bestCount - x.count; } }

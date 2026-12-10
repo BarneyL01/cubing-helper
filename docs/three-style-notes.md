@@ -285,3 +285,5 @@ cancelling), e.g. `[R : [U2 , R D R']]`; setups keep the buffer and the helper's
 72/30, a pair and its reverse share the setup; 36 bases up to reverse. Every one is shorter than the rule (1310 → 978 moves over the
 102 pairs; level-2 pairs with I/N/V 34/34 shorter; exceptions IR RI LV VL 14 → 11, RV VR 12 → 9, VW WV 13 → 9). Checked by
 `log/2026-12-10-pair-inv.mjs` (pure 3-cycles, 3,000 whole solves). The rule itself (Which group?, drills) is unchanged.
+Page and drill (2026-12-10, owner): `3x3/bld/orozco-inv.html` (Orozco helpers, after Helper Q) with see-through cubes before a 3D
+model that starts at the case, for every pair; Pair drill mode "I N V". Checked by `log/2026-12-10-inv-drill-check.mjs`.

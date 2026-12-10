@@ -1,12 +1,12 @@
 // The Pair lookup page (3x3/bld/pair-lookup.html): pick two corner letters, get the one commutator to use with the
 // picking rule (helpers B, D, F, K, and Q for pairs with Q or two of R S T; data/pair-rule.js). F, K and Q pairs are shown as seen after the rotation.
 // Optional line underneath: a shorter commutator if the buffer may move (the Buffer moves idea, from the same data).
-import { RULE, LETTERS, sameCorner, use, el, st, alg, mainLine, groupRow, ruleSteps, ruleFacts, baseNameOf } from './which-group.js?v=4';
-import { readingTable } from './buffer-moves.js?v=6';
+import { RULE, LETTERS, sameCorner, use, el, st, alg, mainLine, groupRow, ruleSteps, ruleFacts, baseNameOf } from './which-group.js?v=5';
+import { readingTable } from './buffer-moves.js?v=7';
 import { PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=3';
 import { pairQ } from '../data/pair-q.js?v=2';
 const Q_OPTION = Object.fromEntries(pairQ.map((x) => [x.pair, x]));
-import { pairINV } from '../data/pair-inv.js?v=1';
+import { pairINV } from '../data/pair-inv.js?v=2';
 const INV_OPTION = Object.fromEntries(pairINV.map((x) => [x.pair, x]));
 
 const KEY = 'cubing-helper:pair-lookup';
