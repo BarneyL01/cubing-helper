@@ -2,20 +2,25 @@
 // Cipher: the letters of docs/mnemonics.md only (P = R', V = U', G = F', J = L', C = B', Q = D'), with the w, the 2 / 3 prefix and
 // the 2 suffix written literally (Rw' = Pw, 2R' = 2P, 2L' = 2J, Uw' = Vw). No new letters. Named words: Fipgar = F R' F' R, RVP = R U' R'.
 // `full` is the algorithm; `parts` joined with spaces must give exactly `full`, and `words` must decode to it
-// (checked by log/2026-12-10-4x4-memo-check.mjs). Shown by <div class="nxn-memo" data-memo="KEY"> on the 4x4 pages.
+// (checked by log/2026-12-10-4x4-memo-check.mjs). `also`: other ways to write it; each must give the same cube (checked). Shown by <div class="nxn-memo" data-memo="KEY"> on the 4x4 pages.
 import * as D from './four-by-four.js?v=3';
 
 export const MEMO = {
   OLL_PARITY: {
     full: D.OLL_PARITY,
-    pattern: 'Rw U2 x to start, then 8 wide turns with U2 after each one except the last. The 8 turns: Rw Rw Rw\' Lw, then Rw\' Rw Rw\' Rw\'. Lw is the only left turn, 4th of the 8.',
+    pattern: 'Rw U2 x to start, then 8 wide turns with U2 after each one except the last. In the up/down pattern Lw counts as an up turn (Lw is the same as Rw with the whole cube turned x\'). Then the 8 turns are: up up · down up down up · down down. Two the same, four that take turns, two the same.',
     parts: [
       ["Rw U2 x", 'Start'],
-      ["Rw U2 Rw U2 Rw' U2 Lw U2", 'First four: up, up, down, Lw'],
-      ["Rw' U2 Rw U2 Rw' U2 Rw'", 'Last four: down, up, down, down (no U2 at the end)'],
+      ["Rw U2 Rw U2", 'Up, up'],
+      ["Rw' U2 Lw U2 Rw' U2 Rw U2", 'Down, up, down, up (Lw is the first up)'],
+      ["Rw' U2 Rw'", 'Down, down (no U2 at the end)'],
     ],
-    words: "RwU2 x · RwU2 RwU2 PwU2 LwU2 · PwU2 RwU2 PwU2 Pw",
-    hint: 'The 8 wide turns as signs: first four +\u00a0+\u00a0−\u00a0Lw, last four −\u00a0+\u00a0−\u00a0−',
+    words: "RwU2 x · RwU2 RwU2 · PwU2 LwU2 PwU2 RwU2 · PwU2 Pw",
+    hint: 'Signs: +\u00a0+ · −\u00a0+\u00a0−\u00a0+ · −\u00a0−',
+    also: [
+      { alg: "Rw U2 Rw F2 Rw F2 Rw' F2 Rw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+        note: 'The same algorithm with no x and no Lw: every wide turn is Rw, the signs are the same (plus the first Rw), and the half turns are U2, then F2 three times, then U2 four times.' },
+    ],
   },
   OLL_PARITY_PURE: {
     full: D.OLL_PARITY_PURE,
@@ -30,7 +35,7 @@ export const MEMO = {
       ["B2 2R2", 'Undo the set-up'],
     ],
     words: "2R2 B2 · U2 2L · U2 2P · U2 2R · U2 F2 2R F2 · 2J · B2 2R2",
-    hint: 'Slice order in the middle: 2L, 2R\', 2R, 2R, 2L\' (the left slice opens and closes it)',
+    hint: 'Slices in the middle: 2L, 2R\', 2R, 2R, 2L\'. The left slice opens and closes it; the right slice goes down once, then up twice.',
   },
   PLL_PARITY: {
     full: `${D.PLL_PARITY} ${D.PLL_PARITY_AFTER}`,
@@ -43,6 +48,12 @@ export const MEMO = {
     ],
     words: "2R2 U2 · 2R2 Uw2 · 2R2 Uw2 · U2",
     hint: 'Top turns: U2, Uw2, Uw2, U2 (thin, wide, wide, thin)',
+    also: [
+      { alg: "U2 2R2 U2 2R2 Uw2 2R2 Uw2",
+        note: 'The same result with the last U2 moved to the start. Top half turn and 2R2 take turns; the top turns go thin, thin, wide, wide.' },
+      { alg: "2R2 U2 2R2 Uw2 2R2 2U2",
+        note: 'The same result with the last Uw2 U2 written as one turn (2U2, the inner slice only). The top turn after each 2R2 is: the top layer, both top layers, the inner layer.' },
+    ],
   },
   FLIP: {
     full: D.FLIP,

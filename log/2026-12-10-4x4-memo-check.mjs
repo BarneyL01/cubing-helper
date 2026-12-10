@@ -52,6 +52,13 @@ for (const [k, m] of Object.entries(MEMO)) {
   // the same as a cube: applying the decoded words equals applying the algorithm
   const a = applyAlg(solvedCube(4), dec).map(keyOf).join(), b = applyAlg(solvedCube(4), full).map(keyOf).join();
   if (a !== b) fail(`${k}: decoded words act differently`);
+  for (const o of m.also || []) {
+    // same-looking cube: compare the sorted sticker keys (position + colour), since a 4x4's centre pieces of one colour
+    // look the same and may swap among themselves (the wide-turn version does that)
+    const look = (x) => applyAlg(solvedCube(4), x).map((t) => keyOf(t) + t.colour).sort().join();
+    const c = look(o.alg) === look(full) ? b : '';
+    if (c !== b) fail(`${k}: also "${o.alg}" acts differently`); else console.log('   also ok:', o.alg);
+  }
   console.log('ok', k, '=', full);
 }
 if (norm(MEMO.PLL_PARITY.full) !== norm(`${D.PLL_PARITY} ${D.PLL_PARITY_AFTER}`)) fail('PLL_PARITY full');

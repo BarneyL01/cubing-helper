@@ -5,7 +5,7 @@ import { solvedCube, applyAlg, changedStickers, keyOf, invertAlg } from './cube-
 import { cubeSvg } from './cube-nxn-draw.js?v=1';
 import * as D from '../data/four-by-four.js?v=3';
 import { mountPlayers } from './nxn-player.js?v=3';
-import { MEMO } from '../data/four-by-four-memo.js?v=1';
+import { MEMO } from '../data/four-by-four-memo.js?v=2';
 
 const resolve = (s) => s.replace(/\{(\w+)\}/g, (_, k) => D[k]).replace(/inv\(([^)]*)\)/g, (_, a) => invertAlg(a));
 for (const el of document.querySelectorAll('.nxn-pic')) {
@@ -28,6 +28,7 @@ for (const el of document.querySelectorAll('.nxn-memo[data-memo]')) {
     <p>${esc(m.pattern)}</p>
     <div class="table-wrap"><table class="bld-table"><thead><tr><th>Part</th><th>Remember</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${m.hint ? `<p>${esc(m.hint)}</p>` : ''}
+    ${(m.also || []).map((o) => `<p><strong>Written another way:</strong> <code>${esc(o.alg)}</code><br>${esc(o.note)}</p>`).join('')}
     <p class="nxn-memo-words">Words: <code>${esc(m.words)}</code></p>`;
 }
 // a playable 3D cube under each algorithm (js/nxn-player.js)
