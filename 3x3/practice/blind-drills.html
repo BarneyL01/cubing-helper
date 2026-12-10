@@ -6,7 +6,7 @@
   <title>Blind drills — Cubing Helper</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="../../css/style.css?v=18" />
-  <link rel="stylesheet" href="../../css/drills.css?v=9" />
+  <link rel="stylesheet" href="../../css/drills.css?v=10" />
   <script type="module" src="../../js/site-chrome.js?v=26"></script>
 </head>
 <body>
@@ -51,6 +51,11 @@
           <label><input type="radio" name="l-kind" value="corners" checked /> Corners</label>
           <label><input type="radio" name="l-kind" value="edges" /> Edges</label>
           <label><input type="radio" name="l-kind" value="both" /> Both</label>
+        </fieldset>
+        <fieldset>
+          <legend>Cube</legend>
+          <label><input type="radio" name="l-cube" value="solved" checked /> Solved (the sticker is in its own spot)</label>
+          <label><input type="radio" name="l-cube" value="scrambled" /> Scrambled: name the letter from the sticker's colours</label>
         </fieldset>
         <fieldset>
           <legend>Direction</legend>
@@ -238,11 +243,12 @@
   </main>
 
   <script type="module">
-    import { bldNet, colourNet } from '../../js/bld-net.js?v=4';
+    import { bldNet, colourNet } from '../../js/bld-net.js?v=5';
+    import { scrambledLetter, pieceLetters } from '../../js/letter-scrambled.js?v=1';
     import { rotatableCube } from '../../js/cube-rotatable.js?v=5';
     import { mountViewToggle } from '../../js/view-toggle.js';
     import { solvedCube } from '../../js/cube-sim.js';
-    import { bldPlan, randomScramble } from '../../js/bld-memo.js';
+    import { bldPlan, randomScramble, scrambledState } from '../../js/bld-memo.js';
     import { orozcoCornerPlan } from '../../js/orozco.js?v=2';
     import { orozcoPPlan } from '../../js/orozco-p.js?v=3';
     import { orozcoDPlan } from '../../js/orozco-d.js?v=1';
@@ -323,6 +329,18 @@
       const threeD = radio('l-pic') === '3d';
       $('l-net').hidden = threeD;
       $('l-cube').hidden = !threeD;
+      if (item.scramble) {
+        // scrambled cube: outline where the letter's sticker is now; the label (after the answer) is its own letter
+        const state = scrambledState(item.scramble);
+        if (!threeD) { $('l-net').innerHTML = colourNet(state, COLOURS, { marks: marked ? new Set([item.key]) : new Set() }); return; }
+        if (!letterCube) { letterCube = rotatableCube(state, { palette: COLOURS, label: 'Scrambled cube; drag to turn it' }); $('l-cube').appendChild(letterCube.element); }
+        else letterCube.update(state);
+        const labels = $('l-faces').checked ? Object.fromEntries(Object.entries(CENTRE_KEYS).map(([f, k]) => [k, f])) : {};
+        if (label) labels[item.key] = item.letter;
+        if (marked) letterCube.setView(item.view); else letterCube.reset();
+        letterCube.setMarks(marked ? { [item.key]: '#ff1fa6' } : {}, labels);
+        return;
+      }
       if (!threeD) {
         $('l-net').innerHTML = bldNet(item.kind, { marked: marked ? [item.letter] : [], letters: label ? [item.letter] : false, colours: COLOURS, faces: $('l-faces').checked });
         return;
@@ -330,7 +348,7 @@
       if (!letterCube) {
         letterCube = rotatableCube(solvedCube(), { palette: COLOURS, label: 'Cube; drag to turn it' });
         $('l-cube').appendChild(letterCube.element);
-      }
+      } else letterCube.update(solvedCube());
       const t = stickerKey(item.kind, item.letter);
       const labels = $('l-faces').checked ? Object.fromEntries(Object.entries(CENTRE_KEYS).map(([f, k]) => [k, f])) : {};
       if (label) labels[t.key] = item.letter;
@@ -348,7 +366,9 @@
     function showLetter() {
       const item = saved.letter;
       const kindWord = item.kind === 'edges' ? 'Edge' : 'Corner';
-      $('l-kind-label').textContent = `${kindWord} sticker`;
+      $('l-kind-label').textContent = item.scramble
+        ? (item.dir === 'sticker' ? `${kindWord} sticker on a scrambled cube: whose sticker is it?` : `Scrambled cube: where is this ${kindWord.toLowerCase()} sticker now?`)
+        : `${kindWord} sticker`;
       $('l-answer').hidden = true;
       $('l-show').disabled = false;
       if (item.dir === 'sticker') {
@@ -358,11 +378,13 @@
         $('l-letter').textContent = item.letter;
         drawLetterPic(item, {});
       }
-      $('l-answer').textContent = `${item.letter}: the ${item.kind === 'edges' ? 'edge' : 'corner'} ${PIECE[item.kind][item.letter]}, ${PIECE[item.kind][item.letter][0]} sticker`;
+      $('l-answer').textContent = item.scramble
+        ? `${item.letter}: the ${item.colours[0]} sticker of the ${item.colours.join('–')} ${item.kind === 'edges' ? 'edge' : 'corner'} (its letters ${pieceLetters(item.kind, item.letter).join(' ')}). It is sitting in the ${item.spot} spot.`
+        : `${item.letter}: the ${item.kind === 'edges' ? 'edge' : 'corner'} ${PIECE[item.kind][item.letter]}, ${PIECE[item.kind][item.letter][0]} sticker`;
     }
     function nextLetter() {
       const r = randomLetter(radio('l-kind'), Math.random, saved.letter?.letter);
-      saved.letter = { ...r, dir: radio('l-dir') };
+      saved.letter = radio('l-cube') === 'scrambled' ? { ...scrambledLetter(r.kind, r.letter), dir: radio('l-dir') } : { ...r, dir: radio('l-dir') };
       save();
       showLetter();
     }
@@ -436,9 +458,10 @@
       mountViewToggle($('l-keep-awake'), { view: false });
     lTimerView();
     }));
-    document.querySelectorAll('input[name="l-kind"], input[name="l-dir"]').forEach((i) => i.addEventListener('change', () => {
+    document.querySelectorAll('input[name="l-kind"], input[name="l-dir"], input[name="l-cube"]').forEach((i) => i.addEventListener('change', () => {
       saved.letterKind = radio('l-kind');
       saved.letterDir = radio('l-dir');
+      saved.letterCube = radio('l-cube');
       nextLetter();
     }));
 
@@ -932,6 +955,7 @@
     }
     if (saved.letterKind) setRadio('l-kind', saved.letterKind);
     if (saved.letterDir) setRadio('l-dir', saved.letterDir);
+    if (saved.letterCube) setRadio('l-cube', saved.letterCube);
     if (saved.letterPic) setRadio('l-pic', saved.letterPic);
     $('l-faces').checked = !!saved.faceLabels; // off unless turned on
     if (saved.letterTimer) {

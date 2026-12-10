@@ -153,3 +153,6 @@ text.net-letter-on-colour {
 :root[data-theme="dark"] .pd-ok { color: #6fd08c; }
 :root[data-theme="dark"] .pd-bad { color: #ff8a80; }
 .pd-score { margin: 0.3rem 0; text-align: center; color: var(--text-muted); min-height: 1.3em; }
+
+/* Letters on a scrambled cube: the outlined sticker on the flat net (same as Roux practice) */
+rect.net-outline { stroke: #e0218a; stroke-width: 1.4; }
