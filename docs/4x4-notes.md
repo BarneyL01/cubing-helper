@@ -63,3 +63,5 @@ setup/slice/insert pairs each case (the video shows examples, not a list).
 - `js/cube-rotatable.js` now takes `size` (4) and `turnOf`; positions are cubie units (the simulator's doubled coordinates / 2).
 - `log/2026-12-10-4x4-players-check.mjs`: every case player ends solved, and the 3D turn of each of the 21 moves used puts
   every sticker where the simulator does.
+- Owner (2026-12-10): every player starts at the situation the moves solve, not from solved; `data-only` greys the pieces that
+  do not matter (checked by the players checker, which fails on a player without `data-before`).

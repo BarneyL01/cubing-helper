@@ -67,12 +67,12 @@
       </tbody>
     </table></div>
 <div class="nxn-players">
-      <div class="nxn-player" data-name="One piece" data-alg="Rw U Rw'" data-done="The front centre's top-right piece and the top centre's front-left piece have swapped."></div>
-      <div class="nxn-player" data-name="Two pieces" data-alg="Rw U2 Rw'" data-done="The front centre's right column and the top centre's left column have swapped."></div>
-      <div class="nxn-player" data-name="Last two centres" data-alg="Rw U2 Rw' U2 Rw U2 Rw'" data-done="The right columns of the top and front centres have swapped."></div>
+      <div class="nxn-player" data-name="One piece" data-alg="Rw U Rw'" data-before="inv(Rw U Rw')" data-only="centres" data-start="A white piece is in the green centre (bottom right) and a green piece is in the white centre (back left)." data-done="Both centres are one colour again. Only centres are coloured here; edges and corners do not matter yet."></div>
+      <div class="nxn-player" data-name="Two pieces" data-alg="Rw U2 Rw'" data-before="inv(Rw U2 Rw')" data-only="centres" data-start="The green centre's right column is white and the white centre's left column is green." data-done="Both centres are one colour again."></div>
+      <div class="nxn-player" data-name="Last two centres" data-alg="Rw U2 Rw' U2 Rw U2 Rw'" data-before="inv(Rw U2 Rw' U2 Rw U2 Rw')" data-only="centres" data-start="The right columns of the white and green centres have each other's colour." data-done="Both centres are one colour again."></div>
     </div>
-    <p class="bld-note">Each cube starts solved: press Play or Next to see the move, drag the cube or use the y / x buttons to
-      look at other sides. These moves also move edge pieces and corners. That does not
+    <p class="bld-note">Each cube starts at the case the moves fix (only the centres coloured): press Play or Next, and drag the
+      cube or use the y / x buttons to look at other sides. These moves also move edge pieces and corners. That does not
       matter yet: edges are paired in step 2, and the 3x3 stage solves the rest.</p>
 
     <h2 class="section-heading" id="edges" data-short="Edges">Step 2: pairing the edges</h2>
@@ -144,6 +144,6 @@
     <p>Yes, there is a Roux-style 4x4 method: the <a href="meyer.html">Meyer method</a>. It builds blocks on the left and right
       as in Roux, then finishes with CMLL and the last six edges.</p>
   </main>
-  <script type="module" src="../js/four-by-four-page.js?v=4"></script>
+  <script type="module" src="../js/four-by-four-page.js?v=5"></script>
 </body>
 </html>

@@ -5,12 +5,27 @@
 //   data-alg: the moves played; data-before: moves done to a solved cube first (the case), default none;
 //   {NAME} = that constant from data/four-by-four.js, inv(...) = the moves backwards.
 //   Several parts: separate data-alg and data-name with | (e.g. data-name="Flip move|Pairing move").
+//   data-only: colour only some pieces (the rest grey), by where they belong on the solved cube; comma-separated names
+//   from ONLY below (e.g. data-only="centres").
 import { solvedCube, applyAlg, invertAlg, parseMove } from './cube-nxn.js?v=1';
 import { createMoveRunner } from './move-runner.js?v=4';
 import * as D from '../data/four-by-four.js?v=2';
 
 // white top, green front (as the pictures on the page)
-const PALETTE = { U: '#ffffff', D: '#ffd500', F: '#009b48', B: '#0046ad', R: '#b71234', L: '#ff5800' };
+const PALETTE = { U: '#ffffff', D: '#ffd500', F: '#009b48', B: '#0046ad', R: '#b71234', L: '#ff5800', X: '#6b7280' };
+// piece groups by home position (doubled coordinates: -3, -1, 1, 3)
+export const ONLY = {
+  centres: (p) => p.filter((v) => Math.abs(v) === 3).length === 1,
+  'block-left': (p) => p[0] === -3 && p[1] <= 1, // the 1x3x4 block: left layer, bottom three rows
+  'block-bottom-back': (p) => p[1] === -3 && p[2] <= 1, // the same block as held while pairing (bottom layer, back three rows)
+  'column-FR': (p) => p[0] === 3 && p[2] === 3 && p[1] <= 1, // the front-right edge pair and the corner below it
+  'column-FL': (p) => p[0] === -3 && p[2] === 3 && p[1] <= 1,
+};
+const homeP = (s) => s.home.split('|')[0].split(',').map(Number);
+export const greyExcept = (names) => {
+  const tests = names.split(',').map((n) => ONLY[n.trim()]).filter(Boolean);
+  return (st) => st.map((s) => (tests.some((t) => t(homeP(s))) ? s : { ...s, colour: 'X' }));
+};
 export const resolveAlg = (s) => String(s || '').replace(/\{(\w+)\}/g, (_, k) => D[k]).replace(/inv\(([^)]*)\)/g, (_, a) => invertAlg(a)).trim();
 
 // the simulator uses doubled coordinates (-3, -1, 1, 3); the 3D cube uses cubie units (-1.5 … 1.5)
@@ -37,7 +52,7 @@ export function mountPlayers(root = document) {
     runner.set({
       parts: algs.map((a, i) => ({ name: (names[i] || names[0]).trim(), moves: resolveAlg(a) })),
       start: applyAlg(solvedCube(4), resolveAlg(host.dataset.before)),
-      shown: toUnits,
+      shown: host.dataset.only ? (st) => toUnits(greyExcept(host.dataset.only)(st)) : toUnits,
       startText: host.dataset.start || '',
       doneText: host.dataset.done || '',
     });

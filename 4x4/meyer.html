@@ -76,12 +76,12 @@
       </tbody>
     </table></div>
     <div class="nxn-players">
-      <div class="nxn-player" data-name="One piece" data-alg="Rw U Rw'" data-done="The front centre's top-right piece and the top centre's front-left piece have swapped."></div>
-      <div class="nxn-player" data-name="Two pieces" data-alg="Rw U2 Rw'" data-done="The front centre's right column and the top centre's left column have swapped."></div>
-      <div class="nxn-player" data-name="Last two centres" data-alg="Rw U2 Rw' U2 Rw U2 Rw'" data-done="The right columns of the top and front centres have swapped."></div>
+      <div class="nxn-player" data-name="One piece" data-alg="Rw U Rw'" data-before="inv(Rw U Rw')" data-only="centres" data-start="A white piece is in the green centre (bottom right) and a green piece is in the white centre (back left)." data-done="Both centres are one colour again. Only centres are coloured here; edges and corners do not matter yet."></div>
+      <div class="nxn-player" data-name="Two pieces" data-alg="Rw U2 Rw'" data-before="inv(Rw U2 Rw')" data-only="centres" data-start="The green centre's right column is white and the white centre's left column is green." data-done="Both centres are one colour again."></div>
+      <div class="nxn-player" data-name="Last two centres" data-alg="Rw U2 Rw' U2 Rw U2 Rw'" data-before="inv(Rw U2 Rw' U2 Rw U2 Rw')" data-only="centres" data-start="The right columns of the white and green centres have each other's colour." data-done="Both centres are one colour again."></div>
     </div>
-    <p class="bld-note">Each cube starts solved: press Play or Next to see the move. Turn the cube with y' to watch the left
-      layer: it never moves.</p>
+    <p class="bld-note">Each cube starts at the case the moves fix (only the centres coloured): press Play or Next. Turn the cube
+      with y' to watch the left layer: it never moves.</p>
 
     <h2 class="section-heading" id="edges" data-short="Pairing">Step 4: pairing the remaining edges</h2>
     <p><strong>Position.</strong> The video turns the cube so the first block is on the bottom and at the back: the bottom layer's back three rows.
@@ -122,15 +122,15 @@
       </tbody>
     </table></div>
     <div class="nxn-players">
-      <div class="nxn-player" data-name="R U' R'" data-alg="R U' R'" data-done="From solved: the centres are untouched."></div>
-      <div class="nxn-player" data-name="F' U' F" data-alg="F' U' F" data-done="From solved: the centres are untouched."></div>
-      <div class="nxn-player" data-name="F R U' R' F'" data-alg="{MEYER_INSERT_FR}" data-done="From solved: the centres are untouched."></div>
-      <div class="nxn-player" data-name="Flip" data-alg="{FLIP}" data-done="From solved: the centres are untouched."></div>
+      <div class="nxn-player" data-name="R U' R'" data-alg="R U' R'" data-before="inv(R U' R')" data-only="block-bottom-back,column-FR" data-start="The green–red edge pair is at the top front and the green–red–yellow corner at the top front left. Coloured: the block (bottom, back) and these pieces." data-done="Both are in the front-right slot; R moves the block for a moment, the end puts it back; the centres never moved."></div>
+      <div class="nxn-player" data-name="F' U' F" data-alg="F' U' F" data-before="inv(F' U' F)" data-only="block-bottom-back,column-FR" data-start="The green–red edge pair is at the top left and the green–red–yellow corner at the top front right." data-done="Both are in the front-right slot; the block and the centres never moved."></div>
+      <div class="nxn-player" data-name="F R U' R' F'" data-alg="{MEYER_INSERT_FR}" data-before="inv({MEYER_INSERT_FR})" data-only="block-bottom-back,column-FL" data-start="The green–orange edge pair is at the top left and the green–orange–yellow corner at the top back left." data-done="Both are in the front-left slot; R moves the block for a moment, the end puts it back; the centres never moved."></div>
+      <div class="nxn-player" data-name="Flip" data-alg="{FLIP}" data-before="inv({FLIP})" data-only="block-bottom-back,column-FR" data-start="The green–red edge pair in the front-right slot shows red at the front (flipped), and its corner is out of place." data-done="The pair shows green at the front; the block is back in place (R and F move it for a moment)."></div>
     </div>
     <p>When all the edges are paired, the video turns the cube down: <code class="nxn-alg" data-from="MEYER_TO_ROUX"></code> (checked: this puts the block on the left), and
       finishes as Roux.</p>
     <div class="nxn-players">
-      <div class="nxn-player" data-name="To Roux" data-alg="{MEYER_TO_ROUX}" data-done="The block that was on the bottom at the back is now on the left."></div>
+      <div class="nxn-player" data-name="To Roux" data-alg="{MEYER_TO_ROUX}" data-before="inv({MEYER_TO_ROUX})" data-only="block-left,centres" data-start="Held as while pairing: white at the front, red on top, the block on the bottom at the back (press x2 to see it). Coloured: the block and the centres." data-done="Held for Roux: white on top, green at the front, the block on the left."></div>
     </div>
 
     <h2 class="section-heading" id="parity" data-short="Parity">Step 5: parity</h2>
@@ -208,7 +208,7 @@
       <li><strong>The block</strong>: the build order beyond the video's example, and drills for it.</li>
     </ul>
     <div class="nxn-players">
-      <div class="nxn-player" data-name="Edge 3-cycle" data-alg="{WING_CYCLE}" data-done="From solved: three edge halves have moved, nothing else."></div>
+      <div class="nxn-player" data-name="Edge 3-cycle" data-alg="{WING_CYCLE}" data-before="inv({WING_CYCLE})" data-start="Three edge halves are in each other's places: the right half of the top-front edge, the right half of the top-back edge and the lower half of the front-right edge." data-done="All three are back; nothing else moved."></div>
     </div>
 
     <h2 class="section-heading" id="links" data-short="Links">Sources and links</h2>
@@ -220,6 +220,6 @@
         and <a href="https://www.speedsolving.com/wiki/index.php/Mehtad">Mehtad</a>.</li>
     </ul>
   </main>
-  <script type="module" src="../js/four-by-four-page.js?v=4"></script>
+  <script type="module" src="../js/four-by-four-page.js?v=5"></script>
 </body>
 </html>

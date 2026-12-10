@@ -414,7 +414,7 @@ built ahead of being asked for. As of 2026-10-03:
   `js/cube-nxn.js` (notation R, Rw, 2R inner slice, x y z; pages write Rw and 2R, never r) and picture `js/cube-nxn-draw.js`;
   algorithms in `data/four-by-four.js`, every claim checked by `log/2026-12-10-4x4-check.mjs`. **Move players** (owner, 2026-12-10): a
   3D cube under every algorithm, always shown, starting at the case, Back / Next / Play (`js/nxn-player.js`, `.nxn-player`
-  with `data-alg` / `data-before` / `data-name`, `|` for parts; `js/move-runner.js` and `js/cube-rotatable.js` take `size` and
+  with `data-alg` / `data-before` / `data-name` / `data-only` (grey all but centres, a block, a slot), `|` for parts; **every player starts at the case it solves, never from solved** (owner); `js/move-runner.js` and `js/cube-rotatable.js` take `size` and
   `turnOf` for other sizes); checked by `log/2026-12-10-4x4-players-check.mjs`. The notation pictures stay still pictures. **Read `docs/4x4-notes.md` before 4x4 work** (checked facts, what was tried for Meyer edge pairing). Note: the OLL parity algorithm
   also moves/twists the two front top corners (checked); PLL parity needs a U2 after it. `log/2026-12-10-4x4.md`.
 - **Megaminx** — last-layer notes (Gray star, align star, Gray corners).
