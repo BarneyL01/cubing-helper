@@ -80,3 +80,9 @@ button.tc-tile { cursor: pointer; }
 .cube-rot-svg { display: block; width: 100%; height: auto; }
 .cube-rot-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
 .tc-drill-cube { max-width: 320px; margin-bottom: 0.75rem; }
+/* timer (2026-12-10) */
+.tc-timer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin: 1rem 0 0.25rem; }
+.tc-timer .btn { min-height: 44px; }
+.tc-timer-time { font: 700 1.6rem/1 ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; min-width: 5.5ch; }
+.tc-timer.is-running .tc-timer-time { color: var(--accent); }
+.tc-timer .bld-muted { flex-basis: 100%; font-size: 0.9rem; min-height: 1.3em; }

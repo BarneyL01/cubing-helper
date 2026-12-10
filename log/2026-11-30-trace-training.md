@@ -54,3 +54,11 @@ stats, export/import round trip and corrupt imports. Browser (390 px): no errors
 `js/cube-rotatable.js` (v=5): buttons now y' · y · x' · x · x2 · Reset. x turns the cube like R (front face up), x' the
 other way; both turn smoothly like the others. Checked on a solved cube in the browser: after x the top is green (the front),
 after x' twice from there the top is blue (the back). Importers' versions bumped.
+
+## 2026-12-10: timer on Trace check
+Owner: check as many times as needed; the timer stops only on a correct check and records the time. Start: a Start timer button
+(owner's choice). The running timer is saved with its scramble (survives a reload; a new scramble cancels it); each check while it
+runs counts; the correct check is logged with `ms` and `tries` (`js/trace-log.js` keeps them). Mistakes view: "Timed traces"
+(count, best, middle of the last 10, right on the first check) and a table of the last 10 (time, checks).
+`node log/trace-checker.mjs`: ALL OK. Browser at 390 px: start, wrong check keeps it running, reload keeps it, correct check
+stops and logs it, new scramble resets it, no errors.

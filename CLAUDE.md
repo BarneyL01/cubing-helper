@@ -345,7 +345,7 @@ built ahead of being asked for. As of 2026-10-03:
   **Trace check** (`3x3/practice/trace-check.html`, Practice section, 2026-11-30, spec from the owner): type your own trace
   (edges from U, corners from C, optional twisted corners = the letter where white/yellow sits, flipped edges, required
   Parity Yes/No); `js/trace-check.js` walks it as buffer swaps on the scrambled state and names the first mistake (9 codes) with
-  the right trace from there and Retry; Flat net / 3D cube switch (2026-12-03, `pic`); worksheet (coverage tiles, Not covered, targets = unsolved pieces − 1 + cycle breaks,
+  the right trace from there and Retry; Flat net / 3D cube switch (2026-12-03, `pic`); timer (2026-12-10: Start button, runs through wrong checks, stops on the first correct one, logged with `ms` and `tries`; Timed traces in the Mistakes view); worksheet (coverage tiles, Not covered, targets = unsolved pieces − 1 + cycle breaks,
   parity from the edge count; Live / Blank modes); Find the mistake drill (one planted mistake, each verified by the checker);
   error log `js/trace-log.js` (`cubing-helper:trace-log`: checks, real-solve mistakes by stage, drills kept apart; counts by type
   in the last 30, accuracy over the last 10 checks, mastery default 9 of 10; export/import JSON). **Statistics and history are

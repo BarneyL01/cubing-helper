@@ -13,7 +13,7 @@ export const emptyLog = () => ({ version: 1, mastery: { ...DEFAULT_MASTERY }, en
 
 export function addEntry(log, e) {
   const entry = { at: e.at || new Date().toISOString(), source: e.source, type: e.type || 'none' };
-  for (const k of ['list', 'step', 'scramble', 'stage', 'note', 'right', 'answered']) if (e[k] !== undefined && e[k] !== null && e[k] !== '') entry[k] = e[k];
+  for (const k of ['list', 'step', 'scramble', 'stage', 'note', 'right', 'answered', 'ms', 'tries']) if (e[k] !== undefined && e[k] !== null && e[k] !== '') entry[k] = e[k];
   return { ...log, entries: [...log.entries, entry].slice(-MAX_ENTRIES) };
 }
 
@@ -30,11 +30,16 @@ export function stats(log) {
   const lastM = checks.slice(-m.of);
   const rightM = lastM.filter((e) => e.type === 'none').length;
   const drills = log.entries.filter((e) => e.source === 'drill').slice(-30);
+  // timed traces (2026-12-10): the check that stopped the timer carries ms and tries (checks it took)
+  const timed = checks.filter((e) => e.type === 'none' && Number.isFinite(e.ms));
+  const last = timed.slice(-10), ms = last.map((e) => e.ms).sort((a, b) => a - b);
+  const median = ms.length ? (ms.length % 2 ? ms[(ms.length - 1) / 2] : (ms[ms.length / 2 - 1] + ms[ms.length / 2]) / 2) : null;
   return {
     recent: real.length, byType, top: byType.length ? byType[0][0] : null,
     accuracy: { right: last10.filter((e) => e.type === 'none').length, of: last10.length },
     mastery: { ...m, rightNow: rightM, have: lastM.length, met: lastM.length >= m.of && rightM >= m.right },
     drill: { right: drills.filter((e) => e.right).length, of: drills.length },
+    timed: { count: timed.length, recent: last.slice().reverse(), best: timed.length ? Math.min(...timed.map((e) => e.ms)) : null, median, firstTry: last.filter((e) => e.tries === 1).length },
   };
 }
 

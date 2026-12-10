@@ -60,6 +60,7 @@ function useScramble(scramble, keepPrevious = true) {
   $('result').replaceChildren();
   save();
   drawWorksheet();
+  queueMicrotask(() => drawTimer()); // after the module has run (drawTimer's state is declared further down)
 }
 function newTrace() {
   st.fields = { edges: '', corners: '', twists: '', flips: '' }; st.parity = null;
@@ -201,16 +202,52 @@ function drawResult(r) {
   const rest = r.mistakes.slice(1);
   if (rest.length) box.append(el('p', 'bld-note', `Also: ${rest.map((x) => x.message).join(' · ')}`));
 }
+// ---------- timer: Start, then it runs until a check is correct; that check is logged with the time and the number of checks
+export const fmtTime = (ms) => { const t = Math.floor(ms / 100); const m = Math.floor(t / 600), s = Math.floor((t % 600) / 10); return `${m}:${String(s).padStart(2, '0')}.${t % 10}`; };
+let timerRaf = 0;
+const running = () => !!(st.timer && st.timer.scramble === st.scramble);
+function drawTimer() {
+  cancelAnimationFrame(timerRaf);
+  if (st.timer && st.timer.scramble !== st.scramble) { st.timer = null; save(); } // a new scramble cancels it
+  $('timer-btn').textContent = running() ? 'Cancel timer' : 'Start timer';
+  $('tc-timer').classList.toggle('is-running', running());
+  if (running()) {
+    const tick = () => { $('timer-time').textContent = fmtTime(Date.now() - st.timer.start); timerRaf = requestAnimationFrame(tick); };
+    tick();
+    $('timer-note').textContent = st.timer.tries ? `${st.timer.tries} ${st.timer.tries === 1 ? 'check' : 'checks'} so far. It stops when a check is correct.` : 'Running. It stops on your first correct check.';
+  } else if (st.lastTime && st.lastTime.scramble === st.scramble) {
+    $('timer-time').textContent = fmtTime(st.lastTime.ms);
+    $('timer-note').textContent = `Correct in ${fmtTime(st.lastTime.ms)}, ${st.lastTime.tries} ${st.lastTime.tries === 1 ? 'check' : 'checks'}.`;
+  } else { $('timer-time').textContent = '0:00.0'; $('timer-note').textContent = 'Times your trace. It stops on your first correct check.'; }
+}
+$('timer-btn').addEventListener('click', () => {
+  if (running()) { st.timer = null; st.lastTime = null; } else { st.timer = { start: Date.now(), tries: 0, scramble: st.scramble }; st.lastTime = null; }
+  save(); drawTimer();
+});
+
 let lastLogged = '';
 $('check-btn').addEventListener('click', () => {
   if (st.parity === null) { $('result').replaceChildren(el('p', 'tc-bad', 'Set Parity to Yes or No first: that is part of the check.')); return; }
   const trace = { ...st.fields, parity: st.parity };
   const r = checkTrace(st.scramble, trace, facts);
   drawResult(r);
+  let timed = null;
+  if (running()) {
+    st.timer.tries++;
+    if (r.ok) {
+      timed = { ms: Date.now() - st.timer.start, tries: st.timer.tries, scramble: st.scramble };
+      st.timer = null; st.lastTime = timed;
+      $('timer-time').textContent = fmtTime(timed.ms);
+      $('timer-note').textContent = `Correct in ${fmtTime(timed.ms)}, ${timed.tries} ${timed.tries === 1 ? 'check' : 'checks'}. Logged below.`;
+      $('result').prepend(el('p', 'tc-ok', `Time: ${fmtTime(timed.ms)} (${timed.tries} ${timed.tries === 1 ? 'check' : 'checks'}).`));
+      lastLogged = ''; // always log the timed result
+    }
+    save(); drawTimer();
+  }
   const sig = JSON.stringify([st.scramble, trace]);
   if (sig !== lastLogged) {
     lastLogged = sig;
-    log = TL.addEntry(log, { source: 'check', scramble: st.scramble, type: r.first ? r.first.code : 'none', list: r.first?.list, step: r.first?.step });
+    log = TL.addEntry(log, { source: 'check', scramble: st.scramble, type: r.first ? r.first.code : 'none', list: r.first?.list, step: r.first?.step, ms: timed?.ms, tries: timed?.tries });
     saveTheLog(); drawStats();
   }
 });
@@ -299,6 +336,15 @@ function drawStats() {
   const box = $('stats');
   box.replaceChildren();
   box.append(el('p', 'tc-line', `Trace accuracy: ${s.accuracy.right} of the last ${s.accuracy.of} checks correct.`));
+  if (s.timed.count) {
+    box.append(el('p', 'tc-line', `Timed traces: ${s.timed.count}. Best ${fmtTime(s.timed.best)}; middle of the last ${s.timed.recent.length}: ${fmtTime(s.timed.median)}; right on the first check: ${s.timed.firstTry} of ${s.timed.recent.length}.`));
+    const t = el('table', 'bld-table tc-count-table');
+    t.createCaption().textContent = 'Last timed traces (newest first)';
+    const h = t.createTHead().insertRow(); ['When', 'Time', 'Checks'].forEach((x) => h.append(el('th', null, x)));
+    const b = t.createTBody();
+    for (const e of s.timed.recent) { const r = b.insertRow(); r.append(el('td', null, e.at.slice(5, 16).replace('T', ' ')), el('td', null, fmtTime(e.ms)), el('td', null, String(e.tries))); }
+    const w = el('div', 'table-wrap'); w.append(t); box.append(w);
+  }
   const m = s.mastery;
   box.append(el('p', `tc-line ${m.met ? 'tc-ok' : ''}`, `Mastery (${m.right} of the last ${m.of}): ${m.met ? 'met' : `not yet (now ${m.rightNow} of ${m.have})`}.`));
   if (s.byType.length) {
