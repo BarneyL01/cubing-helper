@@ -112,6 +112,8 @@ content and drills get added as they're actually needed.
 
 - Phone reader: outcome first, short, tables for comparisons, bullets for lists, no similes/metaphors/analogies.
   Ask when something is unclear rather than guessing (the owner has said so several times).
+- **Show concrete examples before building** (owner, 2026-12-10): for a new set of algorithms or a new method, first show a few real
+  cases from best to worst, side by side with what exists now, and get a yes before building pages or drills. Remind the owner of this.
 - **"Qig"** in a message = "questions if gaps": before building, ask about anything unclear or missing in the request (owner, 2026-11-18).
 - Blind / 3-style: **Speffz sticker letters only** — never UFR-style or "corner V" names; "the buffer" for C;
   explain new ideas with Orozco as the bridge. Full notes, verified facts and past decisions:
