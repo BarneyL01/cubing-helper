@@ -1,7 +1,8 @@
 // Error log for the Trace check page: one entry per check, per real-solve mistake and per drill answer.
 // Kept on this device only (localStorage), with JSON export and import. No DOM; checked by log/trace-checker.mjs.
 // Entry: { at (ISO date), source: 'check' | 'real' | 'drill', type (a mistake code or 'none'; real-solve recall /
-// execution subtypes too), list, step, scramble, stage (real), note (real), right (drill), answered (drill) }.
+// execution subtypes too), list, step, scramble, stage (real), note (real), right (drill), answered (drill),
+// attempt (check: its number on that scramble, since 2026-12-11), ms / tries (timed checks) }.
 export const LOG_KEY = 'cubing-helper:trace-log';
 export const SOURCES = ['check', 'real', 'drill'];
 export const STAGES = { memo: 'Memo (wrong target)', recall: 'Recall (memo right, wrong pair retrieved)', execution: 'Execution (wrong setup or algorithm)' };
@@ -13,8 +14,24 @@ export const emptyLog = () => ({ version: 1, mastery: { ...DEFAULT_MASTERY }, en
 
 export function addEntry(log, e) {
   const entry = { at: e.at || new Date().toISOString(), source: e.source, type: e.type || 'none' };
-  for (const k of ['list', 'step', 'scramble', 'stage', 'note', 'right', 'answered', 'ms', 'tries']) if (e[k] !== undefined && e[k] !== null && e[k] !== '') entry[k] = e[k];
+  for (const k of ['list', 'step', 'scramble', 'stage', 'note', 'right', 'answered', 'ms', 'tries', 'attempt']) if (e[k] !== undefined && e[k] !== null && e[k] !== '') entry[k] = e[k];
   return { ...log, entries: [...log.entries, entry].slice(-MAX_ENTRIES) };
+}
+
+// the check number this would be on a scramble: checks already logged for it + 1
+export const attemptOn = (log, scramble) => log.entries.filter((e) => e.source === 'check' && e.scramble === scramble).length + 1;
+
+// per scramble (2026-12-11, owner): checks until the first correct one. Checks are grouped by scramble in the order each scramble
+// was first checked; the last `n` scrambles count. firstTry = right on the first check, later = right on check 2 or more,
+// notYet = no correct check (yet). dist = scrambles by checks needed (1, 2, 3, 4+).
+export function scrambleStats(log, n = 20) {
+  const groups = new Map();
+  for (const e of log.entries) if (e.source === 'check' && e.scramble) { if (!groups.has(e.scramble)) groups.set(e.scramble, []); groups.get(e.scramble).push(e); }
+  const list = [...groups.values()].slice(-n).map((g) => { const i = g.findIndex((e) => e.type === 'none'); return i < 0 ? null : i + 1; });
+  const right = list.filter((x) => x !== null);
+  return { scrambles: list.length, firstTry: right.filter((x) => x === 1).length, later: right.filter((x) => x > 1).length, notYet: list.length - right.length,
+    mean: right.length ? right.reduce((a, b) => a + b, 0) / right.length : null,
+    dist: { 1: right.filter((x) => x === 1).length, 2: right.filter((x) => x === 2).length, 3: right.filter((x) => x === 3).length, '4+': right.filter((x) => x >= 4).length } };
 }
 
 // counts by type in the last 30 entries of real traces (checks + real solves), accuracy over the last N checks,
@@ -39,6 +56,7 @@ export function stats(log) {
     accuracy: { right: last10.filter((e) => e.type === 'none').length, of: last10.length },
     mastery: { ...m, rightNow: rightM, have: lastM.length, met: lastM.length >= m.of && rightM >= m.right },
     drill: { right: drills.filter((e) => e.right).length, of: drills.length },
+    perScramble: scrambleStats(log),
     timed: { count: timed.length, recent: last.slice().reverse(), best: timed.length ? Math.min(...timed.map((e) => e.ms)) : null, median, firstTry: last.filter((e) => e.tries === 1).length },
   };
 }

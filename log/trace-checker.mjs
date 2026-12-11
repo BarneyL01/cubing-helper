@@ -80,6 +80,13 @@ ok(`accuracy ${st.accuracy.right}/${st.accuracy.of}`, st.accuracy.right === 7 &&
 ok('mastery not met', st.mastery.met === false);
 ok(`top type ${st.top}`, st.top === 'wrong-piece');
 ok('drill kept apart', st.drill.of === 1 && st.drill.right === 1);
+// per scramble: checks until the first correct one
+{ let l2 = TL.emptyLog(); const add = (scr, ok) => { l2 = TL.addEntry(l2, { source: 'check', scramble: scr, type: ok ? 'none' : 'wrong-piece', attempt: TL.attemptOn(l2, scr) }); };
+  add('A', true); add('B', false); add('B', true); add('C', false); add('C', false); add('C', false); add('C', true); add('D', false); add('A', true);
+  const p = TL.scrambleStats(l2);
+  ok(`per scramble ${JSON.stringify(p)}`, p.scrambles === 4 && p.firstTry === 1 && p.later === 2 && p.notYet === 1 && p.dist[2] === 1 && p.dist['4+'] === 1 && Math.abs(p.mean - 7 / 3) < 1e-9);
+  ok('attempt numbers', l2.entries.filter((e) => e.scramble === 'C').map((e) => e.attempt).join() === '1,2,3,4' && l2.entries.at(-1).attempt === 2);
+  ok('stats carries perScramble', TL.stats(l2).perScramble.scrambles === 4); }
 const json = TL.exportLog(log);
 const back = TL.importLog(json);
 ok('import restores', back.ok && JSON.stringify(back.log) === JSON.stringify(log));

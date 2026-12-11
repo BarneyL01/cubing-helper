@@ -6,7 +6,7 @@ import { rotatableCube } from './cube-rotatable.js?v=5';
 import {
   checkTrace, scrambleFacts, coverage, parseLetters, asPairs, findMistakeItem, CODES, CODE_NAMES, CORNERS, EDGES,
 } from './trace-check.js?v=1';
-import * as TL from './trace-log.js?v=1';
+import * as TL from './trace-log.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -247,8 +247,12 @@ $('check-btn').addEventListener('click', () => {
   const sig = JSON.stringify([st.scramble, trace]);
   if (sig !== lastLogged) {
     lastLogged = sig;
-    log = TL.addEntry(log, { source: 'check', scramble: st.scramble, type: r.first ? r.first.code : 'none', list: r.first?.list, step: r.first?.step, ms: timed?.ms, tries: timed?.tries });
+    const attempt = TL.attemptOn(log, st.scramble);
+    const before = log.entries.some((e) => e.source === 'check' && e.scramble === st.scramble && e.type === 'none');
+    log = TL.addEntry(log, { source: 'check', scramble: st.scramble, type: r.first ? r.first.code : 'none', list: r.first?.list, step: r.first?.step, ms: timed?.ms, tries: timed?.tries, attempt });
     saveTheLog(); drawStats();
+    $('result').prepend(el('p', 'tc-line tc-attempt', before ? `Check ${attempt} on this scramble (already right before; the first correct check counts).`
+      : r.ok ? `Right on check ${attempt} of this scramble${attempt === 1 ? ': first try.' : '.'}` : `Check ${attempt} on this scramble: not right yet.`));
   }
 });
 
@@ -336,6 +340,16 @@ function drawStats() {
   const box = $('stats');
   box.replaceChildren();
   box.append(el('p', 'tc-line', `Trace accuracy: ${s.accuracy.right} of the last ${s.accuracy.of} checks correct.`));
+  const ps = s.perScramble;
+  if (ps.scrambles) {
+    box.append(el('p', 'tc-line', `Per scramble (last ${ps.scrambles}): right on the first check ${ps.firstTry}, right on a later check ${ps.later}, not right yet ${ps.notYet}.${ps.mean !== null ? ` Checks until right: ${ps.mean.toFixed(1)} on average.` : ''}`));
+    const t = el('table', 'bld-table tc-count-table');
+    t.createCaption().textContent = `Checks until right (last ${ps.scrambles} scrambles)`;
+    const h = t.createTHead().insertRow(); ['Checks', 'Scrambles'].forEach((x) => h.append(el('th', null, x)));
+    const b = t.createTBody();
+    for (const [k, v] of [['1 (first try)', ps.dist[1]], ['2', ps.dist[2]], ['3', ps.dist[3]], ['4 or more', ps.dist['4+']], ['Not right yet', ps.notYet]]) { const r = b.insertRow(); r.append(el('td', null, k), el('td', null, String(v))); }
+    const w = el('div', 'table-wrap'); w.append(t); box.append(w);
+  }
   if (s.timed.count) {
     box.append(el('p', 'tc-line', `Timed traces: ${s.timed.count}. Best ${fmtTime(s.timed.best)}; middle of the last ${s.timed.recent.length}: ${fmtTime(s.timed.median)}; right on the first check: ${s.timed.firstTry} of ${s.timed.recent.length}.`));
     const t = el('table', 'bld-table tc-count-table');
@@ -368,7 +382,7 @@ function drawStats() {
       const when = e.at.slice(0, 16).replace('T', ' ');
       const what = e.source === 'drill' ? `drill, ${CODE_NAMES[e.type]}: ${e.right ? 'right' : 'wrong'}`
         : e.source === 'real' ? `real solve, ${e.stage}: ${CODE_NAMES[e.type] || TL.REAL_SUBTYPES[e.type] || e.type}${e.note ? ` (${e.note})` : ''}`
-          : `check: ${CODE_NAMES[e.type]}${e.step ? `, step ${e.step}` : ''}`;
+          : `check${e.attempt ? ` ${e.attempt}` : ''}: ${CODE_NAMES[e.type]}${e.step ? `, step ${e.step}` : ''}`;
       ul.append(el('li', null, `${when} · ${what}`));
     }
     d.append(ul); box.append(d);
