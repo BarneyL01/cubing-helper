@@ -26,25 +26,25 @@
         simulator (it cycles the buffer, the letter and D and moves nothing else); 3,000 whole solves (M2 edges with M2
         parity, then these corners, with the F / I and parity rules below) all came out solved. Built by
         <code>log/2026-11-10-orozco-d.mjs</code>. Why D: only three places can be a helper with two faces free for
-        setups (B, P and D), checked for all 21 letters by <code>log/2026-11-10-third-helper-set.mjs</code>.
+        setups (B, P and D; helper P was removed on 2026-12-11), checked for all 21 letters by <code>log/2026-11-10-third-helper-set.mjs</code>.
       </p>
     </div>
 
     <h2 class="section-heading" id="idea" data-short="The idea">The idea</h2>
     <div class="table-wrap">
       <table class="bld-table">
-        <caption>The three helpers</caption>
-        <thead><tr><th></th><th>Orozco</th><th>Helper P</th><th>Helper D</th></tr></thead>
+        <caption>Plain Orozco and helper D</caption>
+        <thead><tr><th></th><th>Orozco</th><th>Helper D</th></tr></thead>
         <tbody>
-          <tr><th>Buffer</th><td>C</td><td>C</td><td>C (memo from C)</td></tr>
-          <tr><th>Helper</th><td>B</td><td>P</td><td>D</td></tr>
-          <tr><th>1st letter of a pair</th><td>buffer → letter → B</td><td>buffer → letter → P</td><td>forwards: buffer → letter → D</td></tr>
-          <tr><th>2nd letter of a pair</th><td>buffer → B → letter</td><td>buffer → P → letter</td><td>backwards: buffer → D → letter</td></tr>
-          <tr><th>Positions</th><td>O, H, L</td><td>L, H, A</td><td>G, P, S</td></tr>
-          <tr><th>Setup turns</th><td>D and L</td><td>L and B</td><td>D and B (they never move the buffer or D)</td></tr>
-          <tr><th>Setups</th><td>3 none, 10 one turn, 5 two</td><td>3 none, 11 one turn, 4 two</td><td>3 none, 7 one turn, 6 two, 2 three (U, V)</td></tr>
-          <tr><th>Helper's letters</th><td>B skip; N, Q twist</td><td>P skip; K, V twist</td><td>D skip; F, I twist</td></tr>
-          <tr><th>Odd number of letters</th><td>Ra-perm</td><td>last letter plain Orozco, then Ra</td><td>last letter plain Orozco, then Ra</td></tr>
+          <tr><th>Buffer</th><td>C</td><td>C (memo from C)</td></tr>
+          <tr><th>Helper</th><td>B</td><td>D</td></tr>
+          <tr><th>1st letter of a pair</th><td>buffer → letter → B</td><td>forwards: buffer → letter → D</td></tr>
+          <tr><th>2nd letter of a pair</th><td>buffer → B → letter</td><td>backwards: buffer → D → letter</td></tr>
+          <tr><th>Positions</th><td>O, H, L</td><td>G, P, S</td></tr>
+          <tr><th>Setup turns</th><td>D and L</td><td>D and B (they never move the buffer or D)</td></tr>
+          <tr><th>Setups</th><td>3 none, 10 one turn, 5 two</td><td>3 none, 7 one turn, 6 two, 2 three (U, V)</td></tr>
+          <tr><th>Helper's letters</th><td>B skip; N, Q twist</td><td>D skip; F, I twist</td></tr>
+          <tr><th>Odd number of letters</th><td>Ra-perm</td><td>last letter plain Orozco, then Ra</td></tr>
         </tbody>
       </table>
     </div>

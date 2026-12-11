@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Orozco with helper V — Cubing Helper</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../../css/style.css?v=35" />
+  <link rel="stylesheet" href="../../css/drills.css?v=10" />
+  <script type="module" src="../../js/site-chrome.js?v=29"></script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../../index.html">Cubing Helper</a>
+  </header>
+
+  <main>
+    <h1>Orozco with helper V</h1>
+    <p class="subtitle">
+      Your Orozco with V in B's place: the same buffer and the same forwards / backwards rule, and it solves every corner on
+      its own. One set of three bases, the V set: <code>[U' : [R2 , U' L^k U]]</code>.
+    </p>
+    <div class="source-note">
+      <p>
+        Worked out here (2026-12-11, owner: learn V as its own helper and solve all corners with it), not from your notes or a
+        published list. Every commutator was checked in the cube simulator (it cycles the buffer, the letter and V and moves
+        nothing else); 3,000 whole solves (M2 edges with M2 parity, then these corners, with the K / P and parity rules below) all
+        came out solved. Built by <code>log/2026-12-11-orozco-v.mjs</code>.
+      </p>
+    </div>
+
+    <h2 class="section-heading" id="idea" data-short="The idea">The idea</h2>
+    <div class="table-wrap">
+      <table class="bld-table">
+        <caption>Plain Orozco and helper V</caption>
+        <thead><tr><th></th><th>Orozco</th><th>Helper V</th></tr></thead>
+        <tbody>
+          <tr><th>Buffer</th><td>C</td><td>C (memo from C)</td></tr>
+          <tr><th>Helper</th><td>B</td><td>V</td></tr>
+          <tr><th>1st letter of a pair</th><td>buffer → letter → B</td><td>forwards: buffer → letter → V</td></tr>
+          <tr><th>2nd letter of a pair</th><td>buffer → B → letter</td><td>backwards: buffer → V → letter</td></tr>
+          <tr><th>Base</th><td><code>[R D^k R' , U']</code> (8 moves)</td><td><code>[U' : [R2 , U' L^k U]]</code> (9 moves)</td></tr>
+          <tr><th>Positions</th><td>O, H, L</td><td>S, Q, U</td></tr>
+          <tr><th>Setup turns</th><td>D and L</td><td>L and B (they never move the buffer or V's corner)</td></tr>
+          <tr><th>Setups</th><td>3 none, 10 one turn, 5 two</td><td id="ov-setups"></td></tr>
+          <tr><th>Helper's letters</th><td>B skip; N, Q twist</td><td>V skip; K, P twist</td></tr>
+          <tr><th>Odd number of letters</th><td>Ra-perm</td><td>last letter plain Orozco, then Ra</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="bld-list">
+      <li><strong>The base:</strong> <code>U'</code>, then the 8-move commutator <code>[R2 , U' L^k U]</code>, then <code>U</code>.
+        The first <code>U'</code> moves the buffer for a moment; the last <code>U</code> puts it back. The L turn picks the
+        position: <code>L</code> = S, <code>L'</code> = Q, <code>L2</code> = U.</li>
+      <li><strong>Forwards</strong> (1st letter): <code>[U' : [R2 , U' L^k U]]</code>, buffer → position → V.
+        <strong>Backwards</strong> (2nd letter): the halves swapped, <code>[U' : [U' L^k U , R2]]</code>.</li>
+      <li><strong>Longer than plain Orozco</strong> (checked over 20,000 solves: about 94 corner moves a solve against 76):
+        the base is one move longer and many setups are two or three moves. It is shorter than Orozco for S, U and Q.</li>
+      <li><strong>A pair with V is one commutator:</strong> "X then V" is X forwards, "V then X" is X backwards.</li>
+    </ul>
+
+    <h2 class="section-heading" id="reading" data-short="The pictures">How to read the pictures</h2>
+    <ul class="bld-list">
+      <li><strong>See-through cube:</strong> a wire cube, front face square, back face drawn up and to the right. Only the three
+        stickers that matter are drawn: the buffer in blue, the other two in pink, each labelled with the letter of the position
+        it is in. Arrows show where each sticker goes.</li>
+      <li>A pale square with a purple arrow: where a piece was before the last move (the setup or the <code>U'</code>).</li>
+      <li><strong>3D model:</strong> starts at the case the commutator solves (only the three corners in colour). Next or Play
+        goes through setup, <code>U'</code>, the 8-move commutator, <code>U</code>, undo setup.</li>
+    </ul>
+
+    <h2 class="section-heading" id="by-position" data-short="By position">By position: what goes where</h2>
+    <p>Each base has one position, and the setup brings a letter into it. Learn a position at a time: its base, then the letters
+      that go into it.</p>
+    <div id="ov-groups"></div>
+
+    <h2 class="section-heading" id="letters" data-short="Letters">Every letter</h2>
+    <p>The setup (orange) moves the letter into a base position; the buffer and V never move during it. Forwards for the 1st letter
+      of a pair, backwards for the 2nd. Open a letter for its pictures and 3D model (forwards).</p>
+    <div id="ov-letters"></div>
+
+    <h2 class="section-heading" id="helper" data-short="V K P">V, K and P (the helper's letters)</h2>
+    <ul class="bld-list" id="ov-helper"></ul>
+
+    <h2 class="section-heading" id="parity" data-short="Parity">Odd number of letters (parity)</h2>
+    <ol class="bld-list">
+      <li>Do your edges with M2 as usual, including your M2 parity. That leaves edges A and D swapped, as for Orozco.</li>
+      <li>Do the corner pairs with helper V. After every pair V is back home.</li>
+      <li>The last letter X has no partner: do it <strong>the plain Orozco way, X forwards with helper B</strong> (your Orozco
+        list). If X is B do nothing here; N or Q: your Orozco twist rule.</li>
+      <li>Then the Ra-perm <code id="ov-ra"></code>, exactly your Orozco parity.</li>
+    </ol>
+
+    <h2 class="section-heading" id="hard" data-short="Hard pairs">Hard pairs with V: one commutator</h2>
+    <p>For the 14 level-2 or exception pairs with V, the same V base does the whole pair in one commutator (9 to 13 moves instead of
+      the rule's 12 to 14). V → W and W → V use one extra base, <code>[U : [U B2 U' , F2]]</code>. These were on the Helpers I, N
+      page before.</p>
+    <div id="ov-hard"></div>
+
+    <h2 class="section-heading" id="practise" data-short="Practise">Practise</h2>
+    <p>Blind drills › Small solves and Tracing can show the corners this way ("Corners solved with: Orozco with helper V"):</p>
+    <div class="rec-controls">
+      <a class="rec-btn rec-btn-primary" href="../practice/blind-drills.html?mode=solve&amp;corners=orozcoV">Small solves with helper V</a>
+    </div>
+  </main>
+
+  <script type="module">
+    import { orozcoV, OROZCO_V_TWIST, OROZCO_V_TWIST_REV, OROZCO_V_HELPER_RULES } from '../../data/orozco-v.js?v=1';
+    import { OROZCO_PARITY_RUF } from '../../data/orozco-mnemonics.js?v=4';
+    import { colourCore } from '../../js/three-style-families.js?v=12';
+    import { coreFigure } from '../../js/three-style-page.js?v=19';
+    import { intoDiagram } from '../../js/three-style-bases.js?v=15';
+    import { pairPictures, pairDetails, INV } from '../../js/orozco-inv.js?v=7';
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html !== undefined) n.innerHTML = html; return n; };
+    const st = (m) => `<span class="mv-setup">${m}</span>`;
+    const alg = (n) => { const m = n.match(/^\[([^:]+) : (\[.*\])\]$/); return m && !m[1].includes('U\'') ? `[${st(m[1])} : ${fmtCore(m[2])}]` : fmtCore(n); };
+    function fmtCore(c) { const m = c.match(/^\[(\S+) : (\[.*\])\]$/); return m ? `[${st(m[1])} : ${colourCore(m[2])}]` : colourCore(c); }
+    const hist = [0, 0, 0, 0]; orozcoV.forEach((r) => hist[r.setup ? r.setup.split(' ').length : 0]++);
+    $('ov-setups').textContent = `${hist[0]} none, ${hist[1]} one turn, ${hist[2]} two, ${hist[3]} three`;
+    // a letter as a row for the pictures: forwards = buffer -> letter -> V
+    const asRow = (r) => ({ pair: r.letter + 'V', first: r.letter, second: 'V', setup: r.setup, turn: r.turn, base8: r.base8, moves: r.fMoves, count: r.count, afterSetup: r.afterSetup, afterTurn: r.afterTurn });
+    for (const pos of ['S', 'Q', 'U']) {
+      const rows = orozcoV.filter((r) => r.pos === pos);
+      const base = rows.find((r) => !r.setup);
+      const d = el('details', 'ts-core');
+      d.open = pos === 'S';
+      d.appendChild(el('summary', null, `<span><strong>Into ${pos}</strong> <code>${fmtCore(base.forwards)}</code><span class="ts-sum-base bld-muted">${rows.length} letters: ${rows.map((r) => r.letter).join(' ')}</span></span>`));
+      const figs = el('div', 'ts-figs');
+      const moved = rows.filter((r) => r.setup).map((r) => r.letter);
+      const f = el('figure', 'ts-fig fd-fig');
+      f.append(el('div', 'fd-pic', intoDiagram(pos, moved)), el('figcaption', null, `Into ${pos} (yellow): ${moved.join(' ')}`));
+      figs.appendChild(f);
+      d.appendChild(figs);
+      d.appendChild(el('div', 'table-wrap wr-wrap', `<table class="bld-table"><thead><tr><th>Letter</th><th>Setup</th><th>Forwards / backwards</th></tr></thead><tbody>
+        ${rows.map((r) => `<tr><th>${r.letter}</th><td>${r.setup ? st(r.setup) : 'none'}</td><td><code>${alg(r.forwards)}</code><br><code>${alg(r.backwards)}</code></td></tr>`).join('')}
+        </tbody></table>`));
+      d.addEventListener('toggle', async () => { if (d.open && !d.dataset.pics) { d.dataset.pics = '1'; d.insertBefore(el('p', 'bld-note', `The base: buffer → ${pos} → V (forwards).`), d.children[1]); d.insertBefore(await pairPictures(asRow(base)), d.children[2]); } });
+      $('ov-groups').appendChild(d);
+      if (d.open) d.dispatchEvent(new Event('toggle'));
+    }
+    for (const r of orozcoV) {
+      const x = asRow(r);
+      const row = pairDetails(x, `${r.letter} <span class="bld-muted">into ${r.pos}</span>`);
+      row.id = `letter-${r.letter}`;
+      row.querySelector('summary code').innerHTML = alg(r.forwards);
+      row.querySelector('summary').insertAdjacentHTML('beforeend', `<br><span class="bld-muted">backwards</span> <code>${alg(r.backwards)}</code>`);
+      $('ov-letters').appendChild(row);
+    }
+    const rule = Object.fromEntries(OROZCO_V_HELPER_RULES.map((r) => [r.letter, r]));
+    const say = { skip: 'nothing (skip it)', twist: 'the twist', 'twist-rev': 'the twist backwards' };
+    $('ov-helper').innerHTML = `
+      <li><strong>V:</strong> skip it, like B in Orozco.</li>
+      <li><strong>K:</strong> as the 1st letter of a pair ${say[rule.K.odd]}; as the 2nd ${say[rule.K.even]}.</li>
+      <li><strong>P:</strong> as the 1st letter of a pair ${say[rule.P.odd]}; as the 2nd ${say[rule.P.even]}.</li>
+      <li><strong>Twist</strong> (twists the buffer and the V, K, P corner, nothing else): <code>${OROZCO_V_TWIST}</code></li>
+      <li><strong>Twist backwards:</strong> <code>${OROZCO_V_TWIST_REV}</code></li>`;
+    $('ov-ra').textContent = OROZCO_PARITY_RUF;
+    const hard = INV.filter((x) => x.helper === 'V').sort((a, b) => a.pair.localeCompare(b.pair));
+    const g = el('details', 'ts-core'); g.open = true;
+    g.append(el('summary', null, `<span><strong>${hard.length} pairs</strong><span class="ts-sum-base bld-muted">${hard.map((x) => x.pair).join(' ')}</span></span>`));
+    for (const x of hard) g.append(pairDetails(x));
+    $('ov-hard').append(g);
+    if (location.hash.startsWith('#letter-') || location.hash.startsWith('#pair-')) { const t = document.getElementById(location.hash.slice(1)); if (t) { const p = t.closest('details.ts-core'); if (p) p.open = true; t.open = true; t.scrollIntoView(); } }
+  </script>
+</body>
+</html>

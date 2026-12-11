@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Helpers I, N, V — Cubing Helper</title>
+  <title>Helpers I, N — Cubing Helper</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="../../css/style.css?v=43" />
   <link rel="stylesheet" href="../../css/drills.css?v=10" />
@@ -15,17 +15,17 @@
   </header>
 
   <main>
-    <h1>Helpers I, N, V</h1>
+    <h1>Helpers I, N</h1>
     <p class="subtitle">
-      Orozco for I, N and V: one set of three bases per helper, plus two extras. Used for the 40 hard pairs with I, N or V
-      (level 2 or one of the old exceptions); every other pair stays on the rule.
+      Orozco for I and N: one set of three bases per helper, plus one extra. Used for the 26 hard pairs with I or N (level 2 or
+      one of the old exceptions); every other pair stays on the rule. Pairs with V: <a href="orozco-v.html">Orozco with helper V</a>.
     </p>
     <div class="source-note">
       <p>
         Worked out here (2026-12-10), not from your notes or a published list. No 8-move commutator with the buffer contains I, N
         or V; one turn followed by an 8-move commutator does. For each helper the set below reaches every letter with a setup of the
         two faces that move neither the buffer nor its corner. Searched and checked in the cube simulator by
-        <code>log/2026-12-10-orozco-inv-families.mjs</code> (the sets) and <code>log/2026-12-10-pair-inv.mjs</code> (the 40 pairs:
+        <code>log/2026-12-10-orozco-inv-families.mjs</code> (the sets) and <code>log/2026-12-10-pair-inv.mjs</code> (the 40 hard pairs with I, N or V:
         pure 3-cycles, every one shorter than the rule, 3,000 whole random solves). Pair lookup shows the same option.
       </p>
     </div>
@@ -39,16 +39,16 @@
         undoing it puts it back.</li>
       <li>Helper first (I then the other letter): as written. Other letter first: swap the two halves of the base, as in Orozco.</li>
       <li>Setups move the other letter into one of the three positions, using only the two faces that leave the buffer and the
-        helper's corner alone. At most two moves for these 40 pairs.</li>
-      <li>Two pairs (and their reverses) are not good with any set: they are the two extras, learnt by heart.</li>
-      <li>The 40 pairs: 534 moves with the rule, 436 this way. 12 are 9 moves, 18 are 11, 10 are 13.</li>
+        helper's corner alone. At most two moves for these pairs.</li>
+      <li>One pair (and its reverse) is not good with the I set: the extra, I → U, learnt by heart.</li>
+      <li>The 26 pairs: 348 moves with the rule, 286 this way. 8 are 9 moves, 10 are 11, 8 are 13.</li>
+      <li>V has its own page now, <a href="orozco-v.html">Orozco with helper V</a>, with its set and its 14 hard pairs.</li>
     </ul>
     <div class="table-wrap"><table class="bld-table">
       <thead><tr><th>Helper</th><th>Set</th><th>Positions (k = no mark, ′, 2)</th><th>Setups</th></tr></thead>
       <tbody>
         <tr><th>I</th><td><code>[R' : [R' B^k R , F2]]</code></td><td>H, P, A</td><td>D, B</td></tr>
         <tr><th>N</th><td><code>[F' : [F' D^k F , U2]]</code></td><td>X, D, W</td><td>L, D</td></tr>
-        <tr><th>V</th><td><code>[U' : [U' L^k U , R2]]</code></td><td>S, Q, U</td><td>L, B</td></tr>
       </tbody>
     </table></div>
 
@@ -72,12 +72,9 @@
     <div id="inv-I"></div>
     <h2 class="section-heading" id="helper-n" data-short="Helper N">Helper N</h2>
     <div id="inv-N"></div>
-    <h2 class="section-heading" id="helper-v" data-short="Helper V">Helper V</h2>
-    <div id="inv-V"></div>
-
-    <h2 class="section-heading" id="extras" data-short="Extras">The two extras</h2>
-    <p>Same shape as the sets (the base's first move once more before the base), no setup. The I set gives I → U in 13 moves and
-      the V set gives V → W in 13; these do them in 9.</p>
+    <h2 class="section-heading" id="extras" data-short="Extra">The extra</h2>
+    <p>Same shape as the sets (the base's first move once more before the base), no setup. The I set gives I → U in 13 moves; this
+      does it in 9.</p>
     <div id="inv-extras"></div>
 
     <h2 class="section-heading" id="fallback" data-short="Fallback">Simpler: your Orozco sets, letter by letter</h2>
@@ -91,13 +88,13 @@
         <tr><th>Neither (I or N)</th><td><a href="orozco-k.html">Orozco with helper K</a>: y′ first, every letter as seen, y after</td><td>N is one of helper B's twist letters and I one of helper F's; with K, I and N are ordinary letters</td></tr>
       </tbody>
     </table></div>
-    <p>Checked for all 40 pairs: 846 moves this way (20 pairs need the y′), 996 with plain Orozco for every pair, 920 with the
-      better of plain Orozco and helper D (no rotation at all), 436 with the sets above. Helper P is not used here: it is not one of
-      your helpers.</p>
+    <p>Checked for the 26 pairs here: 532 moves this way (20 pairs need the y′), 682 with plain Orozco for every pair, 286 with the
+      sets above.</p>
     <div id="inv-fallback"></div>
 
     <h2 class="section-heading" id="exceptions" data-short="Old exceptions">The old exception list</h2>
-    <p>All 8 exception pairs of the rule contain I or V, so the sets and the extras replace the list.</p>
+    <p>All 8 exception pairs of the rule contain I or V: IR and RI are covered here, the other six on the
+      <a href="orozco-v.html">helper V page</a>.</p>
     <div id="inv-exceptions"></div>
 
     <h2 class="section-heading" id="drill" data-short="Drill">Drill</h2>
@@ -107,7 +104,7 @@
   </main>
 
   <script type="module">
-    import { mountInvPage } from '../../js/orozco-inv.js?v=6';
+    import { mountInvPage } from '../../js/orozco-inv.js?v=7';
     mountInvPage({ example: 'inv-example', helpers: { I: 'inv-I', N: 'inv-N', V: 'inv-V' }, exceptions: 'inv-exceptions', extras: 'inv-extras', fallback: 'inv-fallback' });
   </script>
 </body>

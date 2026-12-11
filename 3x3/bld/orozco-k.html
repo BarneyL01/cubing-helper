@@ -22,8 +22,8 @@
     </p>
     <div class="source-note">
       <p>
-        Worked out here (2026-11-17), not from your notes or a published list. K is the other sticker of helper P's corner,
-        so the setups are the same kind as helper P's: L and B turns, which never move the buffer or K. Every commutator
+        Worked out here (2026-11-17), not from your notes or a published list. K is a sticker of the V, K, P corner (helper V's corner),
+        so the setups are the same kind as helper V's: L and B turns, which never move the buffer or K. Every commutator
         was checked in the cube simulator, the y' view was checked to be the same moves, and Orozco with helper K solved
         3,000 whole random solves (M2 edges, then these corners). Built by <code>log/2026-11-17-orozco-k.mjs</code>.
       </p>
@@ -58,7 +58,7 @@
     <p>The same as the other helpers: do the last letter the plain Orozco way (helper B), then the Ra-perm
       <code id="hf-ra"></code>.</p>
 
-    <h2 class="section-heading" id="compare" data-short="Compared">Compared with helper P and helper F</h2>
+    <h2 class="section-heading" id="compare" data-short="Compared">Compared with helper F</h2>
     <p>Corner moves per solve with Orozco (B) and helper D's bases, weighted by how often a pair comes up in 2,000 random
       solves. "Buffer still": D, L and B setups, as the walk rule; the last column counts letter pairs (of 378) that need a
       setup of three or more moves that way. The rotation is not counted as a move here.</p>
@@ -70,9 +70,9 @@
     import { mountRotHelper } from '../../js/rot-helper.js?v=7';
     mountRotHelper({
       helper: 'K', rot: "y'", back: 'y', rows: orozcoK, bases: OROZCO_K_BASES, compare: OROZCO_K_COMPARE,
-      compareRows: [['BDP', 'B + D + P (now)'], ['BDF', 'B + D + F'], ['BDK', '<strong>B + D + K</strong>'], ['BDFK', '<strong>B + D + F + K</strong>']],
+      compareRows: [['BDF', 'B + D + F'], ['BDK', '<strong>B + D + K</strong>'], ['BDFK', '<strong>B + D + F + K</strong>']],
       twist: OROZCO_K_TWIST, twistRev: OROZCO_K_TWIST_REV, rules: OROZCO_K_HELPER_RULES, twistView: OROZCO_K_TWIST_VIEW, twistLetters: ['P', 'V'],
-      twistNote: "helper P's twist: P and K are stickers of the same corner",
+      twistNote: "helper V's twist: V, K and P are stickers of the same corner",
       rotText: [
         "<strong>y'</strong> turns the whole cube in your hands, a quarter turn anticlockwise as you look down at the top: the same direction as a U' turn, but all three layers at once. Nothing on the cube changes, only how you hold it.",
         'The front face goes to the right, the right face to the back, the back to the left, the left to the front. The top and the bottom stay where they are.',

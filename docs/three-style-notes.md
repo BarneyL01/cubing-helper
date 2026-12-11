@@ -117,16 +117,10 @@ the buffer. 2a: `[R U R′ , D/D′/D2]`, positions L/T/H; P with L, D (L), R (L
 Frequency: step 1 48% of solves (0.53 pairs), 2a 13% (0.13), 2a+2b 34% (0.38). Page 3x3/bld/orozco-step2.html,
 trainer presets `?preset=step2a|step2` (2a: 1 pair per solve, all share P). Everything else stays plain Orozco.
 
-## Orozco with helper P (built 2026-11-09)
+## Orozco with helper P (removed 2026-12-11)
 
-Full Orozco variant: buffer C, helper P, L and B setups (owner chose B setups for B N O Q W). Letter table, K/V rules,
-twist and parity: see log/2026-11-09-orozco-p.md (all checked, 3,000 whole solves). Parity = last letter plain
-Orozco (helper B) + Ra, so nothing new. Twist for buffer + P: `(R D′ R′ D)×2 F (D′ R D R′)×2 F′`.
-Helper P uses THREE bases since 2026-11-09 (owner; 3-Style pages unchanged): `[R U R′ , D]` (L), `[R U R′ , D2]` (H),
-`[R′ D′ R , U2]` (A). D, R into L (`L`, `L2`); T into A (`B′ L`); Q into L (`B L2`). Shortcuts with the 3 bases, ≤ 2 setup
-moves: 58 letter pairs (116 both ways), 6 one-move (among A L T H), 72% of solves, 1.01 per solve. Coverage 186 = 49%.
-Quick test (checked): a pair with L, T or H (not with P/V) is always a shortcut: D/D′/D2 puts that letter where P was,
-then the other letter's helper-P setup + base (forwards if it is first). 45 letter pairs, 20% of solve pairs (4 bases).
+Removed from the site on the owner's request; the notes are in `docs/archive/helper-p.md`. Its corner (V, K, P) is
+now helper V's: `3x3/bld/orozco-v.html`.
 
 ## Coverage of the Orozco family (2026-11-09, 5,000 solves)
 
@@ -294,3 +288,20 @@ to the 40 hard pairs (level 2 or exception), where the best single sets are I `[
 V `[U' : [U' L^k U , R2]]` (534 → 452), plus two extras IU `[R : [R D2 R' , U2]]` and VW `[U : [U B2 U' , F2]]` (both 9; together 436).
 Every set reaches all 18 letters with ≤3 setup moves (`log/2026-12-10-orozco-inv-families.mjs`). Owner: show concrete examples before
 building next time (now in CLAUDE.md).
+
+## Helper V page; helper P removed (2026-12-11, owner)
+
+- **Orozco with helper V** (`3x3/bld/orozco-v.html`, `data/orozco-v.js`, planner `js/orozco-v.js`, generator
+  `log/2026-12-11-orozco-v.mjs --write`): buffer C, 1st letter forwards (buffer → X → V), 2nd backwards; base
+  `[U' : [R2 , U' L^k U]]` (forwards) / `[U' : [U' L^k U , R2]]` (backwards), `L` = S, `L'` = Q, `L2` = U; setups L and B
+  (≤ 3; 0/1/2/3 = 3/4/6/5), mean 12.4 moves a letter; V skip; K and P twist with the V, K, P corner's twist
+  `(R D' R' D)×2 F (D' R D R')×2 F'` (K: 1st twist backwards, 2nd twist; P: 1st twist, 2nd backwards); parity = last letter
+  plain Orozco + Ra. 3,000 whole solves. About 94 corner moves a solve against plain Orozco's 76 (20,000 solves; the
+  owner chose it anyway to learn V as a helper). The 14 hard pairs with V (one commutator, incl. VW/WV extra) moved there
+  from the Helpers I, N, V page, which is now "Helpers I, N" (26 pairs, 348 → 286 moves). Blind drills corner method
+  `?corners=orozcoV` replaces `orozcoP` (old links and saved choices map to V).
+- **Helper P removed everywhere on the site:** page `orozco-p.html` is a redirect to the V page, menu and Home link
+  replaced by Helper V, compare rows with P dropped from the F, K, Q pages, the P column dropped from the D page.
+  `js/orozco-p.js` and `data/orozco-p-shortcuts.js` deleted; `data/orozco-p.js` kept for the log scripts (and the twist).
+  Still on the site and built on P's bases: **Orozco step 2** (pairs with P in one commutator) and **Buffer moves**
+  (marked Outdated) — not removed, waiting for the owner's decision.

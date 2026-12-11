@@ -38,7 +38,7 @@
       <li>Memo from C as always. The 1st letter of each pair forwards (buffer → letter → F), the 2nd backwards
         (buffer → F → letter).</li>
       <li>Rotate once (<strong>z</strong>), do every letter while you hold the cube that way, rotate back (<strong>z'</strong>). Seen after z, the setups are L and B turns (they were D and B before the rotation).</li>
-      <li>After z the base is <code>[R' D' R , U^k]</code>: the insertion of helper P's A base, with the U turn picking E, G or H.
+      <li>After z the base is <code>[R' D' R , U^k]</code>: Orozco's insertion upside down, with the U turn picking E, G or H.
         Without the rotation it is <code>[U' R' U , L^k]</code>.</li>
     </ul>
     <div id="hf-bases"></div>
@@ -59,7 +59,7 @@
     <p>The same as the other helpers: do the last letter the plain Orozco way (helper B), then the Ra-perm
       <code id="hf-ra"></code>.</p>
 
-    <h2 class="section-heading" id="compare" data-short="Compared">Compared with helper P and the A group</h2>
+    <h2 class="section-heading" id="compare" data-short="Compared">Compared with the A group</h2>
     <p>Corner moves per solve with Orozco (B) and helper D's bases, weighted by how often a pair comes up in 2,000 random
       solves. "Buffer still": D, L and B setups, as the walk rule; the last column counts letter pairs (of 378) that need a
       setup of three or more moves that way. The rotation is not counted as a move here.</p>
@@ -71,7 +71,7 @@
     import { mountRotHelper } from '../../js/rot-helper.js?v=7';
     mountRotHelper({
       helper: 'F', rot: 'z', back: "z'", rows: orozcoF, bases: OROZCO_F_BASES, compare: OROZCO_F_COMPARE,
-      compareRows: [['BDP', 'B + D + P (now)'], ['BDA', 'B + D + A group'], ['BDF', '<strong>B + D + F</strong>'], ['BDFQ', 'B + D + F + Q group']],
+      compareRows: [['BDA', 'B + D + A group'], ['BDF', '<strong>B + D + F</strong>'], ['BDFQ', 'B + D + F + Q group']],
       twist: OROZCO_F_TWIST, twistRev: OROZCO_F_TWIST_REV, rules: OROZCO_F_HELPER_RULES, twistView: OROZCO_F_TWIST_VIEW, twistLetters: ['D', 'I'],
       twistNote: "helper D's twist: D and F are stickers of the same corner",
       rotText: [

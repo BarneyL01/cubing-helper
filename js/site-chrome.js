@@ -93,12 +93,12 @@ const MENU = [
         label: 'Orozco helpers',
         pages: [
           { label: 'Orozco step 2', path: '3x3/bld/orozco-step2.html' },
-          { label: 'Helper P', path: '3x3/bld/orozco-p.html' },
           { label: 'Helper D', path: '3x3/bld/orozco-d.html' },
           { label: 'Helper F', path: '3x3/bld/orozco-f.html' },
           { label: 'Helper K', path: '3x3/bld/orozco-k.html' },
           { label: 'Helper Q', path: '3x3/bld/orozco-q.html' },
-          { label: 'Helpers I N V', path: '3x3/bld/orozco-inv.html' },
+          { label: 'Helper V', path: '3x3/bld/orozco-v.html' },
+          { label: 'Helpers I N', path: '3x3/bld/orozco-inv.html' },
         ],
       },
       {

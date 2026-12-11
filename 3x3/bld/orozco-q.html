@@ -70,7 +70,7 @@
       first; each pair links to Pair lookup.</p>
     <div id="q-replaces"></div>
 
-    <h2 class="section-heading" id="compare" data-short="Compared">Compared with helper P</h2>
+    <h2 class="section-heading" id="compare" data-short="Compared">Compared with the four helpers</h2>
     <p>Corner moves per solve with the best setup for each pair (not the picking rule), weighted by how often a pair comes
       up in 2,000 random solves. "Buffer still": D, L and B setups; the last column counts letter pairs (of 378) that need
       a setup of three or more moves that way. Rotations are not counted as moves here.</p>
@@ -82,7 +82,7 @@
     import { mountRotHelper } from '../../js/rot-helper.js?v=7';
     mountRotHelper({
       helper: 'Q', rot: "x' y'", back: 'y x', rows: orozcoQ, bases: OROZCO_Q_BASES, compare: OROZCO_Q_COMPARE,
-      compareRows: [['BDFK', 'B + D + F + K (now)'], ['BDFKP', 'B + D + F + K + P'], ['BDFKQ', '<strong>B + D + F + K + Q</strong>'], ['BDFKPQ', 'all six']],
+      compareRows: [['BDFK', 'B + D + F + K'], ['BDFKQ', '<strong>B + D + F + K + Q</strong>']],
       twist: OROZCO_Q_TWIST, twistRev: OROZCO_Q_TWIST_REV, rules: OROZCO_Q_HELPER_RULES, twistView: OROZCO_Q_TWIST_VIEW, twistLetters: ['B', 'N'],
       twistNote: "Orozco's twist: Q, B and N are stickers of the same corner",
       rotText: [

@@ -68,7 +68,7 @@ export async function pairPictures(x, { model = true } = {}) {
   return box;
 }
 
-function pairDetails(x, title) {
+export function pairDetails(x, title) {
   const d = el('details', 'ts-pair inv-pair');
   if (!title) d.id = `pair-${x.pair}`;
   d.append(el('summary', null, `<span class="ts-pair-name">${title || `${x.first} → ${x.second}`}</span> <code>${notationHtml(x)}</code> <span class="bld-muted">${x.count} moves${x.shownCount ? ` (rule ${x.shownCount})` : ''}</span>`));
@@ -84,7 +84,7 @@ export async function mountInvPage(ids) {
   const exHost = $(ids.example);
   const ex = rowOf('IP');
   exHost.append(el('p', null, `<strong>I → P</strong> is <code>${notationHtml(ex)}</code> = <code>${ex.moves}</code>: ${ex.count} moves, the rule needs ${ex.shownCount}. It is the I set with k = ′.`), await pairPictures(ex));
-  for (const h of 'INV') {
+  for (const h of 'IN') { // helper V has its own page since 2026-12-11 (owner)
     const set = SET[h]; const host = $(ids.helpers[h]);
     const rows = INV.filter((x) => x.helper === h && !x.extra);
     host.append(el('p', null, `<strong>The set:</strong> <code>${set.formula}</code>. k picks the position: ${set.bases.map((b) => `${b.k === '1' ? 'no mark' : b.k} → ${b.position}`).join(', ')}. Helper first (${h} then the other letter) as written; other letter first: swap the two halves of the 8-move base, as in Orozco.`),
@@ -104,12 +104,12 @@ export async function mountInvPage(ids) {
   }
   // extras
   const exh = $(ids.extras);
-  for (const e of INV_EXTRAS) { const x = rowOf(e.pairs[0]); const y = rowOf(e.pairs[1]);
+  for (const e of INV_EXTRAS.filter((e) => e.helper !== 'V')) { const x = rowOf(e.pairs[0]); const y = rowOf(e.pairs[1]);
     const head = el('p', null, `<strong>${x.first} → ${x.second}</strong> <code>${notationHtml(x)}</code> = <code>${x.moves}</code> (${x.count} moves; the rule ${x.shownCount}). Reverse ${y.first} → ${y.second}: <code>${notationHtml(y)}</code>.`);
     head.id = `pair-${x.pair}`; const anchor = el('span'); anchor.id = `pair-${y.pair}`; head.prepend(anchor);
     exh.append(head, await pairPictures(x)); }
   // fallback: letter by letter with plain Orozco (V), helper D (P) or helper K (the rest, y' first)
-  if (ids.fallback) { const fb = INV.slice().sort((a, b) => 'BDK'.indexOf(a.fallback.helper) - 'BDK'.indexOf(b.fallback.helper) || a.pair.localeCompare(b.pair));
+  if (ids.fallback) { const fb = INV.filter((x) => x.helper !== 'V').sort((a, b) => 'BDK'.indexOf(a.fallback.helper) - 'BDK'.indexOf(b.fallback.helper) || a.pair.localeCompare(b.pair));
     const d = el('details', 'ts-core');
     d.append(el('summary', null, `<span><strong>All 40 pairs</strong><span class="ts-sum-base bld-muted">plain Orozco: ${fb.filter((x) => x.fallback.helper === 'B').length}, helper D: ${fb.filter((x) => x.fallback.helper === 'D').length}, helper K: ${fb.filter((x) => x.fallback.helper === 'K').length}</span></span>`));
     d.insertAdjacentHTML('beforeend', `<div class="table-wrap"><table class="bld-table"><thead><tr><th>Pair</th><th>Letter by letter</th><th>Moves</th><th>With the set</th></tr></thead><tbody>
@@ -119,7 +119,7 @@ export async function mountInvPage(ids) {
   // the old exception list
   const exc = ['IR', 'RI', 'LV', 'VL', 'RV', 'VR', 'VW', 'WV'].map(rowOf);
   $(ids.exceptions).innerHTML = `<div class="table-wrap"><table class="bld-table"><thead><tr><th>Pair</th><th>Now</th><th>Moves</th><th>Exception's best</th></tr></thead><tbody>
-    ${exc.map((x) => `<tr><th><a href="#pair-${x.pair}" data-open="${x.pair}">${x.first} → ${x.second}</a></th><td><code>${notationHtml(x)}</code>${x.extra ? ' <span class="bld-muted">(extra)</span>' : ''}</td><td>${x.count}</td><td>${x.shownCount}</td></tr>`).join('')}</tbody></table></div>`;
+    ${exc.map((x) => `<tr><th>${x.helper === 'V' ? `<a href="orozco-v.html#pair-${x.pair}">${x.first} → ${x.second}</a>` : `<a href="#pair-${x.pair}" data-open="${x.pair}">${x.first} → ${x.second}</a>`}</th><td><code>${notationHtml(x)}</code>${x.helper === 'V' ? ' <span class="bld-muted">(helper V page)</span>' : x.extra ? ' <span class="bld-muted">(extra)</span>' : ''}</td><td>${x.count}</td><td>${x.shownCount}</td></tr>`).join('')}</tbody></table></div>`;
   document.addEventListener('click', (e) => { const a = e.target.closest('a[data-open]'); if (!a) return; const d = document.getElementById(`pair-${a.dataset.open}`); if (d) { const g = d.closest('details.ts-core'); if (g) g.open = true; if (d.tagName === 'DETAILS') d.open = true; } });
   if (location.hash.startsWith('#pair-')) { const d = document.getElementById(location.hash.slice(1)); if (d) { const g = d.closest('details.ts-core'); if (g) g.open = true; if (d.tagName === 'DETAILS') d.open = true; d.scrollIntoView(); } }
 }
