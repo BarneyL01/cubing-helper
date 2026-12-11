@@ -2,11 +2,13 @@
 // (log/2026-12-10-pair-inv.mjs): three Orozco-style sets [T : [T Y^k T' , Z2]] and two extras, for the 40 hard pairs
 // (level 2 or exception, with I, N or V), each as [setup : [turn : 8-move commutator]].
 // invSteps() has no DOM code, so log/2026-12-10-inv-drill-check.mjs can check it in Node.
-import { pairINV, INV_SETS, INV_EXTRAS } from '../data/pair-inv.js?v=4';
+import { pairINV, INV_SETS, INV_EXTRAS } from '../data/pair-inv.js?v=5';
 export { INV_SETS, INV_EXTRAS };
 const SET = Object.fromEntries(INV_SETS.map((x) => [x.helper, x]));
 
 export const INV = pairINV;
+export const FB_SHORT = { B: 'plain Orozco', D: 'Orozco with helper D', K: "Orozco with helper K (y' first)" };
+export const FB_NAME = { B: 'Plain Orozco', D: 'Helper D', K: "Helper K (y' first)" };
 export const SETUP_FACES = { I: 'D and B', N: 'L and D', V: 'L and B' };
 const CORNER = { I: 'D, F and I', N: 'B, N and Q', V: 'V, K and P' };
 export const rowOf = (pair) => INV.find((x) => x.pair === pair) || null;
@@ -24,7 +26,7 @@ export function invSteps(x) {
   const tw = [['the buffer', x.afterSetup.buffer, x.afterTurn.buffer], [x.first, x.afterSetup.first, x.afterTurn.first], [x.second, x.afterSetup.second, x.afterTurn.second]];
   s.push({ title: 'Turn', text: `${st(x.turn)} lines the three pieces up for the 8-move commutator: ${tw.map(([w, a, b]) => (a === b ? `${w} stays in the ${b} position` : `${w} into the ${b} position`)).join(', ')}.` });
   s.push({ title: 'Commutator', text: `<code>${x.base8}</code>${x.extra ? '' : ` (k = ${x.k === '1' ? 'no mark' : x.k})`} cycles ${x.afterTurn.buffer} → ${x.afterTurn.first} → ${x.afterTurn.second}. Then undo ${st(x.turn)}${x.setup ? ' and the setup' : ''}.` });
-  s.push({ title: 'Whole', text: `<code>[${x.setup ? `${st(x.setup)} : ` : ''}[${st(x.turn)} : ${x.base8}]${x.setup ? ']' : ''}</code> = <code>${x.moves}</code>: ${x.count} moves (the rule: ${x.shownCount}). Letter by letter instead: ${x.fallback.helper === 'B' ? 'plain Orozco' : 'Orozco with helper P'}, ${x.fallback.count} moves.` });
+  s.push({ title: 'Whole', text: `<code>${notationHtml(x)}</code> = <code>${x.moves}</code>: ${x.count} moves (the rule: ${x.shownCount}). Letter by letter instead: ${FB_SHORT[x.fallback.helper]}, ${x.fallback.count} moves.` });
   return s;
 }
 export const STEP_COUNT = 5;
@@ -106,12 +108,12 @@ export async function mountInvPage(ids) {
     const head = el('p', null, `<strong>${x.first} → ${x.second}</strong> <code>${notationHtml(x)}</code> = <code>${x.moves}</code> (${x.count} moves; the rule ${x.shownCount}). Reverse ${y.first} → ${y.second}: <code>${notationHtml(y)}</code>.`);
     head.id = `pair-${x.pair}`; const anchor = el('span'); anchor.id = `pair-${y.pair}`; head.prepend(anchor);
     exh.append(head, await pairPictures(x)); }
-  // fallback: letter by letter with plain Orozco (V) or helper P
-  if (ids.fallback) { const fb = INV.slice().sort((a, b) => a.fallback.helper.localeCompare(b.fallback.helper) || a.pair.localeCompare(b.pair));
+  // fallback: letter by letter with plain Orozco (V), helper D (P) or helper K (the rest, y' first)
+  if (ids.fallback) { const fb = INV.slice().sort((a, b) => 'BDK'.indexOf(a.fallback.helper) - 'BDK'.indexOf(b.fallback.helper) || a.pair.localeCompare(b.pair));
     const d = el('details', 'ts-core');
-    d.append(el('summary', null, `<span><strong>All 40 pairs</strong><span class="ts-sum-base bld-muted">helper P: ${fb.filter((x) => x.fallback.helper === 'P').length}, plain Orozco: ${fb.filter((x) => x.fallback.helper === 'B').length}</span></span>`));
+    d.append(el('summary', null, `<span><strong>All 40 pairs</strong><span class="ts-sum-base bld-muted">plain Orozco: ${fb.filter((x) => x.fallback.helper === 'B').length}, helper D: ${fb.filter((x) => x.fallback.helper === 'D').length}, helper K: ${fb.filter((x) => x.fallback.helper === 'K').length}</span></span>`));
     d.insertAdjacentHTML('beforeend', `<div class="table-wrap"><table class="bld-table"><thead><tr><th>Pair</th><th>Letter by letter</th><th>Moves</th><th>With the set</th></tr></thead><tbody>
-      ${fb.map((x) => `<tr><th><a href="pair-lookup.html?pair=${x.pair}">${x.first} → ${x.second}</a></th><td>${x.fallback.helper === 'B' ? 'Plain Orozco' : 'Helper P'}: ${x.first} ${x.fallback.first}, ${x.second} ${x.fallback.second}</td><td>${x.fallback.count}</td><td>${x.count}</td></tr>`).join('')}
+      ${fb.map((x) => `<tr><th><a href="pair-lookup.html?pair=${x.pair}">${x.first} → ${x.second}</a></th><td>${FB_NAME[x.fallback.helper]}: ${x.first} ${x.fallback.first}, ${x.second} ${x.fallback.second}</td><td>${x.fallback.count}</td><td>${x.count}</td></tr>`).join('')}
       </tbody></table></div>`);
     $(ids.fallback).append(d); }
   // the old exception list

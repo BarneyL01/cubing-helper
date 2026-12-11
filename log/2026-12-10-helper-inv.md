@@ -46,3 +46,9 @@ F 12, B 2 (ties counted); totals B 996, P 872, D 1036, F 968, K 952, Q 928. Simp
 Orozco, else helper P: 806 (best per pair of B/P/D: 798). Built as `fallback` in `data/pair-inv.js` (generator checks each as a
 3-cycle), section `#fallback` on the Helpers I, N, V page, a line on Pair lookup, the drill's last step and a row in Which group?'s
 fallback table. Browser at 390 px: no errors.
+
+### Recheck: without helper P (same day)
+
+Owner: helper P is not one of their helpers. Recomputed with B, D, F, K, Q only: B only 996, best of B/D (no rotation) 920, best of all
+five per pair 800, rule "V → plain Orozco, P → helper D, else helper K (y')" 846 (20 pairs need y'). Fallback, page text, Pair lookup,
+drill step and Which group? row changed to that rule. Also fixed the drill's last step (extra "[" with no setup; "helper d").

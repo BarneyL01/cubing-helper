@@ -77,21 +77,22 @@ for (const p of HARD) { if (extraPairs.includes(p) || p[0] > p[1] && HARD.includ
     add(rp, { ...b, core, notation: n, moves, count: len(moves) }); } }
 for (const p of HARD) check(`${p}: has a row`, rows.some((x) => x.pair === p));
 rows.sort((a, b) => a.pair.localeCompare(b.pair));
-// Fallback (2026-12-11, owner: "if I just use one of the existing Orozco sets, which is the best?"): the pair letter by letter,
-// 1st letter forwards and 2nd backwards, with Orozco (helper B) if the pair has V, else Orozco with helper P. No rotation.
-// N is one of B's twist letters and V one of P's, which is what makes the other set long. Every result is checked as a 3-cycle.
-{ const OB = await import('../data/orozco-corners.js'), OP = await import('../data/orozco-p.js');
+// Fallback (2026-12-11, owner: "if I just use one of the existing Orozco sets, which is the best?", rechecked the same day with only
+// the helpers the owner uses: B, D, F, K, Q; P is not one of them): the pair letter by letter, 1st letter forwards and 2nd backwards:
+// V in the pair -> plain Orozco (helper B); P in the pair -> helper D; otherwise helper K (y' first, every letter as seen, y after).
+// Every result is checked as a 3-cycle (held moves).
+{ const OB = await import('../data/orozco-corners.js'), OD = await import('../data/orozco-d.js'), OK = await import('../data/orozco-k.js');
   const invM = (a) => a.split(' ').reverse().map(inv).join(' ');
-  const SET = { B: { rows: Object.fromEntries(OB.orozcoCorners.map((r) => [r.letter, { f: r.moves, b: invM(r.moves), n: r.notation }])), rules: OB.OROZCO_HELPER_RULES, tw: OB.OROZCO_TWIST, twr: OB.OROZCO_TWIST_REV },
-    P: { rows: Object.fromEntries(OP.orozcoP.map((r) => [r.letter, { f: r.fMoves, b: r.bMoves, nf: r.forwards, nb: r.backwards, setup: r.setup }])), rules: OP.OROZCO_P_HELPER_RULES, tw: OP.OROZCO_P_TWIST, twr: OP.OROZCO_P_TWIST_REV } };
+  const SET = { B: { rows: Object.fromEntries(OB.orozcoCorners.map((r) => [r.letter, { f: r.moves, b: invM(r.moves) }])), rules: OB.OROZCO_HELPER_RULES, tw: OB.OROZCO_TWIST, twr: OB.OROZCO_TWIST_REV },
+    D: { rows: Object.fromEntries(OD.orozcoD.map((r) => [r.letter, { f: r.fMoves, b: r.bMoves }])), rules: OD.OROZCO_D_HELPER_RULES, tw: OD.OROZCO_D_TWIST, twr: OD.OROZCO_D_TWIST_REV },
+    K: { rows: Object.fromEntries(OK.orozcoK.map((r) => [r.letter, { f: r.fMoves, b: r.bMoves }])), rules: OK.OROZCO_K_HELPER_RULES, tw: OK.OROZCO_K_TWIST, twr: OK.OROZCO_K_TWIST_REV } };
   const one = (h, l, first) => { const s = SET[h]; const hr = s.rules.find((r) => r.letter === l);
     if (hr) { const k = hr[first ? 'odd' : 'even']; return k === 'skip' ? { moves: '', what: 'skip (the helper itself)' } : { moves: expandBrackets(k === 'twist' ? s.tw : s.twr), what: k === 'twist' ? 'the twist' : 'the twist backwards' }; }
     const r = s.rows[l]; return { moves: first ? r.f : r.b, what: first ? 'forwards' : 'backwards' }; };
-  for (const x of rows) { const h = x.pair.includes('V') ? 'B' : 'P'; const a = one(h, x.first, true), b = one(h, x.second, false);
-    const moves = cancelMoves(`${a.moves} ${b.moves}`.trim()); const count = len(moves);
-    check(`${x.pair}: fallback is a 3-cycle`, cyc(moves) === x.pair);
-    const other = h === 'B' ? 'P' : 'B'; const o1 = one(other, x.first, true), o2 = one(other, x.second, false); const oc = len(cancelMoves(`${o1.moves} ${o2.moves}`.trim()));
-    x.fallback = { helper: h, count, moves, first: a.what, second: b.what, otherHelper: other, otherCount: oc }; } }
+  const cost = (x, h) => { const a = one(h, x.first, true), b = one(h, x.second, false); const moves = cancelMoves(`${a.moves} ${b.moves}`.trim()); return { a, b, moves, count: len(moves) }; };
+  for (const x of rows) { const h = x.pair.includes('V') ? 'B' : x.pair.includes('P') ? 'D' : 'K'; const c = cost(x, h);
+    check(`${x.pair}: fallback is a 3-cycle`, cyc(c.moves) === x.pair);
+    x.fallback = { helper: h, rotation: h === 'K' ? "y'" : '', count: c.count, moves: c.moves, first: c.a.what, second: c.b.what, plainCount: cost(x, 'B').count }; } }
 // whole solves
 { const { applyAlg } = await import('../js/cube-sim.js');
   const { bldPlan, randomScramble, cornerMemoFrom } = await import('../js/bld-memo.js');
@@ -114,7 +115,7 @@ rows.sort((a, b) => a.pair.localeCompare(b.pair));
   check(`whole solves ${ok}/${N}`, ok === N); console.log(`whole solves: ${ok}/${N} solved, these pairs used ${used} times`); }
 const by = (f) => rows.filter(f).length;
 for (const s of SETS) console.log(`set ${s.helper}: ${s.formula} positions ${s.positions.join(' ')}; bases ${s.bases.map((b) => `${b.pair} ${b.moves}`).join(' | ')}`);
-console.log(`fallback letter by letter: helper P ${by((x) => x.fallback.helper === 'P')} pairs, plain Orozco ${by((x) => x.fallback.helper === 'B')}; moves ${rows.reduce((a, x) => a + x.fallback.count, 0)} (plain Orozco for all: ${rows.reduce((a, x) => a + (x.fallback.helper === 'B' ? x.fallback.count : x.fallback.otherCount), 0)})`);
+console.log(`fallback letter by letter: plain Orozco ${by((x) => x.fallback.helper === 'B')}, helper D ${by((x) => x.fallback.helper === 'D')}, helper K ${by((x) => x.fallback.helper === 'K')}; moves ${rows.reduce((a, x) => a + x.fallback.count, 0)} (plain Orozco for all: ${rows.reduce((a, x) => a + x.fallback.plainCount, 0)})`);
 console.log(`${rows.length} pairs; helper I/N/V ${by((x) => x.helper === 'I')}/${by((x) => x.helper === 'N')}/${by((x) => x.helper === 'V')}; extras ${by((x) => x.extra)}; setups 0/1/2/3 ${[0, 1, 2, 3].map((n) => by((x) => x.setupMoves === n)).join('/')}; counts 9/11/13 ${[9, 11, 13].map((n) => by((x) => x.count === n)).join('/')}; moves ${rows.reduce((a, x) => a + x.shownCount, 0)} -> ${rows.reduce((a, x) => a + x.count, 0)}`);
 if (process.argv.includes('--write') && !fails.length) {
   writeFileSync(new URL('../data/pair-inv.js', import.meta.url), `// GENERATED by log/2026-12-10-pair-inv.mjs --write. Do not edit by hand.
