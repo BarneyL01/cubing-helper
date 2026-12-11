@@ -1,105 +1,113 @@
-// Pair lookup's I / N / V option (2026-12-10, owner: "take anything where I N or V is a letter in the pair. Add to the Pair Lookup
-// not replace"; L and B are fine). No 8-move commutator with the buffer contains I, N or V; 9-move ones do (a 12-move commutator
-// [X Y2 X' , X2 Z^k X2] that cancels to 9). Each is also one turn + an 8-move base, e.g. R U2 R D R' U2 R D' R2 = [R : [U2 , R D R']].
-// For every ordered pair with I, N or V: that letter as the helper, the shortest [setup : [turn : base]] with a setup of turns that
-// leave the buffer and the helper's corner still (I: D B, N: L D, V: L B; up to 3), compared with the pair rule's commutator.
-// Checks: every commutator is a pure corner 3-cycle buffer -> first -> second; 3,000 whole solves (M2 edges, corners pair by pair)
-// using this option for every pair that has one.
+// Helpers I, N, V (2026-12-10, owner: "3 base sets and two specific algs", replacing the 12-base version). Only the 40 hard pairs:
+// level 2 or exception in data/pair-rule.js, with I, N or V. Each helper has one Orozco-style set [T : [T Y^k T' , Z2]]
+// (do the base's first move once, then the base; k = 1, ', 2 picks one of three positions), setups of the two faces that move
+// neither the buffer nor the helper's corner (I: D B, N: L D, V: L B; up to 3). Two extras for the pairs no set does well:
+// IU / UI [R : [R D2 R' , U2]] and VW / WV [U : [U B2 U' , F2]].
+// Checks: every commutator is a pure corner 3-cycle buffer -> first -> second; a pair and its reverse share the setup; the 8-move
+// base cycles the positions after the turn; every pair is shorter than the rule; 3,000 whole solves (M2 edges, then corners pair by
+// pair, this option for the 40 pairs, the rule for the rest).
 //   node log/2026-12-10-pair-inv.mjs            checks; prints ALL OK
 //   node log/2026-12-10-pair-inv.mjs --write    also writes data/pair-inv.js
 import { writeFileSync } from 'node:fs';
 import { permOf, spotOf, letterAt, spots, expandBrackets, cancelMoves } from './three-style-lib.mjs';
-import { pairRule } from '../data/pair-rule.js';
+import { pairRule, PAIR_RULE_STATS } from '../data/pair-rule.js';
 
 const fails = []; const check = (n, ok) => { if (!ok) fails.push(n); };
-const C = spotOf('C');
-const PW = ['', "'", '2'], F = ['R', 'L', 'U', 'D', 'F', 'B'];
-const MV = F.flatMap((f) => PW.map((p) => f + p));
+const C = spotOf('C'); const PW = ['', "'", '2'];
 const inv = (m) => (m.endsWith("'") ? m[0] : m.endsWith('2') ? m : m + "'");
-const conj = MV.flatMap((x) => MV.filter((y) => y[0] !== x[0]).map((y) => `${x} ${y} ${inv(x)}`));
-const cyc = (alg) => { const p = permOf(expandBrackets(alg)); const moved = p.filter((v, i) => v !== i).length; if (moved !== 9 || p[C] === C) return null;
-  const a = p[C], b = p[a]; return p[b] === C && letterAt.get(a) && letterAt.get(b) ? letterAt.get(a) + letterAt.get(b) : null; };
 const len = (s) => (s ? s.split(' ').length : 0);
-// 8-move bases [X Y X' , Z] and [Z , X Y X'] that are pure corner 3-cycles (any buffer position: used after one turn)
-const B8 = []; for (const a of conj) for (const z of MV) for (const core of [`[${a} , ${z}]`, `[${z} , ${a}]`]) {
-  const p = permOf(expandBrackets(core)); const moved = p.map((v, i) => (v !== i ? i : -1)).filter((i) => i >= 0);
-  if (moved.length === 9 && moved.every((i) => letterAt.has(i))) B8.push(core); }
-// 9-move bases with the buffer: one turn + an 8-move base, the turn not cancelling into nothing; keep the shortest per pair
-// a pair and its reverse use the same turn and base with the halves swapped
-const swapInner = (core) => core.replace(/\[(\S+) : \[(.+) , (.+)\]\]$/, '[$1 : [$3 , $2]]');
-const B9 = new Map();
-for (const m of MV) for (const b of B8) { const core = `[${m} : ${b}]`; const k = cyc(core); if (!k || k[0] > k[1]) continue;
-  const c = len(cancelMoves(expandBrackets(core))); if (c !== 9) continue;
-  const cur = B9.get(k); if (!cur || core.length < cur.length || (core.length === cur.length && core < cur)) B9.set(k, core); }
-for (const [k, core] of [...B9]) { const r = swapInner(core); check(`${k}: reverse base`, cyc(r) === k[1] + k[0]); B9.set(k[1] + k[0], r); }
-const HELP = { I: ['D', 'B'], N: ['L', 'D'], V: ['L', 'B'] };
-const CORN = { I: 'DFI', N: 'BNQ', V: 'VKP' };
-const setupsFor = (fs) => { const turns = fs.flatMap((f) => PW.map((p) => f + p)); const out = ['']; let layer = [''];
-  for (let d = 1; d <= 3; d++) { layer = layer.flatMap((x) => turns.filter((t) => !x || x.split(' ').at(-1)[0] !== t[0]).map((t) => (x ? `${x} ${t}` : t))); out.push(...layer); } return out; };
+const CORN = { A: 'AER', B: 'BNQ', C: 'CJM', D: 'DFI', U: 'UGL', V: 'VKP', W: 'WOT', X: 'XHS' };
+const cOf = (l) => Object.keys(CORN).find((k) => CORN[k].includes(l));
+const cyc = (alg) => { const p = permOf(expandBrackets(alg)); if (p.filter((v, i) => v !== i).length !== 9 || p[C] === C) return null;
+  const a = p[C], b = p[a]; return p[b] === C && letterAt.has(a) && letterAt.has(b) ? letterAt.get(a) + letterAt.get(b) : null; };
 const mk = (s, c) => (s ? `[${s} : ${c}]` : c);
-const rows = [];
-const RULEP = Object.fromEntries(pairRule.map((r) => [r.pair, r]));
-for (const r of pairRule) {
-  if (r.first > r.second) continue;
-  const hs = [...'INV'].filter((h) => r.pair.includes(h)); if (!hs.length) continue;
-  let best = null;
-  for (const h of hs) { const bases = [...B9].filter(([k]) => k.includes(h));
-    for (const s of setupsFor(HELP[h])) { const S = permOf(s);
-      if (S[C] !== C || [...CORN[h]].some((l) => S[spotOf(l)] !== spotOf(l))) continue;
-      const k = letterAt.get(S[spotOf(r.first)]) + letterAt.get(S[spotOf(r.second)]);
-      const b = bases.find(([kk]) => kk === k); if (!b) continue;
-      const notation = mk(s, b[1]); const moves = cancelMoves(expandBrackets(notation)); const count = len(moves);
-      if (!best || count < best.count || (count === best.count && len(s) < best.setupMoves)) best = { helper: h, setup: s, core: b[1], notation, moves, count, setupMoves: len(s) }; } }
-  check(`${r.pair}: has an I/N/V commutator`, !!best); if (!best) continue;
-  check(`${r.pair}: pure 3-cycle buffer -> ${r.first} -> ${r.second}`, cyc(best.notation) === r.pair);
-  const shownCount = r.exception ? r.best && r.bestCount ? r.bestCount : r.count : r.count;
-  rows.push({ pair: r.pair, first: r.first, second: r.second, ...best, notationSeen: best.notation, spots: spots(r.first, r.second, best.setup, best.core), shownCount, saves: shownCount - best.count });
-  const rr = RULEP[r.second + r.first]; const core = swapInner(best.core); const notation = mk(best.setup, core); const moves = cancelMoves(expandBrackets(notation));
-  check(`${rr.pair}: reverse is a pure 3-cycle`, cyc(notation) === rr.pair);
-  rows.push({ pair: rr.pair, first: rr.first, second: rr.second, ...best, core, notation, moves, count: len(moves), notationSeen: notation, spots: spots(rr.first, rr.second, best.setup, core), shownCount: rr.count, saves: rr.count - len(moves) });
+const swapInner = (core) => core.replace(/\[(\S+) : \[(.+) , (.+)\]\]$/, '[$1 : [$3 , $2]]');
+// the three sets: [T : [T Y^k T' , Z]]
+const SETS = [
+  { helper: 'I', turn: "R'", ins: ['R\'', 'B'], z: 'F2', faces: ['D', 'B'] },
+  { helper: 'N', turn: "F'", ins: ["F'", 'D'], z: 'U2', faces: ['L', 'D'] },
+  { helper: 'V', turn: "U'", ins: ["U'", 'L'], z: 'R2', faces: ['L', 'B'] },
+];
+const EXTRAS = [{ pairs: ['IU', 'UI'], helper: 'I', core: "[R : [R D2 R' , U2]]" }, { pairs: ['VW', 'WV'], helper: 'V', core: "[U : [U B2 U' , F2]]" }];
+const baseOf = (s, k) => `[${s.ins[0]} ${s.ins[1]}${k} ${inv(s.ins[0])} , ${s.z}]`;
+for (const s of SETS) {
+  s.formula = `[${s.turn} : [${s.ins[0]} ${s.ins[1]}^k ${inv(s.ins[0])} , ${s.z}]]`;
+  s.bases = PW.map((k) => { const core = `[${s.turn} : ${baseOf(s, k)}]`; const key = cyc(core);
+    check(`${s.helper} ${core} is a 3-cycle with ${s.helper}`, !!key && key[0] === s.helper);
+    const at = (alg, l) => letterAt.get(permOf(alg)[spotOf(l)]);
+    const moves = cancelMoves(expandBrackets(core));
+    return { k: k || '1', core, pair: key, position: key?.[1], first: key?.[0], second: key?.[1], setup: '', turn: s.turn, base8: baseOf(s, k), moves, count: len(moves),
+      afterSetup: { buffer: 'C', first: key?.[0], second: key?.[1] }, afterTurn: key && { buffer: at(s.turn, 'C'), first: at(s.turn, key[0]), second: at(s.turn, key[1]) } }; });
+  s.positions = s.bases.map((b) => b.position);
+  s.corner = CORN[cOf(s.helper)];
 }
-rows.sort((a, b) => (a.pair < b.pair ? -1 : 1));
-// the turn, the 8-move commutator, and where the buffer and the two letters are after the setup and after the turn
-for (const x of rows) { const m = x.core.match(/^\[(\S+) : (\[.+\])\]$/); check(`${x.pair}: core is [turn : base]`, !!m); if (!m) continue;
-  x.turn = m[1]; x.base8 = m[2];
+const setupsFor = (fs) => { const t = fs.flatMap((f) => PW.map((p) => f + p)); const out = ['']; let layer = [''];
+  for (let d = 1; d <= 3; d++) { layer = layer.flatMap((x) => t.filter((y) => !x || x.split(' ').at(-1)[0] !== y[0]).map((y) => (x ? `${x} ${y}` : y))); out.push(...layer); } return out; };
+const RULE = Object.fromEntries(pairRule.map((r) => [r.pair, r]));
+const EXC = Object.fromEntries(PAIR_RULE_STATS.exceptions.map((e) => [e.pair, e.bestCount]));
+const ruleCount = (p) => EXC[p] ?? RULE[p].count;
+const HARD = pairRule.filter((r) => /[INV]/.test(r.pair) && (r.level === 2 || r.exception)).map((r) => r.pair);
+check('40 hard pairs', HARD.length === 40);
+function bestFor(pair) { let b = null;
+  for (const s of SETS.filter((x) => pair.includes(x.helper))) for (const st of setupsFor(s.faces)) { const S = permOf(st);
+    if (S[C] !== C || [...s.corner].some((l) => S[spotOf(l)] !== spotOf(l))) continue;
+    for (const base of s.bases) for (const core of [base.core, swapInner(base.core)]) { const n = mk(st, core); if (cyc(n) !== pair) continue;
+      const moves = cancelMoves(expandBrackets(n)); const c = len(moves);
+      if (!b || c < b.count || (c === b.count && len(st) < b.setupMoves)) b = { helper: s.helper, setup: st, core, notation: n, moves, count: c, setupMoves: len(st), k: base.k }; } }
+  return b; }
+const rows = [];
+const add = (pair, b, extra) => { const r = RULE[pair]; const m = b.core.match(/^\[(\S+) : (\[.+\])\]$/);
   const at = (alg, l) => letterAt.get(permOf(alg)[spotOf(l)]);
-  const pos = (alg) => ({ buffer: at(alg, 'C'), first: at(alg, x.first), second: at(alg, x.second) });
-  x.afterSetup = pos(x.setup || ''); x.afterTurn = pos(`${x.setup} ${x.turn}`.trim());
-  const P = permOf(expandBrackets(x.base8)); const [b, f, s2] = [x.afterTurn.buffer, x.afterTurn.first, x.afterTurn.second].map(spotOf);
-  check(`${x.pair}: ${x.base8} cycles ${x.afterTurn.buffer} -> ${x.afterTurn.first} -> ${x.afterTurn.second}`, P[b] === f && P[f] === s2 && P[s2] === b);
-  check(`${x.pair}: setup keeps the buffer`, x.afterSetup.buffer === 'C');
-  check(`${x.pair}: base is 8 moves`, len(expandBrackets(x.base8)) === 8); }
-// exceptions: compare with their best
-import { PAIR_RULE_STATS } from '../data/pair-rule.js';
-for (const e of PAIR_RULE_STATS.exceptions) { const x = rows.find((y) => y.pair === e.pair); if (x) { x.shownCount = e.bestCount; x.saves = e.bestCount - x.count; } }
-// whole solves: M2 edges, then corners pair by pair (memo from C), the I/N/V option wherever it exists, else the rule (exceptions: best);
-// odd count: last letter plain Orozco + the R U F Ra (as in log/2026-11-18-pair-rule.mjs)
-{ const { applyAlg, solvedCube } = await import('../js/cube-sim.js');
+  const pos = (alg) => ({ buffer: at(alg, 'C'), first: at(alg, r.first), second: at(alg, r.second) });
+  const x = { pair, first: r.first, second: r.second, ...b, notationSeen: b.notation, turn: m[1], base8: m[2], extra: !!extra,
+    afterSetup: pos(b.setup || ''), afterTurn: pos(`${b.setup} ${m[1]}`.trim()), spots: spots(r.first, r.second, b.setup, b.core),
+    level: r.level, exception: !!r.exception, shownCount: ruleCount(pair) };
+  x.saves = x.shownCount - x.count;
+  const P = permOf(expandBrackets(x.base8)); const [p0, p1, p2] = [x.afterTurn.buffer, x.afterTurn.first, x.afterTurn.second].map(spotOf);
+  check(`${pair}: base cycles after the turn`, P[p0] === p1 && P[p1] === p2 && P[p2] === p0);
+  check(`${pair}: pure 3-cycle`, cyc(x.notation) === pair);
+  check(`${pair}: shorter than the rule (${x.count} vs ${x.shownCount})`, x.count < x.shownCount);
+  rows.push(x); };
+for (const e of EXTRAS) for (const [i, p] of e.pairs.entries()) { const core = i ? swapInner(e.core) : e.core;
+  add(p, { helper: e.helper, setup: '', core, notation: core, moves: cancelMoves(expandBrackets(core)), count: len(cancelMoves(expandBrackets(core))), setupMoves: 0, k: '' }, true); }
+const extraPairs = EXTRAS.flatMap((e) => e.pairs);
+for (const p of HARD) { if (extraPairs.includes(p) || p[0] > p[1] && HARD.includes(p[1] + p[0])) continue;
+  const b = bestFor(p); check(`${p}: found`, !!b); if (!b) continue; add(p, b);
+  const rp = p[1] + p[0]; if (HARD.includes(rp)) { const core = swapInner(b.core); const n = mk(b.setup, core); const moves = cancelMoves(expandBrackets(n));
+    add(rp, { ...b, core, notation: n, moves, count: len(moves) }); } }
+for (const p of HARD) check(`${p}: has a row`, rows.some((x) => x.pair === p));
+rows.sort((a, b) => a.pair.localeCompare(b.pair));
+// whole solves
+{ const { applyAlg } = await import('../js/cube-sim.js');
   const { bldPlan, randomScramble, cornerMemoFrom } = await import('../js/bld-memo.js');
   const { BLD_PARITY } = await import('../data/bld.js');
   const { orozcoCorners, OROZCO_TWIST, OROZCO_TWIST_REV, OROZCO_HELPER_RULES } = await import('../data/orozco-corners.js');
-  const OZT = { twist: OROZCO_TWIST, 'twist-rev': OROZCO_TWIST_REV, skip: '' };
-  const invMoves = (m) => m.split(' ').reverse().map((x) => (x.endsWith("'") ? x[0] : x.endsWith('2') ? x : x + "'")).join(' ');
   const { OROZCO_PARITY_RUF } = await import('../data/orozco-mnemonics.js');
   const key = (s) => `${s.p.join()}|${s.n.join()}`;
   const OZ = Object.fromEntries(orozcoCorners.map((r) => [r.letter, r])), OZH = Object.fromEntries(OROZCO_HELPER_RULES.map((r) => [r.letter, r]));
-  const TBL = Object.fromEntries(pairRule.map((r) => [r.pair, r.exception ? r.best.moves : r.moves]));
-  for (const x of rows) TBL[x.pair] = x.moves;
+  const OZT = { twist: OROZCO_TWIST, 'twist-rev': OROZCO_TWIST_REV, skip: '' };
+  const invMoves = (m) => m.split(' ').reverse().map(inv).join(' ');
+  const oneOz = (l, first) => (OZH[l] ? (OZT[OZH[l][first ? 'odd' : 'even']] ? expandBrackets(OZT[OZH[l][first ? 'odd' : 'even']]) : '') : first ? OZ[l].moves : invMoves(OZ[l].moves));
+  const TBL = Object.fromEntries(pairRule.map((r) => [r.pair, r.exception ? r.best.moves : r.moves])); for (const x of rows) TBL[x.pair] = x.moves;
   let s0 = 91; const rnd = () => ((s0 = (Math.imul(s0, 1103515245) + 12345) & 0x7fffffff) / 2147483648);
   let ok = 0, used = 0; const N = 3000; const OPT = new Set(rows.map((x) => x.pair));
   for (let i = 0; i < N; i++) { const bp = bldPlan(randomScramble(25, rnd)); const t = cornerMemoFrom(bp.state, 'C').map((x) => x.letter); const steps = [];
     for (let j = 0; j < t.length; j += 2) { if (j === t.length - 1) { steps.push(OZH[t[j]] ? expandBrackets(OZT[OZH[t[j]].odd]) : OZ[t[j]].moves); break; }
-      const oneOz = (l, first) => (OZH[l] ? (OZT[OZH[l][first ? 'odd' : 'even']] ? expandBrackets(OZT[OZH[l][first ? 'odd' : 'even']]) : '') : first ? OZ[l].moves : invMoves(OZ[l].moves));
       const pr = t[j] + t[j + 1]; if (OPT.has(pr)) used++; if (TBL[pr]) steps.push(TBL[pr]); else steps.push(oneOz(t[j], true), oneOz(t[j + 1], false)); }
     const all = [...bp.edges.map((e) => e.moves), bp.parity ? BLD_PARITY[0] : '', ...steps, t.length % 2 ? OROZCO_PARITY_RUF : ''].filter(Boolean).join(' ');
     if (applyAlg(bp.state, all).every((st) => st.home === key(st))) ok++; }
-  check(`whole solves ${ok}/${N}`, ok === N); console.log(`whole solves with the I/N/V option: ${ok}/${N} solved, option used ${used} times`); }
+  check(`whole solves ${ok}/${N}`, ok === N); console.log(`whole solves: ${ok}/${N} solved, these pairs used ${used} times`); }
 const by = (f) => rows.filter(f).length;
-console.log(`pairs with I, N or V: ${rows.length}; helper I/N/V: ${by((x) => x.helper === 'I')}/${by((x) => x.helper === 'N')}/${by((x) => x.helper === 'V')}; setups 0/1/2/3: ${[0, 1, 2, 3].map((n) => by((x) => x.setupMoves === n)).join('/')}; shorter ${by((x) => x.saves > 0)}, same ${by((x) => x.saves === 0)}, longer ${by((x) => x.saves < 0)}; moves ${rows.reduce((a, x) => a + x.shownCount, 0)} -> ${rows.reduce((a, x) => a + Math.min(x.count, x.shownCount), 0)} (taking the shorter)`);
-const lv = (n) => rows.filter((x) => pairRule.find((r) => r.pair === x.pair).level === n);
-console.log(`level 2 pairs with I/N/V: ${lv(2).length}, shorter ${lv(2).filter((x) => x.saves > 0).length}; exceptions: ${PAIR_RULE_STATS.exceptions.map((e) => { const x = rows.find((y) => y.pair === e.pair); return `${e.pair} ${e.bestCount}->${x.count}`; }).join(' ')}`);
-console.log('bases used:', [...new Set(rows.map((x) => x.core))].length, [...new Set(rows.map((x) => x.core))].slice(0, 6).join(' '));
+for (const s of SETS) console.log(`set ${s.helper}: ${s.formula} positions ${s.positions.join(' ')}; bases ${s.bases.map((b) => `${b.pair} ${b.moves}`).join(' | ')}`);
+console.log(`${rows.length} pairs; helper I/N/V ${by((x) => x.helper === 'I')}/${by((x) => x.helper === 'N')}/${by((x) => x.helper === 'V')}; extras ${by((x) => x.extra)}; setups 0/1/2/3 ${[0, 1, 2, 3].map((n) => by((x) => x.setupMoves === n)).join('/')}; counts 9/11/13 ${[9, 11, 13].map((n) => by((x) => x.count === n)).join('/')}; moves ${rows.reduce((a, x) => a + x.shownCount, 0)} -> ${rows.reduce((a, x) => a + x.count, 0)}`);
 if (process.argv.includes('--write') && !fails.length) {
-  writeFileSync(new URL('../data/pair-inv.js', import.meta.url), `// GENERATED by log/2026-12-10-pair-inv.mjs --write. Do not edit by hand.\n// Pair lookup's I / N / V option: every pair with I, N or V, done with that letter as the helper (9-move bases).\nexport const pairINV = [\n${rows.map((x) => `  ${JSON.stringify(x)},`).join('\n')}\n];\n`);
+  writeFileSync(new URL('../data/pair-inv.js', import.meta.url), `// GENERATED by log/2026-12-10-pair-inv.mjs --write. Do not edit by hand.
+// Helpers I, N, V: three Orozco-style sets and two extras for the 40 hard pairs (level 2 or exception, with I, N or V).
+export const INV_SETS = ${JSON.stringify(SETS.map(({ helper, turn, formula, positions, faces, corner, bases }) => ({ helper, turn, formula, positions, faces, corner, bases })), null, 1)};
+export const INV_EXTRAS = ${JSON.stringify(EXTRAS)};
+export const pairINV = [
+${rows.map((x) => `  ${JSON.stringify(x)},`).join('\n')}
+];
+`);
   console.log('wrote data/pair-inv.js'); }
-console.log(fails.length ? `FAIL ${fails.length}\n${fails.slice(0, 10).join('\n')}` : 'ALL OK');
+console.log(fails.length ? `FAIL ${fails.length}\n${[...new Set(fails)].slice(0, 12).join('\n')}` : 'ALL OK');

@@ -287,3 +287,10 @@ cancelling), e.g. `[R : [U2 , R D R']]`; setups keep the buffer and the helper's
 `log/2026-12-10-pair-inv.mjs` (pure 3-cycles, 3,000 whole solves). The rule itself (Which group?, drills) is unchanged.
 Page and drill (2026-12-10, owner): `3x3/bld/orozco-inv.html` (Orozco helpers, after Helper Q) with see-through cubes before a 3D
 model that starts at the case, for every pair; Pair drill mode "I N V". Checked by `log/2026-12-10-inv-drill-check.mjs`.
+
+**Rebuilt 2026-12-10 (owner saw the 12-base version and asked for "an Orozco I"):** one set per helper of shape
+`[T : [T Y^k T' , Z2]]`. Over all 102 I/N/V pairs one set saved little (1,310 → ~1,265; 28 pairs at 15 moves), so the owner limited it
+to the 40 hard pairs (level 2 or exception), where the best single sets are I `[R' : [R' B^k R , F2]]`, N `[F' : [F' D^k F , U2]]`,
+V `[U' : [U' L^k U , R2]]` (534 → 452), plus two extras IU `[R : [R D2 R' , U2]]` and VW `[U : [U B2 U' , F2]]` (both 9; together 436).
+Every set reaches all 18 letters with ≤3 setup moves (`log/2026-12-10-orozco-inv-families.mjs`). Owner: show concrete examples before
+building next time (now in CLAUDE.md).

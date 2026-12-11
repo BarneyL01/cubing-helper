@@ -6,7 +6,7 @@ import { readingTable } from './buffer-moves.js?v=7';
 import { PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=3';
 import { pairQ } from '../data/pair-q.js?v=2';
 const Q_OPTION = Object.fromEntries(pairQ.map((x) => [x.pair, x]));
-import { pairINV } from '../data/pair-inv.js?v=2';
+import { pairINV } from '../data/pair-inv.js?v=3';
 const INV_OPTION = Object.fromEntries(pairINV.map((x) => [x.pair, x]));
 
 const KEY = 'cubing-helper:pair-lookup';
@@ -57,7 +57,7 @@ export function mountPairLookup(slot) {
     if (v) {
       const vb = el('div', 'wr-result');
       const d = v.shownCount - v.count;
-      vb.append(el('p', 'pl-tag', `<strong>Option: helper ${v.helper}</strong> (pairs with I, N or V): ${d > 0 ? `${d} ${d === 1 ? 'move' : 'moves'} less (${v.count} instead of ${v.shownCount})` : `${v.count} moves (the rule: ${v.shownCount})`}. No rotation.`));
+      vb.append(el('p', 'pl-tag', `<strong>Option: helper ${v.helper}</strong> (${v.extra ? 'extra' : `the ${v.helper} set`}): ${d > 0 ? `${d} ${d === 1 ? 'move' : 'moves'} less (${v.count} instead of ${v.shownCount})` : `${v.count} moves (the rule: ${v.shownCount})`}. No rotation.`));
       vb.append(el('p', 'wr-alg', `<code>${alg(v.notation)}</code>`));
       const m = v.core.match(/^\[(\S+) : (.+)\]$/);
       vb.append(el('p', 'bld-note', `How to read it: ${v.setup ? `the setup ${st(v.setup)} (it keeps the buffer and the ${v.helper} corner still), then ` : ''}${st(m[1])}, then the 8-move commutator <code>${alg(m[2])}</code>, then undo ${st(m[1])}${v.setup ? ' and the setup' : ''}. ${st(m[1])} moves the buffer for the commutator and puts it back. Moves once the turns cancel: <code>${v.moves}</code>`));

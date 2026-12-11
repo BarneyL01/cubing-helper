@@ -26,3 +26,14 @@ see-through cubes before them explaining what the model shows.
 - Pair drill: third mode "I N V" (`?mode=inv&pair=BI`), own filters and state; `log/2026-12-10-inv-drill-check.mjs` checks the
   steps for all 102 pairs (positions by simulation, moves, pool, no repeats). Pair drill / decide / which-group checkers still ALL OK.
 - Browser at 390 px: page and drill, no console errors, no sideways scroll; runners draw.
+
+## Rebuilt: three sets and two extras (same day)
+
+The owner found 12 different-looking bases per helper too many and asked for an Orozco-style set. Searched families
+`[T : [T Y^k T' , Z]]`: 8 per helper, each reaching all 18 letters (setups 0/1/2/3 = 3/4/6/5). Examples best to worst were shown
+side by side with the rule; one set over all 102 pairs saved little, so the owner chose the 40 hard pairs only, the best set per
+helper for those, and two extras (IU, VW). Replaced everywhere: `data/pair-inv.js` (40 rows + `INV_SETS`, `INV_EXTRAS`), the page
+(sets, three bases each, hard pairs by setup length, extras, old exception list), Pair lookup's option (40 pairs only), Pair drill's
+I N V mode (filters per set, extras, setup 0-2). Checks: `log/2026-12-10-pair-inv.mjs` (3-cycles, shorter than the rule, 3,000
+whole solves), `log/2026-12-10-inv-drill-check.mjs` (exactly the 40 hard pairs, each uses its set, steps by simulation), Pair drill /
+decide checkers ALL OK; browser at 390 px: no errors, no sideways scroll, runners draw, old-exception links open their pairs.

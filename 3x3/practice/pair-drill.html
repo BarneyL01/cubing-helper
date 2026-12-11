@@ -17,7 +17,7 @@
   <main id="pd-root">
     <h1>Pair drill</h1>
     <p class="subtitle">
-      A random corner pair. Steps: work it out, then reveal the answer one step at a time. Decide: answer the three choices (letter, helper, turn) by tapping. I N V: pairs with I, N or V done with that letter as the helper.
+      A random corner pair. Steps: work it out, then reveal the answer one step at a time. Decide: answer the three choices (letter, helper, turn) by tapping. I N V: the 40 hard pairs with I, N or V, done with that letter's set (or one of two extras).
     </p>
 
     <h2 class="section-heading" id="drill" data-short="Drill">Pair</h2>
@@ -78,7 +78,7 @@
       <li><strong>Setup:</strong> the helper's usual setup for the letter where the other one is now.</li>
       <li><strong>Commutator:</strong> rotation, setup, base, undo, rotate back. The exceptions show a shorter one.</li>
     </ol>
-    <p class="bld-note">Pairs are picked uniformly from the filtered list (every pair equally likely), never the same one twice in a row. The current pair, steps shown, filters and mode are saved. <code>?pair=QT</code> opens that pair, <code>?mode=decide</code> opens Decide (the score there is for this visit only), <code>?mode=inv&amp;pair=BI</code> opens I N V with that pair (its own filters and saved pair).</p>
+    <p class="bld-note">Pairs are picked uniformly from the filtered list (every pair equally likely), never the same one twice in a row. The current pair, steps shown, filters and mode are saved. <code>?pair=QT</code> opens that pair, <code>?mode=decide</code> opens Decide (the score there is for this visit only), <code>?mode=inv&amp;pair=IP</code> opens I N V with that pair (its own filters and saved pair).</p>
 
     <div class="source-note">
       <p>
@@ -90,7 +90,7 @@
   </main>
 
   <script type="module">
-    import { mountPairDrill } from '../../js/pair-drill.js?v=5';
+    import { mountPairDrill } from '../../js/pair-drill.js?v=7';
     import { mountViewToggle } from '../../js/view-toggle.js';
     mountViewToggle(document.getElementById('view-toggle'), { view: false });
     mountPairDrill(document.getElementById('pd-root'));

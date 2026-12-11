@@ -17,28 +17,40 @@
   <main>
     <h1>Helpers I, N, V</h1>
     <p class="subtitle">
-      Every pair with I, N or V, done with that letter as the helper: one turn, an 8-move commutator, the turn undone.
-      9 moves with no setup, 11 with one. An extra option beside the rule, not a replacement.
+      Orozco for I, N and V: one set of three bases per helper, plus two extras. Used for the 40 hard pairs with I, N or V
+      (level 2 or one of the old exceptions); every other pair stays on the rule.
     </p>
     <div class="source-note">
       <p>
-        Worked out here (2026-12-10), not from your notes or a published list. Searched in the cube simulator: no 8-move
-        commutator with the buffer contains I, N or V, but 12-move ones that cancel to 9 do, and each of those is one turn
-        plus an 8-move commutator. The setups are the two faces that move neither the buffer nor that letter's corner. Every
-        commutator was checked as a pure 3-cycle and in 3,000 whole random solves (M2 edges, then corners, with these for every
-        pair that has I, N or V), by <code>log/2026-12-10-pair-inv.mjs</code>. Pair lookup shows the same option.
+        Worked out here (2026-12-10), not from your notes or a published list. No 8-move commutator with the buffer contains I, N
+        or V; one turn followed by an 8-move commutator does. For each helper the set below reaches every letter with a setup of the
+        two faces that move neither the buffer nor its corner. Searched and checked in the cube simulator by
+        <code>log/2026-12-10-orozco-inv-families.mjs</code> (the sets) and <code>log/2026-12-10-pair-inv.mjs</code> (the 40 pairs:
+        pure 3-cycles, every one shorter than the rule, 3,000 whole random solves). Pair lookup shows the same option.
       </p>
     </div>
 
-    <h2 class="section-heading" id="why" data-short="Why">Why I, N and V need this</h2>
+    <h2 class="section-heading" id="why" data-short="The idea">The idea</h2>
     <ul class="bld-list">
-      <li>Your helpers (B, D, F, K, Q) each have an 8-move base, like Orozco's <code>[R D R' , U']</code>. I, N and V are in
-        none of them, so pairs with them end up level 2 or as one of the 8 exceptions.</li>
-      <li>Fix: turn one face first so the three pieces sit where an 8-move commutator can cycle them, do it, turn back.
-        Written <code>[R : [U2 , R D R']]</code>: R, then <code>[U2 , R D R']</code>, then R'.</li>
-      <li>The turn moves the buffer for a moment. That is fine: it comes back with the undo.</li>
-      <li>Over the 102 pairs with I, N or V: 1,310 moves with the rule, 978 this way. The 8 exceptions drop from 12–14 to 9–11.</li>
+      <li>Each helper has one set, written like Orozco's: <code>[R' : [R' B^k R , F2]]</code>. k is no mark, ′ or 2; each picks one
+        position, as U, U′ and U2 do in Orozco.</li>
+      <li>The shape is the same in all three sets: do the base's first move once more before the base. So the I set is
+        <code>R'</code>, then <code>[R' B^k R , F2]</code>, then <code>R</code>. That first turn moves the buffer for a moment;
+        undoing it puts it back.</li>
+      <li>Helper first (I then the other letter): as written. Other letter first: swap the two halves of the base, as in Orozco.</li>
+      <li>Setups move the other letter into one of the three positions, using only the two faces that leave the buffer and the
+        helper's corner alone. At most two moves for these 40 pairs.</li>
+      <li>Two pairs (and their reverses) are not good with any set: they are the two extras, learnt by heart.</li>
+      <li>The 40 pairs: 534 moves with the rule, 436 this way. 12 are 9 moves, 18 are 11, 10 are 13.</li>
     </ul>
+    <div class="table-wrap"><table class="bld-table">
+      <thead><tr><th>Helper</th><th>Set</th><th>Positions (k = no mark, ′, 2)</th><th>Setups</th></tr></thead>
+      <tbody>
+        <tr><th>I</th><td><code>[R' : [R' B^k R , F2]]</code></td><td>H, P, A</td><td>D, B</td></tr>
+        <tr><th>N</th><td><code>[F' : [F' D^k F , U2]]</code></td><td>X, D, W</td><td>L, D</td></tr>
+        <tr><th>V</th><td><code>[U' : [U' L^k U , R2]]</code></td><td>S, Q, U</td><td>L, B</td></tr>
+      </tbody>
+    </table></div>
 
     <h2 class="section-heading" id="reading" data-short="The pictures">How to read the pictures</h2>
     <p>Each pair has see-through cubes first, then a 3D model.</p>
@@ -47,13 +59,13 @@
         three stickers that matter are drawn: the buffer in blue, the two letters in pink, each labelled with the letter of
         the position it is in. Arrows show where each sticker goes, in order.</li>
       <li>A pale square with a purple arrow: where a piece was before the last move (the setup or the turn).</li>
-      <li>The last see-through cube is the one the 8-move commutator works on: its three positions and its arrows.</li>
-      <li><strong>3D model:</strong> starts at the case the commutator solves: the buffer, the two letters' corners out of
-        place, everything else grey. Next or Play goes through setup, turn, commutator, undo turn, undo setup; at the end
-        the three corners are home.</li>
+      <li>The last see-through cube is the one the 8-move base works on: its three positions and its arrows.</li>
+      <li><strong>3D model:</strong> starts at the case the commutator solves: the buffer and the two letters' corners out of
+        place, everything else grey. Next or Play goes through setup, turn, base, undo turn, undo setup; at the end the three
+        corners are home.</li>
     </ul>
 
-    <h2 class="section-heading" id="example" data-short="Example">Worked example: B then I</h2>
+    <h2 class="section-heading" id="example" data-short="Example">Worked example: I then P</h2>
     <div id="inv-example"></div>
 
     <h2 class="section-heading" id="helper-i" data-short="Helper I">Helper I</h2>
@@ -63,19 +75,24 @@
     <h2 class="section-heading" id="helper-v" data-short="Helper V">Helper V</h2>
     <div id="inv-V"></div>
 
-    <h2 class="section-heading" id="exceptions" data-short="Exceptions">The 8 exceptions</h2>
-    <p>All 8 contain I or V, so all 8 are covered here.</p>
+    <h2 class="section-heading" id="extras" data-short="Extras">The two extras</h2>
+    <p>Same shape as the sets (the base's first move once more before the base), no setup. The I set gives I → U in 13 moves and
+      the V set gives V → W in 13; these do them in 9.</p>
+    <div id="inv-extras"></div>
+
+    <h2 class="section-heading" id="exceptions" data-short="Old exceptions">The old exception list</h2>
+    <p>All 8 exception pairs of the rule contain I or V, so the sets and the extras replace the list.</p>
     <div id="inv-exceptions"></div>
 
     <h2 class="section-heading" id="drill" data-short="Drill">Drill</h2>
-    <p><a href="../practice/pair-drill.html?mode=inv">Pair drill, I N V mode</a>: a random pair with I, N or V, its steps revealed
-      one at a time (helper, setup, turn, commutator, whole), then the pictures and the 3D model. Filters for helper, setup
-      length and the exceptions.</p>
+    <p><a href="../practice/pair-drill.html?mode=inv">Pair drill, I N V mode</a>: a random hard pair, its steps revealed one at a
+      time (helper and set, setup, turn, base, whole), then the pictures and the 3D model. Filters for each set, the extras,
+      setup length and the old exceptions.</p>
   </main>
 
   <script type="module">
-    import { mountInvPage } from '../../js/orozco-inv.js?v=1';
-    mountInvPage({ example: 'inv-example', helpers: { I: 'inv-I', N: 'inv-N', V: 'inv-V' }, exceptions: 'inv-exceptions' });
+    import { mountInvPage } from '../../js/orozco-inv.js?v=3';
+    mountInvPage({ example: 'inv-example', helpers: { I: 'inv-I', N: 'inv-N', V: 'inv-V' }, exceptions: 'inv-exceptions', extras: 'inv-extras' });
   </script>
 </body>
 </html>
