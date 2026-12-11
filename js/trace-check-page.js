@@ -28,15 +28,26 @@ const saveTheLog = () => { if (!TL.saveLog(localStorage, log)) $('log-msg').text
 let facts = null;
 
 // ---------- picture: flat net or a 3D cube you can turn (one switch for the scramble and Find the mistake)
-let mainCube = null, drillCube = null, drillCubeFor = null;
+let mainCube = null, backCube = null, drillCube = null, drillCubeFor = null;
+// two views side by side (2026-12-11, owner): the cube you can turn (front, top, right to start) and a fixed view from the
+// opposite corner (back, bottom, left), so every face shows without turning
+const BACK_VIEW = [-1, -1, -1];
 const threeD = () => st.pic === '3d';
 function drawPic() {
   document.querySelectorAll('[data-pic]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pic === st.pic)));
   $('net').hidden = threeD(); $('cube3d').hidden = !threeD();
   if (!facts) return;
   if (threeD()) {
-    if (!mainCube) { mainCube = rotatableCube(facts.state, { palette: SCHEMES[scheme], label: 'Scrambled cube; drag to turn it' }); $('cube3d').replaceChildren(mainCube.element); }
-    else mainCube.update(facts.state);
+    if (!mainCube) {
+      mainCube = rotatableCube(facts.state, { palette: SCHEMES[scheme], label: 'Scrambled cube, front, top and right; drag to turn it' });
+      backCube = rotatableCube(facts.state, { palette: SCHEMES[scheme], label: 'The same cube from the back: back, bottom and left' });
+      backCube.setView(BACK_VIEW);
+      const fig = (cube, text, cls) => { const f = document.createElement('figure'); f.className = `tc-view ${cls}`; f.append(cube.element.querySelector('.cube-rot-stage'));
+        const c = document.createElement('figcaption'); c.textContent = text; f.append(c); return f; };
+      const two = document.createElement('div'); two.className = 'tc-two-views';
+      two.append(fig(mainCube, 'Turn this one (drag or the buttons)', 'tc-view-main'), fig(backCube, 'Back, bottom, left (fixed)', 'tc-view-back'));
+      $('cube3d').replaceChildren(two, mainCube.element.querySelector('.cube-rot-buttons'));
+    } else { mainCube.update(facts.state); backCube.update(facts.state); backCube.setView(BACK_VIEW); }
   } else $('net').innerHTML = colourNet(facts.state, SCHEMES[scheme]);
 }
 document.querySelectorAll('[data-pic]').forEach((b) => b.addEventListener('click', () => { st.pic = b.dataset.pic; save(); drawPic(); drawDrill(); }));

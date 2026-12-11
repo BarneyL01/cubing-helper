@@ -80,6 +80,12 @@ button.tc-tile { cursor: pointer; }
 .cube-rot-svg { display: block; width: 100%; height: auto; }
 .cube-rot-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
 .tc-drill-cube { max-width: 320px; margin-bottom: 0.75rem; }
+/* Trace check: two views side by side (2026-12-11) */
+.tc-two-views { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; max-width: 640px; margin: 0 auto; }
+.tc-view { margin: 0; text-align: center; }
+.tc-view .cube-rot-stage { width: 100%; }
+.tc-view figcaption { font-size: 0.8rem; color: var(--muted, inherit); margin-top: 0.1rem; }
+.tc-view-back .cube-rot-stage { pointer-events: none; cursor: default; touch-action: auto; }
 /* timer (2026-12-10) */
 .tc-timer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin: 1rem 0 0.25rem; }
 .tc-timer .btn { min-height: 44px; }
