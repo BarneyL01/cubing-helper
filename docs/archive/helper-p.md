@@ -1,4 +1,4 @@
-# Helper P (archived 2026-12-11)
+# Helper P (archived 2026-12-11; rebuilt the same day with bases L, T, H — see `3x3/bld/orozco-p.html`)
 
 The owner removed helper P from the site on 2026-12-11 ("Remove helper P from all areas and archive docs references"). Its corner
 (V, K, P) is now helper V's: `3x3/bld/orozco-v.html`. The page `3x3/bld/orozco-p.html` is a redirect there. The generator

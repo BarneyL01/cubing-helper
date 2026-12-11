@@ -310,3 +310,12 @@ building next time (now in CLAUDE.md).
   VU 9 → 11; the 40 hard pairs 534 → 440 with the rule's 534). **Orozco step 2 and Buffer moves removed** (redirects).
   **What is left after Helpers I, N and V:** exceptions 0 of 8; level 2: 18 of 52 pairs, all made only of A, P, T, U, W
   (AP AT AU AW PA PT PU PW TA TP TU UA UP UT UW WA WP WU; 12–14 moves with the rule).
+
+## Helper P back with L, T, H (2026-12-11, owner)
+
+Owner asked what helper P does well and whether its A base was the best: with three bases, L T H (the pure `[R U R' , D^k]` family)
+and L H A (the old set) are equal per letter (10.11) and per solve (71.9 vs 71.0); L T H A is shortest (9.78, 69.0). Owner chose
+L T H, built like the helper V page: `3x3/bld/orozco-p.html`, `log/2026-12-11-orozco-p.mjs`. As one-commutator pairs (D L B setups,
+buffer still) helper P beats the rule + I/N option in 52 pairs without P (14 by 3 moves: L with N R S T W, H with T, N with R),
+0.71 moves a solve; a letter rule ("P for every pair with L, T or H") is longer overall (32 shorter, 12 same, 52 longer). Letter by
+letter P is shortest for A, N, T, W; B for O; D for G, S.

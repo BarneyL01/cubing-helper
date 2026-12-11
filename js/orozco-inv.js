@@ -38,7 +38,7 @@ const ts = async () => (TS ||= await import('./three-style-page.js?v=19'));
 import { invertAlg, expandBrackets } from './algs.js';
 const SPEFFZ = { A: 'UBL', B: 'UBR', C: 'UFR', D: 'UFL', E: 'LUB', F: 'LUF', G: 'LDF', H: 'LDB', I: 'FUL', J: 'FUR', K: 'FDR', L: 'FDL',
   M: 'RUF', N: 'RUB', O: 'RDB', P: 'RDF', Q: 'BUR', R: 'BUL', S: 'BDL', T: 'BDR', U: 'DFL', V: 'DFR', W: 'DBR', X: 'DBL' };
-export const notationHtml = (x) => `[${x.setup ? `${st(x.setup)} : [` : ''}${st(x.turn)} : ${x.base8}]${x.setup ? ']' : ''}`;
+export const notationHtml = (x) => (x.turn ? `[${x.setup ? `${st(x.setup)} : [` : ''}${st(x.turn)} : ${x.base8}]${x.setup ? ']' : ''}` : x.setup ? `[${st(x.setup)} : ${x.base8}]` : x.base8);
 
 // See-through cubes for one pair (start, after the setup, after the turn) and the 3D model that starts at the case.
 export async function pairPictures(x, { model = true } = {}) {
@@ -51,7 +51,7 @@ export async function pairPictures(x, { model = true } = {}) {
   const start = { buffer: 'C', first: x.first, second: x.second };
   if (x.setup) figs.append(fig(`After the setup ${st(x.setup)}: ${moved(start, x.afterSetup).map(([w, , q]) => `${w === 'C' ? 'buffer' : w} in the ${q} position`).join(', ')}.`,
     T.pairCube(x.afterSetup.buffer, x.afterSetup.first, x.afterSetup.second, moved(start, x.afterSetup).map(([, p, q]) => [p, q]))));
-  figs.append(fig(`After the turn ${st(x.turn)}: ${moved(x.afterSetup, x.afterTurn).map(([w, , q]) => `${w === 'C' ? 'the buffer' : w} in the ${q} position`).join(', ')}. The arrows are what <code>${x.base8}</code> does.`,
+  if (x.turn) figs.append(fig(`After the turn ${st(x.turn)}: ${moved(x.afterSetup, x.afterTurn).map(([w, , q]) => `${w === 'C' ? 'the buffer' : w} in the ${q} position`).join(', ')}. The arrows are what <code>${x.base8}</code> does.`,
     T.pairCube(x.afterTurn.buffer, x.afterTurn.first, x.afterTurn.second, moved(x.afterSetup, x.afterTurn).map(([, p, q]) => [p, q]))));
   box.append(figs);
   if (model) {
@@ -59,9 +59,10 @@ export async function pairPictures(x, { model = true } = {}) {
     box.append(el('p', 'bld-note', '3D model: it starts at the case this commutator solves (only the three corners are in colour). Press Next or Play.'), host);
     const parts = [];
     if (x.setup) parts.push({ name: 'Setup', moves: x.setup, text: `The setup: ${moved(start, x.afterSetup).map(([w, , q]) => `${w === 'C' ? 'buffer' : w} into the ${q} position`).join(', ')}.` });
-    parts.push({ name: 'Turn', moves: x.turn, text: `${x.turn} lines the three pieces up for the 8-move commutator.` });
+    // bases without a turn (helper P: [D^k , R U R']) skip the turn and its undo
+    if (x.turn) parts.push({ name: 'Turn', moves: x.turn, text: `${x.turn} lines the three pieces up for the 8-move commutator.` });
     parts.push({ name: 'Commutator', moves: expandBrackets(x.base8), text: `${x.base8} cycles ${x.afterTurn.buffer} → ${x.afterTurn.first} → ${x.afterTurn.second}.` });
-    parts.push({ name: 'Undo turn', moves: invertAlg(x.turn), text: `${invertAlg(x.turn)} undoes the turn.` });
+    if (x.turn) parts.push({ name: 'Undo turn', moves: invertAlg(x.turn), text: `${invertAlg(x.turn)} undoes the turn.` });
     if (x.setup) parts.push({ name: 'Undo setup', moves: invertAlg(x.setup), text: `${invertAlg(x.setup)} undoes the setup.` });
     T.watch(host, parts, x.moves, [SPEFFZ.C, SPEFFZ[x.first], SPEFFZ[x.second]], 'The case: buffer, ' + x.first + ' and ' + x.second + ' are out of place. Press Next or Play.', 'Solved: all three corners are home.');
   }

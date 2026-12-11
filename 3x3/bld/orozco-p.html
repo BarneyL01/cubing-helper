@@ -3,17 +3,186 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Helper P (removed) — Cubing Helper</title>
+  <title>Orozco with helper P — Cubing Helper</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../../css/style.css?v=39" />
+  <link rel="stylesheet" href="../../css/style.css?v=35" />
   <link rel="stylesheet" href="../../css/drills.css?v=10" />
-  <script type="module" src="../../js/site-chrome.js?v=31"></script>
-  <script>location.replace('orozco-v.html');</script>
+  <script type="module" src="../../js/site-chrome.js?v=32"></script>
 </head>
 <body>
   <header class="site-header" id="site-header">
     <a class="brand" href="../../index.html">Cubing Helper</a>
   </header>
-  <main><p>Helper P was removed (2026-12-11). Its place is now <a href="orozco-v.html">Orozco with helper V</a> (V, K and P are the same corner).</p></main>
+
+  <main>
+    <h1>Orozco with helper P</h1>
+    <p class="subtitle">
+      Your Orozco with P in B's place, no rotation: <code>[D^k , R U R']</code>. It reads like Orozco's <code>[R D R' , U^k]</code>
+      turned over: the D turn picks the position, <code>D</code> = L, <code>D'</code> = T, <code>D2</code> = H.
+    </p>
+    <div class="source-note">
+      <p>
+        Worked out here (2026-12-11, owner: bring helper P back with the bases L, T, H, built like the helper V page), not from
+        your notes or a published list. Every commutator was checked in the cube simulator; 3,000 whole solves (M2 edges with M2
+        parity, then these corners, with the K / V and parity rules below) all came out solved. Built by
+        <code>log/2026-12-11-orozco-p.mjs</code>. The earlier helper P (bases L, H, A) is in <code>docs/archive/helper-p.md</code>.
+      </p>
+    </div>
+
+    <h2 class="section-heading" id="idea" data-short="The idea">The idea</h2>
+    <div class="table-wrap">
+      <table class="bld-table">
+        <caption>Plain Orozco and helper P</caption>
+        <thead><tr><th></th><th>Orozco</th><th>Helper P</th></tr></thead>
+        <tbody>
+          <tr><th>Buffer</th><td>C</td><td>C (memo from C)</td></tr>
+          <tr><th>Helper</th><td>B</td><td>P</td></tr>
+          <tr><th>1st letter of a pair</th><td>buffer → letter → B</td><td>forwards: buffer → letter → P</td></tr>
+          <tr><th>2nd letter of a pair</th><td>buffer → B → letter</td><td>backwards: buffer → P → letter</td></tr>
+          <tr><th>Base</th><td><code>[R D^k R' , U']</code> (U′ fixed, D picks)</td><td><code>[D^k , R U R']</code> (R U R′ fixed, D picks)</td></tr>
+          <tr><th>Positions</th><td>O, H, L</td><td>L, T, H</td></tr>
+          <tr><th>Setup turns</th><td>D and L</td><td>L and B (they never move the buffer or P's corner)</td></tr>
+          <tr><th>Setups</th><td>3 none, 10 one turn, 5 two</td><td id="op-setups"></td></tr>
+          <tr><th>Helper's letters</th><td>B skip; N, Q twist</td><td>P skip; K, V twist</td></tr>
+          <tr><th>Odd number of letters</th><td>Ra-perm</td><td>last letter plain Orozco, then Ra</td></tr>
+          <tr><th>Moves per letter (mean)</th><td>10.2</td><td>10.1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="bld-list">
+      <li><strong>Forwards</strong> (1st letter): <code>[D^k , R U R']</code>, buffer → position → P. <strong>Backwards</strong>
+        (2nd letter): the halves swapped, <code>[R U R' , D^k]</code>.</li>
+      <li>All right-hand moves in the base (R, U, D), no rotation, the buffer never moves.</li>
+      <li><strong>A pair with P is one commutator:</strong> "X then P" is X forwards, "P then X" is X backwards.</li>
+    </ul>
+
+    <h2 class="section-heading" id="reading" data-short="The pictures">How to read the pictures</h2>
+    <ul class="bld-list">
+      <li><strong>See-through cube:</strong> a wire cube, front face square, back face drawn up and to the right. Only the three
+        stickers that matter are drawn: the buffer in blue, the other two in pink, each labelled with the letter of the position
+        it is in. Arrows show where each sticker goes.</li>
+      <li>A pale square with a purple arrow: where a piece was before the setup.</li>
+      <li><strong>3D model:</strong> starts at the case the commutator solves (only the three corners in colour). Next or Play goes
+        through setup, the commutator, undo setup.</li>
+    </ul>
+
+    <h2 class="section-heading" id="by-position" data-short="By position">By position: what goes where</h2>
+    <p>Each base has one position, and the setup brings a letter into it. Learn a position at a time: its base, then the letters
+      that go into it.</p>
+    <div id="op-groups"></div>
+
+    <h2 class="section-heading" id="letters" data-short="Letters">Every letter</h2>
+    <p>The setup (orange) moves the letter into a base position; the buffer and P never move. Forwards for the 1st letter of a
+      pair, backwards for the 2nd. Open a letter for its pictures and 3D model (forwards).</p>
+    <div id="op-letters"></div>
+
+    <h2 class="section-heading" id="helper" data-short="P K V">P, K and V (the helper's letters)</h2>
+    <ul class="bld-list" id="op-helper"></ul>
+
+    <h2 class="section-heading" id="parity" data-short="Parity">Odd number of letters (parity)</h2>
+    <ol class="bld-list">
+      <li>Do your edges with M2 as usual, including your M2 parity.</li>
+      <li>Do the corner pairs with helper P. After every pair P is back home.</li>
+      <li>The last letter X has no partner: do it <strong>the plain Orozco way, X forwards with helper B</strong>. If X is B do
+        nothing here; N or Q: your Orozco twist rule.</li>
+      <li>Then the Ra-perm <code id="op-ra"></code>, exactly your Orozco parity.</li>
+    </ol>
+
+    <h2 class="section-heading" id="choose" data-short="P, B or D?">P, B or D: which to choose</h2>
+    <p><strong>Letter by letter</strong> (a whole solve with one helper, or one letter on its own): the moves for each letter with
+      helper P, plain Orozco (B) and helper D. Green: P is shortest.</p>
+    <div class="table-wrap"><table class="bld-table" id="op-choose"></table></div>
+    <ul class="bld-list">
+      <li><strong>P is shorter for</strong> A, T, W (and N and Q, which are twists with B).</li>
+      <li><strong>B is shorter for</strong> O. <strong>D is shorter for</strong> G and S. The rest are the same with P and B.</li>
+      <li>L, T and H are P's positions, and L and H are B's positions too: for L and H it makes no difference (8 moves either way);
+        T is 8 with P and 10 with B.</li>
+    </ul>
+    <p><strong>For a pair in one commutator</strong> (your rule): keep the rule. Using P for every pair with L, T or H would be
+      longer overall (checked: 32 pairs shorter, 52 longer). Use P only for the pairs below.</p>
+
+    <h2 class="section-heading" id="pairs" data-short="Best with P">Pairs where helper P is the shortest</h2>
+    <p>Letter pairs without P where one helper-P commutator (setup of D, L, B; the buffer never moves) is shorter than your rule
+      (and the I, N option). <span id="op-pairs-count"></span></p>
+    <div id="op-pairs"></div>
+
+    <h2 class="section-heading" id="practise" data-short="Practise">Practise</h2>
+    <p>Blind drills › Small solves and Tracing can show the corners this way ("Corners solved with: Orozco with helper P"):</p>
+    <div class="rec-controls">
+      <a class="rec-btn rec-btn-primary" href="../practice/blind-drills.html?mode=solve&amp;corners=orozcoP">Small solves with helper P</a>
+    </div>
+  </main>
+
+  <script type="module">
+    import { orozcoP, OROZCO_P_TWIST, OROZCO_P_TWIST_REV, OROZCO_P_HELPER_RULES, OROZCO_P_PAIRS } from '../../data/orozco-p.js?v=4';
+    import { orozcoCorners } from '../../data/orozco-corners.js?v=1';
+    import { orozcoD } from '../../data/orozco-d.js?v=1';
+    import { OROZCO_PARITY_RUF } from '../../data/orozco-mnemonics.js?v=4';
+    import { colourCore } from '../../js/three-style-families.js?v=12';
+    import { intoDiagram } from '../../js/three-style-bases.js?v=15';
+    import { pairPictures, pairDetails } from '../../js/orozco-inv.js?v=9';
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html !== undefined) n.innerHTML = html; return n; };
+    const st = (m) => `<span class="mv-setup">${m}</span>`;
+    const alg = (n) => { const m = n.match(/^\[([^:]+) : (\[.*\])\]$/); return m ? `[${st(m[1])} : ${colourCore(m[2])}]` : colourCore(n); };
+    const hist = [0, 0, 0, 0]; orozcoP.forEach((r) => hist[r.setup ? r.setup.split(' ').length : 0]++);
+    $('op-setups').textContent = `${hist[0]} none, ${hist[1]} one turn, ${hist[2]} two${hist[3] ? `, ${hist[3]} three` : ''}`;
+    const asRow = (r) => ({ pair: r.letter + 'P', first: r.letter, second: 'P', setup: r.setup, turn: '', base8: r.base8, moves: r.fMoves, count: r.count, afterSetup: r.afterSetup, afterTurn: r.afterTurn });
+    const POSK = { L: 'D', T: "D'", H: 'D2' };
+    for (const pos of ['L', 'T', 'H']) {
+      const rows = orozcoP.filter((r) => r.pos === pos);
+      const base = rows.find((r) => !r.setup);
+      const d = el('details', 'ts-core');
+      d.open = pos === 'L';
+      d.appendChild(el('summary', null, `<span><strong>Into ${pos}</strong> (${POSK[pos]}) <code>${colourCore(base.forwards)}</code><span class="ts-sum-base bld-muted">${rows.length} letters: ${rows.map((r) => r.letter).join(' ')}</span></span>`));
+      const figs = el('div', 'ts-figs');
+      const moved = rows.filter((r) => r.setup).map((r) => r.letter);
+      const f = el('figure', 'ts-fig fd-fig');
+      f.append(el('div', 'fd-pic', intoDiagram(pos, moved)), el('figcaption', null, `Into ${pos} (yellow): ${moved.join(' ')}`));
+      figs.appendChild(f);
+      d.appendChild(figs);
+      d.appendChild(el('div', 'table-wrap wr-wrap', `<table class="bld-table"><thead><tr><th>Letter</th><th>Setup</th><th>Forwards / backwards</th></tr></thead><tbody>
+        ${rows.map((r) => `<tr><th>${r.letter}</th><td>${r.setup ? st(r.setup) : 'none'}</td><td><code>${alg(r.forwards)}</code><br><code>${alg(r.backwards)}</code></td></tr>`).join('')}
+        </tbody></table>`));
+      d.addEventListener('toggle', async () => { if (d.open && !d.dataset.pics) { d.dataset.pics = '1'; d.insertBefore(el('p', 'bld-note', `The base: buffer → ${pos} → P (forwards).`), d.children[1]); d.insertBefore(await pairPictures(asRow(base)), d.children[2]); } });
+      $('op-groups').appendChild(d);
+      if (d.open) d.dispatchEvent(new Event('toggle'));
+    }
+    for (const r of orozcoP) {
+      const row = pairDetails(asRow(r), `${r.letter} <span class="bld-muted">into ${r.pos}</span>`);
+      row.id = `letter-${r.letter}`;
+      row.querySelector('summary code').innerHTML = alg(r.forwards);
+      row.querySelector('summary').insertAdjacentHTML('beforeend', `<br><span class="bld-muted">backwards</span> <code>${alg(r.backwards)}</code>`);
+      $('op-letters').appendChild(row);
+    }
+    const rule = Object.fromEntries(OROZCO_P_HELPER_RULES.map((r) => [r.letter, r]));
+    const say = { skip: 'nothing (skip it)', twist: 'the twist', 'twist-rev': 'the twist backwards' };
+    $('op-helper').innerHTML = `
+      <li><strong>P:</strong> skip it, like B in Orozco.</li>
+      <li><strong>K:</strong> as the 1st letter of a pair ${say[rule.K.odd]}; as the 2nd ${say[rule.K.even]}.</li>
+      <li><strong>V:</strong> as the 1st letter of a pair ${say[rule.V.odd]}; as the 2nd ${say[rule.V.even]}.</li>
+      <li><strong>Twist</strong> (twists the buffer and the P, K, V corner, nothing else; the same as helper V's): <code>${OROZCO_P_TWIST}</code></li>
+      <li><strong>Twist backwards:</strong> <code>${OROZCO_P_TWIST_REV}</code></li>`;
+    $('op-ra').textContent = OROZCO_PARITY_RUF;
+    // P, B or D per letter
+    const B = Object.fromEntries(orozcoCorners.map((r) => [r.letter, r.length])), D = Object.fromEntries(orozcoD.map((r) => [r.letter, r.count]));
+    const cell = (n, l, helper) => (n !== undefined ? n : `<span class="bld-muted">${l === helper ? 'skip' : 'twist'}</span>`);
+    $('op-choose').innerHTML = `<thead><tr><th>Letter</th><th>P</th><th>B (Orozco)</th><th>D</th></tr></thead><tbody>
+      ${orozcoP.map((r) => { const others = [B[r.letter], D[r.letter]].filter((x) => x !== undefined); const best = others.every((x) => r.count < x); return `<tr${best ? ' class="os-better"' : ''}><th>${r.letter}</th><td>${r.count}${best ? ' ✓' : ''}</td><td>${cell(B[r.letter], r.letter, 'B')}</td><td>${cell(D[r.letter], r.letter, 'D')}</td></tr>`; }).join('')}
+      </tbody>`;
+    // pairs where P is shortest
+    $('op-pairs-count').textContent = `${OROZCO_P_PAIRS.length} pairs; ${OROZCO_P_PAIRS.filter((x) => x.saves === 3).length} of them save 3 moves.`;
+    for (const sv of [3, 2, 1]) {
+      const list = OROZCO_P_PAIRS.filter((x) => x.saves === sv);
+      if (!list.length) continue;
+      const g = el('details', 'ts-core'); g.open = sv === 3;
+      g.append(el('summary', null, `<span><strong>${sv} ${sv === 1 ? 'move' : 'moves'} shorter</strong><span class="ts-sum-base bld-muted">${list.length} pairs: ${list.map((x) => x.pair).join(' ')}</span></span>`));
+      g.insertAdjacentHTML('beforeend', `<div class="table-wrap wr-wrap"><table class="bld-table"><thead><tr><th>Pair</th><th>Helper P</th><th>Moves</th><th>Now</th></tr></thead><tbody>
+        ${list.map((x) => `<tr><th><a href="pair-lookup.html?pair=${x.pair}">${x.first} → ${x.second}</a></th><td><code>${alg(x.notation)}</code></td><td>${x.count}</td><td>${x.now} <span class="bld-muted">(level ${x.level}, helper ${x.ruleHelper})</span></td></tr>`).join('')}
+        </tbody></table></div>`);
+      $('op-pairs').append(g);
+    }
+    if (location.hash.startsWith('#letter-')) { const t = document.getElementById(location.hash.slice(1)); if (t) { t.open = true; t.scrollIntoView(); } }
+  </script>
 </body>
 </html>
