@@ -4,7 +4,7 @@
 // Checked by log/2026-12-11-orozco-v.mjs (3,000 whole solves).
 import { expandBrackets } from './algs.js';
 import { cornerMemoFrom } from './bld-memo.js';
-import { orozcoV, OROZCO_V_TWIST, OROZCO_V_TWIST_REV, OROZCO_V_HELPER_RULES } from '../data/orozco-v.js?v=1';
+import { orozcoV, OROZCO_V_TWIST, OROZCO_V_TWIST_REV, OROZCO_V_HELPER_RULES } from '../data/orozco-v.js?v=2';
 import { orozcoCorners, OROZCO_TWIST, OROZCO_TWIST_REV, OROZCO_HELPER_RULES } from '../data/orozco-corners.js?v=1';
 import { OROZCO_PARITY_RUF } from '../data/orozco-mnemonics.js?v=4';
 

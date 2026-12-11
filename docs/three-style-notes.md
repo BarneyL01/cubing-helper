@@ -305,3 +305,8 @@ building next time (now in CLAUDE.md).
   `js/orozco-p.js` and `data/orozco-p-shortcuts.js` deleted; `data/orozco-p.js` kept for the log scripts (and the twist).
   Still on the site and built on P's bases: **Orozco step 2** (pairs with P in one commutator) and **Buffer moves**
   (marked Outdated) — not removed, waiting for the owner's decision.
+- **Later the same day (owner):** helper V uses **one base only**, `[U' : [R2 , U' L U]]` (every letter into S; Q and U each
+  2 moves longer, about 1.3 moves a solve more; setups 0/1/2/3 = 1/6/6/5); the V set in `data/pair-inv.js` is the S base too (UV,
+  VU 9 → 11; the 40 hard pairs 534 → 440 with the rule's 534). **Orozco step 2 and Buffer moves removed** (redirects).
+  **What is left after Helpers I, N and V:** exceptions 0 of 8; level 2: 18 of 52 pairs, all made only of A, P, T, U, W
+  (AP AT AU AW PA PT PU PW TA TP TU UA UP UT UW WA WP WU; 12–14 moves with the rule).

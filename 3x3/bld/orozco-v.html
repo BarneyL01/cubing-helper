@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="../../css/style.css?v=35" />
   <link rel="stylesheet" href="../../css/drills.css?v=10" />
-  <script type="module" src="../../js/site-chrome.js?v=30"></script>
+  <script type="module" src="../../js/site-chrome.js?v=31"></script>
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -18,7 +18,7 @@
     <h1>Orozco with helper V</h1>
     <p class="subtitle">
       Your Orozco with V in B's place: the same buffer and the same forwards / backwards rule, and it solves every corner on
-      its own. One set of three bases, the V set: <code>[U' : [R2 , U' L^k U]]</code>.
+      its own. One base for every letter: <code>[U' : [R2 , U' L U]]</code>, with a setup that brings the letter into S.
     </p>
     <div class="source-note">
       <p>
@@ -39,8 +39,8 @@
           <tr><th>Helper</th><td>B</td><td>V</td></tr>
           <tr><th>1st letter of a pair</th><td>buffer → letter → B</td><td>forwards: buffer → letter → V</td></tr>
           <tr><th>2nd letter of a pair</th><td>buffer → B → letter</td><td>backwards: buffer → V → letter</td></tr>
-          <tr><th>Base</th><td><code>[R D^k R' , U']</code> (8 moves)</td><td><code>[U' : [R2 , U' L^k U]]</code> (9 moves)</td></tr>
-          <tr><th>Positions</th><td>O, H, L</td><td>S, Q, U</td></tr>
+          <tr><th>Base</th><td><code>[R D^k R' , U']</code> (8 moves)</td><td><code>[U' : [R2 , U' L U]]</code> (9 moves, one base)</td></tr>
+          <tr><th>Positions</th><td>O, H, L</td><td>S only</td></tr>
           <tr><th>Setup turns</th><td>D and L</td><td>L and B (they never move the buffer or V's corner)</td></tr>
           <tr><th>Setups</th><td>3 none, 10 one turn, 5 two</td><td id="ov-setups"></td></tr>
           <tr><th>Helper's letters</th><td>B skip; N, Q twist</td><td>V skip; K, P twist</td></tr>
@@ -49,13 +49,13 @@
       </table>
     </div>
     <ul class="bld-list">
-      <li><strong>The base:</strong> <code>U'</code>, then the 8-move commutator <code>[R2 , U' L^k U]</code>, then <code>U</code>.
-        The first <code>U'</code> moves the buffer for a moment; the last <code>U</code> puts it back. The L turn picks the
-        position: <code>L</code> = S, <code>L'</code> = Q, <code>L2</code> = U.</li>
-      <li><strong>Forwards</strong> (1st letter): <code>[U' : [R2 , U' L^k U]]</code>, buffer → position → V.
-        <strong>Backwards</strong> (2nd letter): the halves swapped, <code>[U' : [U' L^k U , R2]]</code>.</li>
+      <li><strong>The base:</strong> <code>U'</code>, then the 8-move commutator <code>[R2 , U' L U]</code>, then <code>U</code>.
+        The first <code>U'</code> moves the buffer for a moment; the last <code>U</code> puts it back. Every letter is set up into
+        S (since 2026-12-11 there is only this one base: Q and U set up into S too, 2 moves longer each, about 1.3 moves a solve).</li>
+      <li><strong>Forwards</strong> (1st letter): <code>[U' : [R2 , U' L U]]</code>, buffer → S → V.
+        <strong>Backwards</strong> (2nd letter): the halves swapped, <code>[U' : [U' L U , R2]]</code>.</li>
       <li><strong>Longer than plain Orozco</strong> (checked over 20,000 solves: about 94 corner moves a solve against 76):
-        the base is one move longer and many setups are two or three moves. It is shorter than Orozco for S, U and Q.</li>
+        the base is one move longer and many setups are two or three moves. It is shorter than Orozco for S.</li>
       <li><strong>A pair with V is one commutator:</strong> "X then V" is X forwards, "V then X" is X backwards.</li>
     </ul>
 
@@ -69,9 +69,8 @@
         goes through setup, <code>U'</code>, the 8-move commutator, <code>U</code>, undo setup.</li>
     </ul>
 
-    <h2 class="section-heading" id="by-position" data-short="By position">By position: what goes where</h2>
-    <p>Each base has one position, and the setup brings a letter into it. Learn a position at a time: its base, then the letters
-      that go into it.</p>
+    <h2 class="section-heading" id="by-position" data-short="The base">The base and what goes into S</h2>
+    <p>The one base, its pictures and 3D model, and the setup that brings each letter into S.</p>
     <div id="ov-groups"></div>
 
     <h2 class="section-heading" id="letters" data-short="Letters">Every letter</h2>
@@ -105,12 +104,12 @@
   </main>
 
   <script type="module">
-    import { orozcoV, OROZCO_V_TWIST, OROZCO_V_TWIST_REV, OROZCO_V_HELPER_RULES } from '../../data/orozco-v.js?v=1';
+    import { orozcoV, OROZCO_V_TWIST, OROZCO_V_TWIST_REV, OROZCO_V_HELPER_RULES } from '../../data/orozco-v.js?v=2';
     import { OROZCO_PARITY_RUF } from '../../data/orozco-mnemonics.js?v=4';
     import { colourCore } from '../../js/three-style-families.js?v=12';
     import { coreFigure } from '../../js/three-style-page.js?v=19';
     import { intoDiagram } from '../../js/three-style-bases.js?v=15';
-    import { pairPictures, pairDetails, INV } from '../../js/orozco-inv.js?v=7';
+    import { pairPictures, pairDetails, INV } from '../../js/orozco-inv.js?v=8';
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html !== undefined) n.innerHTML = html; return n; };
     const st = (m) => `<span class="mv-setup">${m}</span>`;
@@ -120,7 +119,7 @@
     $('ov-setups').textContent = `${hist[0]} none, ${hist[1]} one turn, ${hist[2]} two, ${hist[3]} three`;
     // a letter as a row for the pictures: forwards = buffer -> letter -> V
     const asRow = (r) => ({ pair: r.letter + 'V', first: r.letter, second: 'V', setup: r.setup, turn: r.turn, base8: r.base8, moves: r.fMoves, count: r.count, afterSetup: r.afterSetup, afterTurn: r.afterTurn });
-    for (const pos of ['S', 'Q', 'U']) {
+    for (const pos of ['S']) {
       const rows = orozcoV.filter((r) => r.pos === pos);
       const base = rows.find((r) => !r.setup);
       const d = el('details', 'ts-core');

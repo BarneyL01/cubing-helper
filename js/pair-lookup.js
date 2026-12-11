@@ -6,7 +6,7 @@ import { readingTable } from './buffer-moves.js?v=7';
 import { PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=3';
 import { pairQ } from '../data/pair-q.js?v=2';
 const Q_OPTION = Object.fromEntries(pairQ.map((x) => [x.pair, x]));
-import { pairINV } from '../data/pair-inv.js?v=5';
+import { pairINV } from '../data/pair-inv.js?v=6';
 const INV_OPTION = Object.fromEntries(pairINV.map((x) => [x.pair, x]));
 
 const KEY = 'cubing-helper:pair-lookup';

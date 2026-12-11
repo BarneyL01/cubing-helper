@@ -92,7 +92,6 @@ const MENU = [
       {
         label: 'Orozco helpers',
         pages: [
-          { label: 'Orozco step 2', path: '3x3/bld/orozco-step2.html' },
           { label: 'Helper D', path: '3x3/bld/orozco-d.html' },
           { label: 'Helper F', path: '3x3/bld/orozco-f.html' },
           { label: 'Helper K', path: '3x3/bld/orozco-k.html' },
@@ -107,7 +106,6 @@ const MENU = [
           { label: 'Pair lookup', path: '3x3/bld/pair-lookup.html' },
           { label: 'Which group?', path: '3x3/bld/which-group.html' },
           { label: 'U2 family', path: '3x3/bld/u2-family.html' },
-          { label: 'Buffer moves', path: '3x3/bld/buffer-moves.html' },
         ],
       },
       {

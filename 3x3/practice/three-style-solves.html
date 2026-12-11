@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="../../css/style.css?v=33" />
   <link rel="stylesheet" href="../../css/drills.css?v=10" />
-  <script type="module" src="../../js/site-chrome.js?v=30"></script>
+  <script type="module" src="../../js/site-chrome.js?v=31"></script>
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -33,11 +33,9 @@
 
     <h2 class="section-heading" id="settings" data-short="Settings">What to practise</h2>
     <form class="rec-settings" id="t-form" onsubmit="return false">
-      <fieldset>
+      <fieldset hidden>
         <legend>Pairs from</legend>
         <label><input type="radio" name="t-src" value="bases" /> By base groups (choose below)</label>
-        <label><input type="radio" name="t-src" value="step2a" /> <a href="../bld/orozco-step2.html">Orozco step 2a</a> (18 pairs with P)</label>
-        <label><input type="radio" name="t-src" value="step2" /> Orozco step 2a + 2b (38 pairs)</label>
       </fieldset>
       <fieldset id="t-fs-groups">
         <legend>Base groups</legend>
@@ -102,7 +100,6 @@
     import { threeStyleOurs } from '../../data/three-style-ours.js?v=2';
     import { threeStyleCorners } from '../../data/three-style-corners.js?v=3';
     import { trainerPool, trainerScramble, groupOf } from '../../js/three-style-trainer.js?v=1';
-    import { orozcoStep2 } from '../../data/orozco-step2.js?v=1';
     import { mountFamilies } from '../../js/three-style-families.js?v=12';
     import { colourNet } from '../../js/bld-net.js?v=4';
     import { rotatableCube } from '../../js/cube-rotatable.js?v=5';
@@ -125,10 +122,9 @@
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
     saved = { groups: GROUPS.slice(0, 1), setups: [0, 1], both: false, n: 1, pic: 'none', src: 'bases', ...saved };
-    // ?preset=step2a or ?preset=step2 (from the Orozco step 2 page) picks that list and starts a new scramble
-    const preset = new URLSearchParams(location.search).get('preset');
-    if (['step2a', 'step2'].includes(preset) && saved.src !== preset) { saved.src = preset; saved.scramble = null; }
-    const DATA = () => (saved.src === 'bases' ? threeStyleBases : orozcoStep2);
+    // Orozco step 2 lists were removed on 2026-12-11 (owner): only the base groups are left
+    if (saved.src !== 'bases') { saved.src = 'bases'; saved.scramble = null; }
+    const DATA = () => threeStyleBases;
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 
     // settings
@@ -167,7 +163,7 @@
       saved.src = document.querySelector('input[name="t-src"]:checked').value;
       save();
     };
-    const pool = () => (saved.src === 'bases' ? trainerPool(threeStyleBases, saved) : orozcoStep2.filter((e) => saved.src === 'step2' || e.step === '2a'));
+    const pool = () => trainerPool(threeStyleBases, saved);
     const showCount = () => { const n = pool().length; $('t-count').textContent = `${n} pair${n === 1 ? '' : 's'} match.`; };
     $('t-form').addEventListener('change', (ev) => { read(); showCount(); showSource(); if (ev.target.name === 't-pic') draw(); if (ev.target.name === 't-src') newScramble(); });
     const setAll = (on) => { $('t-groups').querySelectorAll('input').forEach((i) => (i.checked = on)); read(); showCount(); };

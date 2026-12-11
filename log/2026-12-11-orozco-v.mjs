@@ -26,14 +26,15 @@ const cornerOf = (l) => Object.keys(CORNER).find((k) => CORNER[k].includes(l));
 // position -> [forwards core (buffer -> pos -> V), backwards core (buffer -> V -> pos)], found from the three bases
 const BASES = {};
 const cyc = (alg) => { const p = permOf(expandBrackets(alg)); return [letterAt.get(p[C]), letterAt.get(p[p[C]]), p.filter((v, i) => v !== i).length]; };
-for (const k of ['', "'", '2']) { const f = `[U' : [R2 , U' L${k} U]]`, b = `[U' : [U' L${k} U , R2]]`; const [pos, h, n] = cyc(f);
+// one base only since 2026-12-11 (owner: "remove Q ... U and I both setup into S, so everything moves to S"): L = S
+for (const k of ['']) { const f = `[U' : [R2 , U' L${k} U]]`, b = `[U' : [U' L${k} U , R2]]`; const [pos, h, n] = cyc(f);
   check(`${f} = buffer -> ${pos} -> V`, h === 'V' && n === 9 && cyc(b).join() === ['V', pos, 9].join()); BASES[pos] = [f, b]; }
-check('positions S Q U', Object.keys(BASES).sort().join('') === 'QSU');
+check('position S', Object.keys(BASES).join('') === 'S');
 
 // setups of D and B, at most 3 moves, keeping the buffer and D
 const turns = ['L', "L'", 'L2', 'B', "B'", 'B2'];
 const setups = [''];
-for (const a of turns) { setups.push(a); for (const b of turns) if (a[0] !== b[0]) { setups.push(`${a} ${b}`); for (const c of turns) if (c[0] !== b[0]) setups.push(`${a} ${b} ${c}`); } }
+for (const a of turns) { setups.push(a); for (const b of turns) if (a[0] !== b[0]) { setups.push(`${a} ${b}`); for (const c of turns) if (c[0] !== b[0]) { setups.push(`${a} ${b} ${c}`); for (const d of turns) if (d[0] !== c[0]) setups.push(`${a} ${b} ${c} ${d}`); } } }
 const rank = (s) => [s ? s.split(' ').length : 0, (s.match(/B/g) || []).length, s];
 const letters = Object.keys(CORNER).flatMap((k) => [...CORNER[k]]).filter((l) => !['C', 'V'].includes(cornerOf(l))).sort();
 const at = (alg, l) => letterAt.get(permOf(alg)[spotOf(l)]);

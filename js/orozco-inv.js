@@ -2,7 +2,7 @@
 // (log/2026-12-10-pair-inv.mjs): three Orozco-style sets [T : [T Y^k T' , Z2]] and two extras, for the 40 hard pairs
 // (level 2 or exception, with I, N or V), each as [setup : [turn : 8-move commutator]].
 // invSteps() has no DOM code, so log/2026-12-10-inv-drill-check.mjs can check it in Node.
-import { pairINV, INV_SETS, INV_EXTRAS } from '../data/pair-inv.js?v=5';
+import { pairINV, INV_SETS, INV_EXTRAS } from '../data/pair-inv.js?v=6';
 export { INV_SETS, INV_EXTRAS };
 const SET = Object.fromEntries(INV_SETS.map((x) => [x.helper, x]));
 

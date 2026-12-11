@@ -26,13 +26,13 @@ const swapInner = (core) => core.replace(/\[(\S+) : \[(.+) , (.+)\]\]$/, '[$1 : 
 const SETS = [
   { helper: 'I', turn: "R'", ins: ['R\'', 'B'], z: 'F2', faces: ['D', 'B'] },
   { helper: 'N', turn: "F'", ins: ["F'", 'D'], z: 'U2', faces: ['L', 'D'] },
-  { helper: 'V', turn: "U'", ins: ["U'", 'L'], z: 'R2', faces: ['L', 'B'] },
+  { helper: 'V', turn: "U'", ins: ["U'", 'L'], z: 'R2', faces: ['L', 'B'], ks: [''] }, // S base only since 2026-12-11 (owner)
 ];
 const EXTRAS = [{ pairs: ['IU', 'UI'], helper: 'I', core: "[R : [R D2 R' , U2]]" }, { pairs: ['VW', 'WV'], helper: 'V', core: "[U : [U B2 U' , F2]]" }];
 const baseOf = (s, k) => `[${s.ins[0]} ${s.ins[1]}${k} ${inv(s.ins[0])} , ${s.z}]`;
 for (const s of SETS) {
-  s.formula = `[${s.turn} : [${s.ins[0]} ${s.ins[1]}^k ${inv(s.ins[0])} , ${s.z}]]`;
-  s.bases = PW.map((k) => { const core = `[${s.turn} : ${baseOf(s, k)}]`; const key = cyc(core);
+  s.formula = s.ks ? `[${s.turn} : [${s.ins[0]} ${s.ins[1]} ${inv(s.ins[0])} , ${s.z}]]` : `[${s.turn} : [${s.ins[0]} ${s.ins[1]}^k ${inv(s.ins[0])} , ${s.z}]]`;
+  s.bases = (s.ks || PW).map((k) => { const core = `[${s.turn} : ${baseOf(s, k)}]`; const key = cyc(core);
     check(`${s.helper} ${core} is a 3-cycle with ${s.helper}`, !!key && key[0] === s.helper);
     const at = (alg, l) => letterAt.get(permOf(alg)[spotOf(l)]);
     const moves = cancelMoves(expandBrackets(core));
