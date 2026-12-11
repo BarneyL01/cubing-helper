@@ -6,7 +6,7 @@ import { readingTable } from './buffer-moves.js?v=7';
 import { PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=3';
 import { pairQ } from '../data/pair-q.js?v=2';
 const Q_OPTION = Object.fromEntries(pairQ.map((x) => [x.pair, x]));
-import { pairINV } from '../data/pair-inv.js?v=3';
+import { pairINV } from '../data/pair-inv.js?v=4';
 const INV_OPTION = Object.fromEntries(pairINV.map((x) => [x.pair, x]));
 
 const KEY = 'cubing-helper:pair-lookup';
@@ -61,6 +61,7 @@ export function mountPairLookup(slot) {
       vb.append(el('p', 'wr-alg', `<code>${alg(v.notation)}</code>`));
       const m = v.core.match(/^\[(\S+) : (.+)\]$/);
       vb.append(el('p', 'bld-note', `How to read it: ${v.setup ? `the setup ${st(v.setup)} (it keeps the buffer and the ${v.helper} corner still), then ` : ''}${st(m[1])}, then the 8-move commutator <code>${alg(m[2])}</code>, then undo ${st(m[1])}${v.setup ? ' and the setup' : ''}. ${st(m[1])} moves the buffer for the commutator and puts it back. Moves once the turns cancel: <code>${v.moves}</code>`));
+      if (v.fallback) vb.append(el('p', 'bld-note', `Simpler, letter by letter: ${v.fallback.helper === 'B' ? 'plain Orozco' : '<a href="orozco-p.html">Orozco with helper P</a>'} (${v.first} ${v.fallback.first}, ${v.second} ${v.fallback.second}), ${v.fallback.count} moves. <a href="orozco-inv.html#fallback">Why</a>`));
       vb.append(openRows(groupRow({ ...RULE[e.pair], ...v, notationSeen: v.notation, coreSeen: v.core, setupSeen: v.setup, movesSeen: v.moves, rotation: '', rotationBack: '', seenPos: null, spotsSeen: null, exception: false, level: e.level, bufferMove: null }, { id: false })));
       out.append(vb);
     }

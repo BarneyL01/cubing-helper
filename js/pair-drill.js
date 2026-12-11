@@ -392,7 +392,7 @@ export async function mountPairDrill(root) {
     $('pd-mode-steps').setAttribute('aria-pressed', String(!dec && !inv));
     $('pd-mode-decide').setAttribute('aria-pressed', String(dec));
     $('pd-mode-inv').setAttribute('aria-pressed', String(inv));
-    if (inv) { if (!invMounted) { invMounted = true; const { mountInvDrill } = await import('./orozco-inv.js?v=3'); mountInvDrill($('pd-inv-mode')); } return; }
+    if (inv) { if (!invMounted) { invMounted = true; const { mountInvDrill } = await import('./orozco-inv.js?v=4'); mountInvDrill($('pd-inv-mode')); } return; }
     if (dec) { if (!ds.row) decideNext(); else renderDecide(); } else render();
   }
   $('pd-mode-inv').addEventListener('click', () => { st.mode = 'inv'; save(); applyMode(); });

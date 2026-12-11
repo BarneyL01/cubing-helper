@@ -80,6 +80,21 @@
       the V set gives V → W in 13; these do them in 9.</p>
     <div id="inv-extras"></div>
 
+    <h2 class="section-heading" id="fallback" data-short="Fallback">Simpler: your Orozco sets, letter by letter</h2>
+    <p>If a set is too much to work out, do the pair as two Orozco letters (1st letter forwards, 2nd backwards) with a set you
+      already know. It is not always plain Orozco:</p>
+    <div class="table-wrap"><table class="bld-table">
+      <thead><tr><th>The pair has</th><th>Use</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><th>V</th><td>Plain Orozco (helper B)</td><td>V is one of helper P's twist letters</td></tr>
+        <tr><th>No V (I or N)</th><td><a href="orozco-p.html">Orozco with helper P</a></td><td>N is one of helper B's twist letters; with P, I and N are ordinary letters</td></tr>
+      </tbody>
+    </table></div>
+    <p>No rotation either way. Checked for all 40 pairs: 806 moves this way, 996 with plain Orozco for every pair, 436 with the
+      sets above. The best of all six of your Orozco sets is only 8 moves better over the 40 pairs (using F, K or Q needs a rotation).
+      Pairs with P (IP, PI, NP, PN) are one commutator with helper P: 10 moves.</p>
+    <div id="inv-fallback"></div>
+
     <h2 class="section-heading" id="exceptions" data-short="Old exceptions">The old exception list</h2>
     <p>All 8 exception pairs of the rule contain I or V, so the sets and the extras replace the list.</p>
     <div id="inv-exceptions"></div>
@@ -91,8 +106,8 @@
   </main>
 
   <script type="module">
-    import { mountInvPage } from '../../js/orozco-inv.js?v=3';
-    mountInvPage({ example: 'inv-example', helpers: { I: 'inv-I', N: 'inv-N', V: 'inv-V' }, exceptions: 'inv-exceptions', extras: 'inv-extras' });
+    import { mountInvPage } from '../../js/orozco-inv.js?v=4';
+    mountInvPage({ example: 'inv-example', helpers: { I: 'inv-I', N: 'inv-N', V: 'inv-V' }, exceptions: 'inv-exceptions', extras: 'inv-extras', fallback: 'inv-fallback' });
   </script>
 </body>
 </html>

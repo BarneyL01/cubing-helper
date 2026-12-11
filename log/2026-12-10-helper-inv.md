@@ -37,3 +37,12 @@ helper for those, and two extras (IU, VW). Replaced everywhere: `data/pair-inv.j
 I N V mode (filters per set, extras, setup 0-2). Checks: `log/2026-12-10-pair-inv.mjs` (3-cycles, shorter than the rule, 3,000
 whole solves), `log/2026-12-10-inv-drill-check.mjs` (exactly the 40 hard pairs, each uses its set, steps by simulation), Pair drill /
 decide checkers ALL OK; browser at 390 px: no errors, no sideways scroll, runners draw, old-exception links open their pairs.
+
+## Fallback with an existing Orozco set (2026-12-11)
+
+Owner found the sets' moves tricky and asked which existing Orozco set is best letter by letter for the 40 pairs, and whether it is
+always helper B. Measured all six (B, P, D, F, K, Q; 1st forwards, 2nd backwards, cancelled): best per pair is P 18, Q 16, K 14,
+F 12, B 2 (ties counted); totals B 996, P 872, D 1036, F 968, K 952, Q 928. Simple rule without rotation: V in the pair → plain
+Orozco, else helper P: 806 (best per pair of B/P/D: 798). Built as `fallback` in `data/pair-inv.js` (generator checks each as a
+3-cycle), section `#fallback` on the Helpers I, N, V page, a line on Pair lookup, the drill's last step and a row in Which group?'s
+fallback table. Browser at 390 px: no errors.
