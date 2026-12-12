@@ -191,6 +191,12 @@ Plan for redoing them with B, D, F, K (not built; for an eval by another agent):
 each F or K pair, level 2 must not be two-step Orozco or a separate list. Open: E G O X choice, level 2 option.
 Checker `log/2026-11-16-picking-rule.mjs`.
 
+## Picking table with seven helpers (2026-12-12, owner)
+Replaces the fixed rule: every pair takes its shortest buffer-still commutator over B D F K Q P V (≤1 D/L/B turn; two turns only for
+AI AN IN and reverses). Ties: no rotation first. 37.6 corner moves a solve vs 40.0 (rule) and 37.8 best-with-≤1-turn per the analysis
+(`log/2026-12-12-all-helpers.mjs`); a fixed letter rule over the 7 helpers was 38.5, adding P/V only for old level 2 was 38.9. Owner
+chose the per-pair shortest, without the I and N sets. No exceptions remain. Data: data/pair-rule.js.
+
 ## Helper Q in the rule (2026-11-30, owner)
 Pair with Q -> helper Q (level 0, 36 pairs, none longer); two of R S T -> helper Q (level 1, back-face turn, no setup, 6 pairs).
 Q is out of the level-2 order (A I U V W N P T). 42 rows changed, 118 moves saved over 378 pairs; levels 0/1/2 = 164/162/52.

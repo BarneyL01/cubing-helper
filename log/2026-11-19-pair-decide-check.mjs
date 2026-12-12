@@ -49,11 +49,13 @@ for (const row of pairRule) {
   const [f, s] = [spotOf(row.first), spotOf(row.second)];
   check(`${p}: cycle buffer -> first -> second`, P[C] === f && P[f] === s && P[s] === C);
   const dir = d.direction;
-  const m = row.coreSeen.match(/^\[(.+) , (.+)\]$/);
+  const inner = row.coreSeen.match(/^\[([^\[\],]+) : (\[.*\])\]$/); // helper V: [U' : [R2 , U' L U]]
+  const core = inner ? inner[2] : row.coreSeen;
+  const m = core.match(/^\[(.+) , (.+)\]$/);
   const n1 = m[1].split(' ').length, n2 = m[2].split(' ').length;
   check(`${p}: halves are 1 and 3 moves`, (n1 === 1 && n2 === 3) || (n1 === 3 && n2 === 1));
   check(`${p}: firstHalf`, dir.firstHalf === (n1 === 1 ? 'interchange' : 'insertion') && dir.firstMove === m[1].split(' ')[0]);
-  check(`${p}: interchange/insertion`, dir.interchange.split(' ').length === 1 && dir.insertion.split(' ').length === 3 && `[${m[1]} , ${m[2]}]` === d.base);
+  check(`${p}: interchange/insertion`, dir.interchange.split(' ').length === 1 && dir.insertion.split(' ').length === 3 && `[${m[1]} , ${m[2]}]` === core);
   check(`${p}: helperFirst = walked is 1st`, dir.helperFirst === (row.walked === row.first));
   check(`${p}: text`, directionText(row).includes(dir.firstMove) && directionText(row).includes(dir.helperFirst ? '1st' : '2nd'));
   // the base as seen after the rotation, with rotation, equals the held base

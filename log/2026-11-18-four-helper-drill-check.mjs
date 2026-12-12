@@ -6,7 +6,7 @@
 import { fourHelperScramble, fourPool, fourHelperSolves, twistedCorners, KINDS } from '../js/four-helper-drill.js';
 import { unsolvedCounts } from '../js/bld-drill.js?v=5';
 import { scrambledState, randomScramble, cornerMemoFrom } from '../js/bld-memo.js';
-import { pairRule } from '../data/pair-rule.js?v=2';
+import { pairRule } from '../data/pair-rule.js';
 let seed = 11;
 const rnd = () => ((seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 2147483648);
 const RULE = Object.fromEntries(pairRule.map((r) => [r.pair, r]));
@@ -15,12 +15,12 @@ const PIECE = { A: 'UBL', B: 'UBR', C: 'UFR', D: 'UFL', E: 'LUB', F: 'LUF', G: '
 const SAME = (p) => [...PIECE[p[0]]].sort().join('') === [...PIECE[p[1]]].sort().join(''); // two stickers of one corner (a twist)
 const ok = (name, cond) => { if (!cond) fails.push(name); };
 // pools
-ok('pool x = 8', fourPool(['x']).length === 8);
-ok('pool 2 = 52 (66 before helper Q joined the rule, 2026-11-30)', fourPool(['2']).length === 52);
+ok('pool x = 0 (no exceptions since 2026-12-12; 8 before)', fourPool(['x']).length === 0);
+ok('pool 2 = 6 (52 before P and V joined, 2026-12-12)', fourPool(['2']).length === 6);
 ok('pool all = 378', fourPool(KINDS).length === 378);
 let made = 0, thrown = 0; const seen = { parity: 0, twists: 0 };
 for (let i = 0; i < 1500; i++) {
-  const kinds = KINDS.filter(() => rnd() < 0.5); if (!kinds.length) kinds.push('x');
+  const kinds = KINDS.filter(() => rnd() < 0.5); if (!kinds.length) kinds.push('1');
   const pairs = 1 + Math.floor(rnd() * 5);
   const edges = [0, 2, 3, 4, 6, 8][Math.floor(rnd() * 6)];
   const parity = ['any', 'always', 'never'][Math.floor(rnd() * 3)];

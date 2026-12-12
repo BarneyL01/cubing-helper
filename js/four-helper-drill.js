@@ -18,7 +18,7 @@ import { invertAlg, cancelMoves, expandBrackets } from './algs.js';
 import { cornerMemoFrom, scrambledState, bldPlan } from './bld-memo.js';
 import { unsolvedCounts } from './bld-drill.js?v=5';
 import { DRILL_PIECES } from '../data/drill-pieces.js';
-import { pairRule } from '../data/pair-rule.js?v=3';
+import { pairRule } from '../data/pair-rule.js?v=4';
 import { orozcoCorners, OROZCO_TWIST, OROZCO_TWIST_REV, OROZCO_HELPER_RULES } from '../data/orozco-corners.js?v=1';
 import { OROZCO_PARITY_RUF } from '../data/orozco-mnemonics.js?v=4';
 import { threeStyleOurs } from '../data/three-style-ours.js';
@@ -163,7 +163,7 @@ export function fourHelperScramble({ kinds = DEFAULT_FOUR.kinds, pairs = 2, edge
     const s = build(seq, edges, odd, tw, rnd);
     if (s && (!best || s.length < best.length)) best = s;
   }
-  if (!best && !memoOk) throw new Error(`No solve has ${pairs} corner ${pairs === 1 ? 'pair' : 'pairs'} all of the ticked kinds${twists === 'always' ? ' with a twisted corner' : ''} (for example, the exception pairs use only 5 corners, and level 2 letters only 6). Choose fewer pairs or tick more kinds.`);
+  if (!best && !memoOk) throw new Error(`No solve has ${pairs} corner ${pairs === 1 ? 'pair' : 'pairs'} all of the ticked kinds${twists === 'always' ? ' with a twisted corner' : ''} (for example, level 2 is only the 6 pairs of A, I and N). Choose fewer pairs or tick more kinds.`);
   if (!best) throw new Error('Could not make that scramble; try again or change the settings.');
   return best;
 }

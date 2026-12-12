@@ -51,17 +51,19 @@
         <legend>Level</legend>
         <label><input type="checkbox" name="pd-level" value="0" /> 0: a helper letter is in the pair</label>
         <label><input type="checkbox" name="pd-level" value="1" /> 1: one turn from a helper's place</label>
-        <label><input type="checkbox" name="pd-level" value="2" /> 2: two turns (A I N P T U V W)</label>
+        <label><input type="checkbox" name="pd-level" value="2" /> 2: two turns (6 pairs of A, I, N)</label>
       </fieldset>
       <fieldset>
         <legend>Helper</legend>
         <label><input type="checkbox" name="pd-helper" value="B" /> B (Orozco)</label>
         <label><input type="checkbox" name="pd-helper" value="D" /> D</label>
+        <label><input type="checkbox" name="pd-helper" value="P" /> P</label>
+        <label><input type="checkbox" name="pd-helper" value="V" /> V</label>
         <label><input type="checkbox" name="pd-helper" value="F" /> F (rotate z)</label>
         <label><input type="checkbox" name="pd-helper" value="K" /> K (rotate y')</label>
-        <label><input type="checkbox" name="pd-helper" value="Q" /> Q (rotate x' y': pairs with Q, two of R S T)</label>
+        <label><input type="checkbox" name="pd-helper" value="Q" /> Q (rotate x' y')</label>
       </fieldset>
-      <fieldset>
+      <fieldset hidden>
         <legend>Exceptions</legend>
         <label><input type="checkbox" id="pd-exceptions" /> Exceptions only (8 pairs where the rule gives a 4-move setup)</label>
       </fieldset>
@@ -70,19 +72,19 @@
 
     <h2 class="section-heading" id="how" data-short="How it works">How it works</h2>
     <ol>
-      <li><strong>Level and letter:</strong> level 0 means B, D, F or K is in the pair. Level 1: one turn takes a letter
-        into a helper's place (E, O, X to B; G to K; R, L to D; H to F; S to K). Level 2: the letter first turns into
-        S, X, H or L, then goes on as level 1.</li>
-      <li><strong>Turns:</strong> for helper F and K the turns are as seen after the rotation (z for F, y' for K).</li>
+      <li><strong>Level and letter:</strong> every pair uses its shortest commutator with one of the helpers B, D, F, K, Q, P,
+        V (<a href="../bld/which-group.html#grid">the whole table</a>). Level 0: a letter of the pair is the helper. Level 1:
+        one turn takes a letter into a helper's place. Level 2 (6 pairs of A, I, N): two turns.</li>
+      <li><strong>Turns:</strong> for helpers F, K and Q the turns are as seen after the rotation (z for F, y' for K, x' y' for Q).</li>
       <li><strong>Where the other letter is:</strong> it moves only if it is on a turned face.</li>
       <li><strong>Setup:</strong> the helper's usual setup for the letter where the other one is now.</li>
-      <li><strong>Commutator:</strong> rotation, setup, base, undo, rotate back. The exceptions show a shorter one.</li>
+      <li><strong>Commutator:</strong> rotation, setup, base, undo, rotate back.</li>
     </ol>
     <p class="bld-note">Pairs are picked uniformly from the filtered list (every pair equally likely), never the same one twice in a row. The current pair, steps shown, filters and mode are saved. <code>?pair=QT</code> opens that pair, <code>?mode=decide</code> opens Decide (the score there is for this visit only), <code>?mode=inv&amp;pair=IP</code> opens I N V with that pair (its own filters and saved pair).</p>
 
     <div class="source-note">
       <p>
-        Rule: <code>docs/four-helper-picking-rule.md</code>. Data: <code>data/pair-rule.js</code>, from
+        Table: <a href="../bld/which-group.html">Which group?</a> (seven helpers since 2026-12-12). Data: <code>data/pair-rule.js</code>, from
         <code>log/2026-11-18-pair-rule.mjs</code> (every commutator checked by simulation and in 3,000 whole solves).
         The steps shown here are checked against it for all 378 pairs by <code>log/2026-11-18-pair-drill-check.mjs</code>.
       </p>
@@ -90,7 +92,7 @@
   </main>
 
   <script type="module">
-    import { mountPairDrill } from '../../js/pair-drill.js?v=12';
+    import { mountPairDrill } from '../../js/pair-drill.js?v=13';
     import { mountViewToggle } from '../../js/view-toggle.js';
     mountViewToggle(document.getElementById('view-toggle'), { view: false });
     mountPairDrill(document.getElementById('pd-root'));

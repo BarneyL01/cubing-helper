@@ -1,11 +1,11 @@
-// Pair drill: one random corner pair, the picking rule (docs/four-helper-picking-rule.md) revealed one step at a time.
+// Pair drill: one random corner pair, its commutator from the picking table (seven helpers, shortest per pair, 2026-12-12) revealed one step at a time.
 // The step-building functions below have no DOM code, so log/2026-11-18-pair-drill-check.mjs can import them in Node.
 // Data: data/pair-rule.js (from log/2026-11-18-pair-rule.mjs).
-import { pairRule, PAIR_RULE_TURNS, PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=3';
+import { pairRule, PAIR_RULE_TURNS, PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=4';
 
 export const STORE = 'cubing-helper:pair-drill';
 export const STEP_COUNT = 5;
-export const HELPERS = ['B', 'D', 'F', 'K', 'Q']; // Q since 2026-11-30: pairs with Q, and two of R S T
+export const HELPERS = ['B', 'D', 'P', 'V', 'F', 'K', 'Q']; // Q since 2026-11-30, P and V since 2026-12-12
 export const DEFAULT_FILTERS = { levels: [1, 2], helpers: [...HELPERS], exceptionsOnly: false };
 
 export const rowOf = (pair) => pairRule.find((r) => r.pair === pair) || null;
@@ -27,7 +27,7 @@ export function pickPair(pool, current, rnd = Math.random) {
 export function turnsSeen(row) {
   if (row.level === 0) return null;
   if (row.level === 2) {
-    const l2 = PAIR_RULE_LEVEL2.find((x) => x.letter === row.walked);
+    const l2 = PAIR_RULE_LEVEL2.find((x) => x.pair === row.pair);
     return l2 ? { first: l2.firstTurnSeen, second: l2.secondTurnSeen } : null;
   }
   const h = PAIR_RULE_TURNS.helpers.find((x) => x.helper === row.helper);
@@ -70,7 +70,6 @@ export function stepsFor(row) {
   // 1. level and letter
   const s1 = [];
   if (row.level === 0) s1.push([T('Level 0: '), L(row.walked), T(' is a helper letter. Use helper '), L(h), T('.')]);
-  else if (row.level === 1 && h === 'Q') s1.push([T('Level 1: both letters are R, S or T. A back-face turn puts '), L(row.walked), T(' in the Q place. Use helper Q.')]);
   else if (row.level === 1) s1.push([T('Level 1: '), L(row.walked), T(' is one turn from the '), L(h), T(' place. Use helper '), L(h), T('.')]);
   else s1.push([T('Level 2: '), L(row.walked), T(' takes two turns to reach the '), L(h), T(' place. Use helper '), L(h), T('.')]);
   s1.push([T('Letter into the place: '), L(row.walked), T('. The other letter: '), L(row.other), T('.')]);
@@ -132,7 +131,8 @@ export function twoTurnOptions(first, second) {
 // Splits "[A , B]" (as seen) into the interchange (the one-move half) and the insertion (the three-move half), says which
 // is written first and its first move. Derived from the string only.
 export function baseDirection(row) {
-  const m = row.coreSeen.match(/^\[(.+) , (.+)\]$/);
+  const inner = row.coreSeen.match(/^\[([^\[\],]+) : (\[.*\])\]$/); // helper V: [U' : [R2 , U' L U]]
+  const m = (inner ? inner[2] : row.coreSeen).match(/^\[(.+) , (.+)\]$/);
   const left = m[1], right = m[2];
   const leftIsInterchange = left.split(' ').length === 1;
   const firstMove = left.split(' ')[0];
@@ -154,10 +154,9 @@ export function decideFor(row) {
   const turnTxt = t ? [t.first, t.second].filter(Boolean).join(' ') : '';
   const seenNote = row.rotation ? ' (as seen after the rotation)' : '';
   let letterReason;
-  if (row.level === 0) letterReason = `${L} is a helper letter.`;
-  else if (row.level === 1 && h === 'Q') letterReason = `Both letters are R, S or T (the back face with Q): ${t.first} takes ${L} into the Q place, helper Q.`;
-  else if (row.level === 1) letterReason = `${L} is a one-turn letter (${t.first} takes it into the ${h} place, helper ${h}).`;
-  else letterReason = `Neither letter is a helper or one-turn letter; ${L} comes first in ${PAIR_RULE_LEVEL2.slice().sort((a, b) => a.order - b.order).map((x) => x.letter).join(' ')}.`;
+  if (row.level === 0) letterReason = `${L} is a helper letter, and helper ${h} is the shortest for this pair.`;
+  else if (row.level === 1) letterReason = `${t.first} takes ${L} into the ${h} place: the shortest for this pair.`;
+  else letterReason = `This pair has no commutator with one turn or none; two turns take ${L} into the ${h} place.`;
   let turnOptions = [];
   if (row.level === 1) turnOptions = powerOptions(t.first);
   else if (row.level === 2) turnOptions = twoTurnOptions(t.first, t.second);
@@ -212,8 +211,9 @@ export async function mountPairDrill(root) {
     shown: Number.isInteger(saved.shown) ? Math.max(0, Math.min(STEP_COUNT, saved.shown)) : 0,
     levels: Array.isArray(saved.levels) ? saved.levels.filter((x) => [0, 1, 2].includes(x)) : [...DEFAULT_FILTERS.levels],
     // saved before helper Q joined the rule: all four ticked -> all five
-    helpers: Array.isArray(saved.helpers) ? (saved.helpers.length === 4 && !saved.helpers.includes('Q') ? [...HELPERS] : saved.helpers.filter((x) => HELPERS.includes(x))) : [...DEFAULT_FILTERS.helpers],
-    exceptionsOnly: saved.exceptionsOnly === true,
+    // saved before P and V joined (2026-12-12): all five ticked -> all seven
+    helpers: Array.isArray(saved.helpers) ? (saved.helpers.length >= 4 && !saved.helpers.includes('P') && !saved.helpers.includes('V') && ['B', 'D', 'F', 'K'].every((x) => saved.helpers.includes(x)) ? [...HELPERS] : saved.helpers.filter((x) => HELPERS.includes(x))) : [...DEFAULT_FILTERS.helpers],
+    exceptionsOnly: false, // no exceptions since 2026-12-12
     mode: ['decide', 'inv'].includes(saved.mode) ? saved.mode : 'steps',
   };
   const wantedMode = new URLSearchParams(location.search).get('mode');
@@ -228,9 +228,9 @@ export async function mountPairDrill(root) {
   function commutator(a, held) {
     const n = el('code');
     const notation = held ? a.notation : a.notationSeen;
-    const m = notation.match(/^\[([^:]+) : (\[.*\])\]$/);
+    const fmt = (x) => { const m = x.match(/^\[([^:\[]+) : (\[.*\])\]$/); return m ? `[<span class="mv-setup">${m[1].trim()}</span> : ${fmt(m[2])}]` : colourCore(x); };
     const inner = document.createElement('span');
-    inner.innerHTML = m ? `[<span class="mv-setup">${m[1].trim()}</span> : ${colourCore(m[2])}]` : colourCore(notation);
+    inner.innerHTML = fmt(notation);
     const rot = !held && a.rotation;
     n.append(...(rot ? [`${a.rotation} · `] : []), inner, ...(rot ? [` · ${a.rotationBack}`] : []));
     return n;

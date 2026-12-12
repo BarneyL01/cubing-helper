@@ -1,13 +1,7 @@
-// The Pair lookup page (3x3/bld/pair-lookup.html): pick two corner letters, get the one commutator to use with the
-// picking rule (helpers B, D, F, K, and Q for pairs with Q or two of R S T; data/pair-rule.js). F, K and Q pairs are shown as seen after the rotation.
-// Optional line underneath: a shorter commutator if the buffer may move (the Buffer moves idea, from the same data).
-import { RULE, LETTERS, sameCorner, use, el, st, alg, mainLine, groupRow, ruleSteps, ruleFacts, baseNameOf } from './which-group.js?v=5';
-import { readingTable } from './buffer-moves.js?v=7';
-import { PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=3';
-import { pairQ } from '../data/pair-q.js?v=2';
-const Q_OPTION = Object.fromEntries(pairQ.map((x) => [x.pair, x]));
-import { pairINV } from '../data/pair-inv.js?v=6';
-const INV_OPTION = Object.fromEntries(pairINV.map((x) => [x.pair, x]));
+// The Pair lookup page (3x3/bld/pair-lookup.html): pick two corner letters, get the one commutator to use: the shortest
+// with any of the seven helpers B D F K Q P V (data/pair-rule.js, 2026-12-12). F, K and Q pairs are shown as seen after the rotation.
+import { RULE, LETTERS, sameCorner, use, el, st, alg, mainLine, groupRow, ruleSteps, ruleFacts, baseNameOf, HELPER_PAGE, helperName } from './which-group.js?v=6';
+import { PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=4';
 
 const KEY = 'cubing-helper:pair-lookup';
 // show the pictures straight away (the pair row builds them when it opens)
@@ -34,7 +28,7 @@ export function mountPairLookup(slot) {
     // headline: the pair, its kind, and where the setup puts each letter (positions named by their own letters)
     const head = el('div', 'pl-head');
     head.append(el('p', 'pl-pair', `${e.first} → ${e.second}`),
-      el('p', 'pl-meta', `<strong>Helper ${e.helper}</strong> · level ${e.level}${e.rotation ? ` · rotate ${st(e.rotation)} first` : ' · no rotation'} · ${e.count} moves${e.exception ? ' · exception pair' : ''}`));
+      el('p', 'pl-meta', `<strong>Helper ${e.helper}</strong> · level ${e.level}${e.rotation ? ` · rotate ${st(e.rotation)} first` : ' · no rotation'} · ${e.count} moves`));
     out.append(head);
     const where = (to) => (to === e.helper ? `<strong>${to}</strong> <span class="bld-muted">helper ${e.helper}'s place</span>` : `<strong>${to}</strong> <span class="bld-muted">base position</span>`);
     const rows = [[`${e.first}`, '1st', e.first, e.spots.first], [`${e.second}`, '2nd', e.second, e.spots.second]];
@@ -52,40 +46,7 @@ export function mountPairLookup(slot) {
     box.append(ruleSteps(RULE[e.pair]));
     box.append(openRows(groupRow(RULE[e.pair], { id: false })));
     out.append(box);
-    // I / N / V option: every pair with I, N or V, that letter as the helper (9-move bases: one turn + an 8-move commutator)
-    const v = INV_OPTION[e.pair];
-    if (v) {
-      const vb = el('div', 'wr-result');
-      const d = v.shownCount - v.count;
-      vb.append(el('p', 'pl-tag', `<strong>Option: helper ${v.helper}</strong> (${v.extra ? 'extra' : `the ${v.helper} set`}): ${d > 0 ? `${d} ${d === 1 ? 'move' : 'moves'} less (${v.count} instead of ${v.shownCount})` : `${v.count} moves (the rule: ${v.shownCount})`}. No rotation.`));
-      vb.append(el('p', 'wr-alg', `<code>${alg(v.notation)}</code>`));
-      const m = v.core.match(/^\[(\S+) : (.+)\]$/);
-      vb.append(el('p', 'bld-note', `How to read it: ${v.setup ? `the setup ${st(v.setup)} (it keeps the buffer and the ${v.helper} corner still), then ` : ''}${st(m[1])}, then the 8-move commutator <code>${alg(m[2])}</code>, then undo ${st(m[1])}${v.setup ? ' and the setup' : ''}. ${st(m[1])} moves the buffer for the commutator and puts it back. Moves once the turns cancel: <code>${v.moves}</code>`));
-      if (v.fallback) vb.append(el('p', 'bld-note', `Simpler, letter by letter: ${({ B: 'plain Orozco', D: '<a href="orozco-d.html">Orozco with helper D</a>', K: '<a href="orozco-k.html">Orozco with helper K</a> (y′ first, y after)' })[v.fallback.helper]} (${v.first} ${v.fallback.first}, ${v.second} ${v.fallback.second}), ${v.fallback.count} moves. <a href="orozco-inv.html#fallback">Why</a>`));
-      vb.append(openRows(groupRow({ ...RULE[e.pair], ...v, notationSeen: v.notation, coreSeen: v.core, setupSeen: v.setup, movesSeen: v.moves, rotation: '', rotationBack: '', seenPos: null, spotsSeen: null, exception: false, level: e.level, bufferMove: null }, { id: false })));
-      out.append(vb);
-    }
-    // second option: helper Q (x' y'), where it is shorter than the rule's commutator
-    const q = Q_OPTION[e.pair];
-    if (q) {
-      const qb = el('div', 'wr-result');
-      qb.append(el('p', 'pl-tag', `<strong>Option 2, helper Q:</strong> ${q.saves} ${q.saves === 1 ? 'move' : 'moves'} less (${q.count} instead of ${q.shownCount}). Rotate ${st(q.rotation)} first, ${st(q.rotationBack)} after.`));
-      qb.append(el('p', 'wr-alg', mainLine(q)));
-      qb.append(el('p', 'bld-note', `As held, without the rotation: <code>${alg(q.notation)}</code>. Setup puts ${e.first} in the ${q.spots.first} position and ${e.second} in the ${q.spots.second} position. <a href="orozco-q.html">Helper Q page</a>`));
-      qb.append(groupRow({ ...RULE[e.pair], ...q, exception: false, level: e.level, bufferMove: null }, { id: false }));
-      out.append(qb);
-    }
-    const m = RULE[e.pair].bufferMove;
-    const saves = m ? e.count - m.count : 0;
-    if (m && saves > 0) {
-      const bm = el('div', 'wr-result');
-      bm.append(el('p', 'pl-tag', `<strong>Shorter if the buffer may move:</strong> ${saves} ${saves === 1 ? 'move' : 'moves'} less (${m.count} instead of ${e.count}), helper ${m.helper}${m.rotation ? `, rotate ${st(m.rotation)}` : ''}.`));
-      bm.append(el('p', 'wr-alg', `<strong>${e.first} → ${e.second}</strong> ${mainLine(m)}`));
-      if (m.rotation) bm.append(el('p', 'bld-note', `As held: <code>${alg(m.notation)}</code>`));
-      bm.append(readingTable({ reading: m.rotation ? m.readingSeen : m.reading, readingFrom: m.rotation ? m.seenPos.buffer : 'C', readingNote: m.rotation ? ` (where the buffer is after ${m.rotation})` : '', helper: m.helper, baseLabel: `${m.helper === 'B' ? 'Orozco' : `helper ${m.helper}'s`} base` }));
-      bm.append(groupRow({ ...RULE[e.pair], ...m, exception: false, level: e.level, bufferMove: null }, { id: false }));
-      out.append(bm);
-    }
+    out.append(el('p', 'bld-note', `Setups for helper ${e.helper}: <a href="${HELPER_PAGE[e.helper]}">${helperName(e.helper)} page</a>. Every pair at a glance: <a href="which-group.html#grid">the whole table</a>.`));
   };
   a.addEventListener('change', show); b.addEventListener('change', show);
   swap.addEventListener('click', () => { [a.value, b.value] = [b.value, a.value]; show(); });
@@ -95,30 +56,21 @@ export function mountPairLookup(slot) {
 
 // ---- How to remember: levels, one-turn letters, level 2 first turns (all worked out from the data) -------------------------
 export function mountMemory(slot) {
-  const { helperLetters, one, oneLetters, twoLetters } = ruleFacts();
+  const { helperLetters, one, oneLetters } = ruleFacts();
   const lv = el('div', 'ts-guide');
   lv.innerHTML = `<h3>1. Which level?</h3>
+    <p>Every pair takes its shortest commutator, so the helper comes from the pair, not from one letter. These are the ways a pair can reach a helper:</p>
     <div class="table-wrap"><table class="bld-table"><thead><tr><th>The pair has</th><th>Level</th><th>What to do</th></tr></thead><tbody>
-      <tr><td><strong>${helperLetters.join(' ')}</strong></td><td>0</td><td>that helper, other letter's usual setup (Q: always helper Q)</td></tr>
-      <tr><td>two of <strong>R S T</strong></td><td>1</td><td>a back-face turn puts one in Q's place (helper Q, x' y'), no setup</td></tr>
-      <tr><td><strong>${oneLetters.join(' ')}</strong></td><td>1</td><td>turn it into a helper's place, then set up the other letter</td></tr>
-      <tr><td>only <strong>${twoLetters.slice().sort().join(' ')}</strong></td><td>2</td><td>one more turn first (make S, X, H or L), then level 1</td></tr>
+      <tr><td><strong>${helperLetters.join(' ')}</strong></td><td>0</td><td>usually that helper, other letter's usual setup</td></tr>
+      <tr><td><strong>${oneLetters.join(' ')}</strong></td><td>1</td><td>one turn puts it in a helper's place, then set up the other letter</td></tr>
+      <tr><td>only <strong>A I N</strong></td><td>2</td><td>two turns first (${PAIR_RULE_LEVEL2.filter((l) => l.pair[0] < l.pair[1]).map((l) => l.pair).join(', ')} and reverses)</td></tr>
     </tbody></table></div>
-    <p class="bld-note">When both letters qualify, the lookup shows the shorter way; a pair and its reverse always use the same setup.</p>`;
-  const byHelper = (h) => oneLetters.filter((l) => one[l].helper === h);
+    <p class="bld-note">A pair and its reverse always use the same helper and setup. Which helper for every pair: <a href="which-group.html#grid">the whole table</a>.</p>`;
   const lv1 = el('div', 'ts-guide');
-  lv1.innerHTML = `<h3>2. Level 1: which helper, which turn?</h3>
-    <div class="table-wrap"><table class="bld-table"><thead><tr><th>Helper</th><th>Letter</th><th>Turn (as seen)</th><th>As held</th></tr></thead><tbody>
-      ${helperLetters.flatMap((h) => byHelper(h).map((l) => `<tr><th>${h}${one[l].rotation ? ` <span class="bld-muted">${one[l].rotation}</span>` : ''}</th><td><strong>${l}</strong></td><td>${st(one[l].turnSeen)}</td><td>${one[l].turn === one[l].turnSeen ? '' : st(one[l].turn)}</td></tr>`)).join('')}
+  lv1.innerHTML = `<h3>2. Level 1: the turn for each letter and helper</h3>
+    <div class="table-wrap"><table class="bld-table"><thead><tr><th>Letter</th><th>Helper · turn (as seen) · pairs</th></tr></thead><tbody>
+      ${Object.keys(one).sort().map((l) => `<tr><th>${l}</th><td>${one[l].map((o) => `<strong>${o.helper}</strong>${o.rotation ? ` <span class="bld-muted">${o.rotation}</span>` : ''} ${st(o.turnSeen)} (${o.pairs})`).join(', ')}</td></tr>`).join('')}
     </tbody></table></div>
-    <p class="bld-note">E, O and X also reach other helpers, G also reaches helper F; the rule keeps one helper for each so there is nothing to choose: E, O, X to B, G to K.</p>`;
-  const groups = [...new Set(PAIR_RULE_LEVEL2.map((l) => `${l.becomes} ${l.secondTurnSeen} ${l.helper}`))];
-  const lv2 = el('div', 'ts-guide');
-  lv2.innerHTML = `<h3>3. Level 2: the first turn</h3>
-    <p>Find the first letter in the order <strong>${PAIR_RULE_LEVEL2.map((l) => l.letter).join(' ')}</strong>. Its first turn makes it S, X, H or L; the second turn is the one-turn letter's usual turn.</p>
-    <div class="table-wrap"><table class="bld-table"><thead><tr><th>Becomes</th><th>Letters (first turn as seen)</th><th>Then</th></tr></thead><tbody>
-      ${groups.map((g) => { const [becomes, second, helper] = g.split(' '); const ls = PAIR_RULE_LEVEL2.filter((l) => l.becomes === becomes && l.secondTurnSeen === second && l.helper === helper); return `<tr><th>${becomes}</th><td>${ls.map((l) => `<strong>${l.letter}</strong> ${st(l.firstTurnSeen)}`).join(', ')}</td><td>${st(second)}, helper ${helper}${ls[0].rotation ? ` (${ls[0].rotation})` : ''}</td></tr>`; }).join('')}
-    </tbody></table></div>
-    <p class="bld-note">More on the face test and the rings: <a href="which-group.html#level2">Which group?</a></p>`;
-  slot.append(lv, lv1, lv2);
+    <p class="bld-note">The number is how many of the 378 pairs use that turn. A letter with more than one helper uses the one that is shorter for its pair.</p>`;
+  slot.append(lv, lv1);
 }

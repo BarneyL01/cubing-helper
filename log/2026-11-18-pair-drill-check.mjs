@@ -76,13 +76,13 @@ for (const row of pairRule) {
   rowsOk++;
 }
 check('378 rows', pairRule.length === 378 && rowsOk === 378);
-check('8 exceptions', pairRule.filter((r) => r.exception).length === 8);
+check('no exceptions (since 2026-12-12)', pairRule.filter((r) => r.exception).length === 0);
 check('no cancelled setups (rowSetupSeen null)', cancelled === 0);
 
 // every filter combination: levels (8 subsets) x helpers (16 subsets) x exceptions only (2)
 let combos = 0, empty = 0;
-for (let lv = 0; lv < 8; lv++) for (let hs = 0; hs < 16; hs++) for (const ex of [false, true]) {
-  const f = { levels: [0, 1, 2].filter((i) => lv & (1 << i)), helpers: ['B', 'D', 'F', 'K'].filter((_, i) => hs & (1 << i)), exceptionsOnly: ex };
+for (let lv = 0; lv < 8; lv++) for (let hs = 0; hs < 128; hs++) for (const ex of [false]) {
+  const f = { levels: [0, 1, 2].filter((i) => lv & (1 << i)), helpers: ['B', 'D', 'P', 'V', 'F', 'K', 'Q'].filter((_, i) => hs & (1 << i)), exceptionsOnly: ex };
   const pool = poolFor(f);
   combos++;
   const expected = pairRule.filter((r) => f.levels.includes(r.level) && f.helpers.includes(r.helper) && (!ex || r.exception)).length;
@@ -90,10 +90,8 @@ for (let lv = 0; lv < 8; lv++) for (let hs = 0; hs < 16; hs++) for (const ex of 
   const pick = pickPair(pool, 'QT', () => 0.5);
   if (pool.length === 0) { empty++; check('empty pool -> null', pick === null); } else check('pick in pool', pool.includes(pick) && (pool.length === 1 || pick.pair !== 'QT'));
 }
-const def = poolFor({ levels: [1, 2], helpers: ['B', 'D', 'F', 'K', 'Q'], exceptionsOnly: false });
-check(`default pool 214 (244 before helper Q, 2026-11-30): ${def.length}`, def.length === 214);
-const ex = poolFor({ levels: [0, 1, 2], helpers: ['B', 'D', 'F', 'K'], exceptionsOnly: true });
-check('exceptions pool 8', ex.length === 8);
+const def = poolFor({ levels: [1, 2], helpers: ['B', 'D', 'P', 'V', 'F', 'K', 'Q'], exceptionsOnly: false });
+check(`default pool 188 (214 before P and V, 2026-12-12): ${def.length}`, def.length === 188);
 
 if (fails.length) { console.log(`${fails.length} FAILED:`); for (const f of fails.slice(0, 30)) console.log(' ', f); process.exit(1); }
 console.log(`${rowsOk} pairs, ${rotated} shown with a rotation, ${combos} filter combinations (${empty} give an empty pool, handled), ${def.length} pairs by default`);

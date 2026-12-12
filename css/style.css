@@ -2652,3 +2652,15 @@ a.menu-sec[aria-current="page"],
 /* A page that has not been redone after a change elsewhere */
 .page-outdated { border: 1px solid var(--partial, #8a6408); border-left-width: 4px; border-radius: 6px; padding: 0.5rem 0.7rem; margin: 0.6rem 0; }
 .rh-cube .cube-3d, .rh-cube .cube-3d.with-mirrors { width: 100%; max-width: 100%; height: auto; display: block; }
+
+/* Which group? the whole table (2026-12-12): 1st letter x 2nd letter -> helper */
+.wg-grid { font-size: 12px; border-collapse: collapse; }
+.wg-grid th, .wg-grid td { padding: 0; text-align: center; min-width: 21px; height: 24px; border: 1px solid var(--border, #d0d7de); }
+.wg-grid td a { display: block; line-height: 24px; color: inherit; text-decoration: none; font-weight: 400; }
+.wg-grid td:not(.wg-l1):not(.wg-l2) a { font-weight: 800; }
+.wg-grid .wg-x { background: repeating-linear-gradient(45deg, transparent 0 3px, rgba(127,127,127,.25) 3px 4px); }
+.wg-grid .wg-B { background: #dbeafe; } .wg-grid .wg-D { background: #dcfce7; } .wg-grid .wg-P { background: #fef3c7; }
+.wg-grid .wg-V { background: #fce7f3; } .wg-grid .wg-F { background: #ede9fe; } .wg-grid .wg-K { background: #ffedd5; }
+.wg-grid .wg-Q { background: #e5e7eb; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wg-grid .wg-B { background: #1e3a8a; } :root:not([data-theme="light"]) .wg-grid .wg-D { background: #14532d; } :root:not([data-theme="light"]) .wg-grid .wg-P { background: #713f12; } :root:not([data-theme="light"]) .wg-grid .wg-V { background: #831843; } :root:not([data-theme="light"]) .wg-grid .wg-F { background: #4c1d95; } :root:not([data-theme="light"]) .wg-grid .wg-K { background: #7c2d12; } :root:not([data-theme="light"]) .wg-grid .wg-Q { background: #374151; } }
+:root[data-theme="dark"] .wg-grid .wg-B { background: #1e3a8a; } :root[data-theme="dark"] .wg-grid .wg-D { background: #14532d; } :root[data-theme="dark"] .wg-grid .wg-P { background: #713f12; } :root[data-theme="dark"] .wg-grid .wg-V { background: #831843; } :root[data-theme="dark"] .wg-grid .wg-F { background: #4c1d95; } :root[data-theme="dark"] .wg-grid .wg-K { background: #7c2d12; } :root[data-theme="dark"] .wg-grid .wg-Q { background: #374151; }

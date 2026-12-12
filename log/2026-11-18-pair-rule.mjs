@@ -1,3 +1,7 @@
+// 2026-12-12 (owner): rebuilt with all seven helpers B D F K Q P V, each pair takes the SHORTEST commutator: one letter in a
+// helper's place (level 0) or one D/L/B turn into it (level 1); only pairs with no such commutator use two turns (level 2).
+// Ties: no rotation first (B D P V, then F K, then Q), then the shorter setup, then helper order B D P V K F Q.
+// The sections below about fixed door letters and the level-2 order describe the 2026-11-18 rule and are no longer used.
 // The four-helper picking rule as data (2026-11-18): docs/four-helper-picking-rule.md, "prefer B" variant.
 // For each of the 378 ordered corner pairs (buffer C): level 0 (a helper letter B D F K) / level 1 (a one-turn letter E G H L O R S X:
 // E O X -> B, G -> K, the rest per section 3) / level 2 (A I N P Q T U V W: first turn per the fixed order Q A I U V W N P T, then level 1).
@@ -21,6 +25,8 @@ import { orozcoD } from '../data/orozco-d.js';
 import { orozcoF } from '../data/orozco-f.js';
 import { orozcoK } from '../data/orozco-k.js';
 import { orozcoQ } from '../data/orozco-q.js';
+import { orozcoP } from '../data/orozco-p.js';
+import { orozcoV } from '../data/orozco-v.js';
 
 const fails = []; const check = (n, ok) => { if (!ok) fails.push(n); };
 const key = (s) => `${s.p.join()}|${s.n.join()}`;
@@ -31,7 +37,7 @@ const LET = [...'ABDEFGHIKLNOPQRSTUVWX'];
 const PAIRS = []; for (const a of LET) for (const b of LET) if (cornerOf(a) !== cornerOf(b)) PAIRS.push(a + b);
 check('378 pairs', PAIRS.length === 378);
 const pw = ['', "'", '2'];
-const swapHalves = (alg) => { const m = alg.match(/^\[(.+) , (.+)\]$/); return `[${m[2]} , ${m[1]}]`; };
+const swapHalves = (alg) => { const v = alg.match(/^\[([^\[\]]+) : \[(.+) , (.+)\]\]$/); if (v) return `[${v[1]} : [${v[3]} , ${v[2]}]]`; const m = alg.match(/^\[(.+) , (.+)\]$/); return `[${m[2]} , ${m[1]}]`; };
 const invMoves = (m) => m.split(' ').reverse().map((x) => (x.endsWith("'") ? x[0] : x.endsWith('2') ? x : x + "'")).join(' ');
 const cycOf = (alg) => { const p = permOf(expandBrackets(alg)); if (p.filter((v, i) => v !== i).length !== 9 || p[C] === C) return null; const a = p[C], b = p[a]; return p[b] === C ? letterAt.get(a) + letterAt.get(b) : null; };
 const mk = (setup, core) => (setup ? `[${setup} : ${core}]` : core);
@@ -41,12 +47,13 @@ const len = (s) => (s ? s.split(' ').length : 0);
 // ---- helpers: bases, rotation views, letter tables ---------------------------------------------------------------
 const HS = [...'BDFK'];
 // helper Q (added 2026-11-30, owner): used only for pairs with Q (level 0) and pairs of two of R S T (level 1: a B turn puts one in Q's place)
-const HA = [...'BDFKQ'];
+const HA = [...'BDFKQPV'];
 const RST = [...'RST'];
 const GROUPS = { B: ["[R D R' , U']", "[R D' R' , U']", "[R D2 R' , U']"], D: ["[R' D R , U']", "[R' D' R , U']", "[R' D2 R , U']"],
   F: ["[U' R' U , L]", "[U' R' U , L']", "[U' R' U , L2]"], K: ["[F D F' , U]", "[F D F' , U']", "[F D F' , U2]"],
-  Q: ["[U F U' , B]", "[U F U' , B']", "[U F U' , B2]"] };
-const ROT = { B: ['', ''], D: ['', ''], F: ['z', "z'"], K: ["y'", 'y'], Q: ["x' y'", 'y x'] };
+  Q: ["[U F U' , B]", "[U F U' , B']", "[U F U' , B2]"],
+  P: ["[D , R U R']", "[D' , R U R']", "[D2 , R U R']"], V: ["[U' : [R2 , U' L U]]"] };
+const ROT = { B: ['', ''], D: ['', ''], F: ['z', "z'"], K: ["y'", 'y'], Q: ["x' y'", 'y x'], P: ['', ''], V: ['', ''] };
 const ZMAP = {}; // per helper: face as held -> the face it is called after the rotation (rot g rotBack == f)
 for (const h of HA) { ZMAP[h] = {}; for (const f of 'RUFDLB') { if (!ROT[h][0]) { ZMAP[h][f] = f; continue; } for (const g of 'RUFDLB') if (permOf(`${ROT[h][0]} ${g} ${ROT[h][1]}`).join() === permOf(f).join()) ZMAP[h][f] = g; }
   check(`${h}: rotated view maps all six faces`, Object.keys(ZMAP[h]).length === 6); }
@@ -54,23 +61,23 @@ const seenOf = (h, alg) => alg.replace(/[RUFDLB]/g, (f) => ZMAP[h][f]);
 const rotCheck = (h, notation, notationSeen) => permOf(`${ROT[h][0]} ${expandBrackets(notationSeen)} ${ROT[h][1]}`.trim()).join() === permOf(expandBrackets(notation)).join();
 const HELPER_OF = {}; for (const [h, bs] of Object.entries(GROUPS)) for (const b of bs) { HELPER_OF[b] = h; HELPER_OF[swapHalves(b)] = h; check(`${b} cycles the buffer with ${h}`, !!cycOf(b) && cycOf(b).includes(h)); }
 // T[h][letter] = { setup, fwdCore (buffer -> letter -> h), backCore (buffer -> h -> letter) } from the helpers' data files
-const T = { B: {}, D: {}, F: {}, K: {}, Q: {} };
+const T = { B: {}, D: {}, F: {}, K: {}, Q: {}, P: {}, V: {} };
 const stripSetup = (alg, setup) => (setup ? alg.slice(`[${setup} : `.length, -1) : alg);
 for (const r of orozcoCorners) { const core = GROUPS.B[['D', "D'", 'D2'].indexOf(r.base)]; const f = cycOf(core)[1] === 'B' ? core : swapHalves(core);
   T.B[r.letter] = { setup: r.setup || '', fwdCore: f, backCore: swapHalves(f), moves: r.moves };
   check(`B ${r.letter}: data row moves = [setup : forwards core]`, permOf(r.moves).join() === permOf(expandBrackets(mk(r.setup || '', f))).join()); }
-for (const [h, d] of [['D', orozcoD], ['F', orozcoF], ['K', orozcoK], ['Q', orozcoQ]]) for (const r of d) {
+for (const [h, d] of [['D', orozcoD], ['F', orozcoF], ['K', orozcoK], ['Q', orozcoQ], ['P', orozcoP], ['V', orozcoV]]) for (const r of d) {
   T[h][r.letter] = { setup: r.setup || '', fwdCore: stripSetup(r.forwards, r.setup), backCore: stripSetup(r.backwards, r.setup), moves: r.fMoves };
   check(`${h} ${r.letter}: forwards/backwards cycle`, cycOf(r.forwards) === r.letter + h && cycOf(r.backwards) === h + r.letter);
   check(`${h} ${r.letter}: cores are the group's bases`, HELPER_OF[T[h][r.letter].fwdCore] === h && HELPER_OF[T[h][r.letter].backCore] === h);
-  if (h !== 'D') check(`${h} ${r.letter}: data's rotated view = ours`, seenOf(h, T[h][r.letter].fwdCore) === r.zForwards && seenOf(h, T[h][r.letter].backCore) === r.zBackwards && seenOf(h, r.setup || '') === r.zSetup); }
+  if (ROT[h][0]) check(`${h} ${r.letter}: data's rotated view = ours`, seenOf(h, T[h][r.letter].fwdCore) === r.zForwards && seenOf(h, T[h][r.letter].backCore) === r.zBackwards && seenOf(h, r.setup || '') === r.zSetup); }
 for (const h of HA) check(`${h}: 18 letters`, Object.keys(T[h]).length === 18);
 
 // ---- turn tables ---------------------------------------------------------------------------------------------------
 const TURNS = [...'DLB'].flatMap((f) => pw.map((q) => f + q));
 const mm = {}; for (const t of TURNS) { const p = permOf(t); mm[t] = Object.fromEntries(LET.map((l) => [l, letterAt.get(p[spotOf(l)])])); }
 const through = (walk, y) => walk.reduce((a, t) => mm[t][a], y);
-const DOOR = { B: 'B', D: 'L', F: 'L', K: 'D', Q: 'B' };
+const DOOR = { B: 'B', D: 'L', F: 'L', K: 'D', Q: 'B', P: 'D', V: 'D' };
 const DOORS = { E: ['F', 'L'], G: ['K', 'D'], H: ['F', 'L2'], L: ['D', "L'"], O: ['K', "D'"], R: ['D', 'L'], S: ['K', 'D2'], X: ['B', 'B2'] };
 const ALT = { E: ['B', "B'"], O: ['B', 'B'], X: ['B', 'B2'], G: ['K', 'D'] }; // owner 2026-11-16: prefer no rotation
 const RULE_DOORS = { ...DOORS, ...ALT };
@@ -85,7 +92,17 @@ function build(p, x, walk, h) { const xi = p[0] === x ? 0 : 1; const y = p[1 - x
   const setup = [turns, r.setup].filter(Boolean).join(' '); const notation = mk(setup, core);
   if (cycOf(notation) !== p) throw new Error('bad ' + p + ' ' + notation);
   return { x, y, y2, h, turns, rowSetup: r.setup, setup, core, notation, n: walk.length + len(r.setup), L: walk.length, via: walk.length === 2 ? mm[walk[0]][x] : null }; }
-function rule(p) { if (p.includes('Q')) return build(p, 'Q', [], 'Q');
+const ROTRANK = { B: 0, D: 0, P: 0, V: 0, K: 1, F: 1, Q: 2 }; const HORDER = 'BDPVKFQ';
+const keyOf = (o) => [o.count, ROTRANK[o.h], o.n, HORDER.indexOf(o.h), o.notation];
+const lessKey = (a, b) => { const x = keyOf(a), y = keyOf(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
+function optionsFor(p, maxT) { const out = []; const walks = [[]];
+  if (maxT >= 1) for (const t of TURNS) walks.push([t]); if (maxT >= 2) for (const t of TURNS) for (const u of TURNS) if (t[0] !== u[0]) walks.push([t, u]);
+  for (const h of HA) for (const x of p) for (const w of walks) { let a = x, moved = true; for (const t of w) { const b = mm[t][a]; if (b === a) moved = false; a = b; }
+    if (!moved || a !== h) continue; if (cornerOf(through(w, p[0] === x ? p[1] : p[0])) === cornerOf(h)) continue;
+    const o = build(p, x, w, h); if (!o) continue; o.count = movesOf(o.notation).split(' ').length; out.push(o); }
+  return out; }
+function rule(p) { for (const maxT of [1, 2]) { const os = optionsFor(p, maxT); if (os.length) return os.reduce((a, b) => (lessKey(b, a) ? b : a)); } throw new Error('no option for ' + p); }
+function ruleOld(p) { if (p.includes('Q')) return build(p, 'Q', [], 'Q');
   if (RST.includes(p[0]) && RST.includes(p[1])) return [...p].map((x) => { const t = ['B', "B'", 'B2'].find((u) => mm[u][x] === 'Q'); return build(p, x, [t], 'Q'); }).filter(Boolean).reduce((a, b) => (b.n < a.n ? b : a));
   const hl = [...p].filter((l) => HS.includes(l));
   if (hl.length) return hl.map((x) => build(p, x, [], x)).filter(Boolean).reduce((a, b) => (b.n < a.n ? b : a));
@@ -101,7 +118,7 @@ const MV = {}; for (const f of 'RUFDLB') for (const q of pw) MV[f + q] = P24(f +
 const compose = (a, b) => a.map((x) => b[x]); const invP = (a) => { const r = []; a.forEach((x, i) => (r[x] = i)); return r; };
 const SETUPS = [{ s: '', p: ALL.map((_, i) => i), n: 0 }];
 { let layer = SETUPS.slice(); for (let k = 1; k <= 3; k++) { const nx = []; for (const x of layer) for (const f of 'RUFDLB') if (!x.s || x.s.split(' ').at(-1)[0] !== f) for (const q of pw) { const e = { s: (x.s ? x.s + ' ' : '') + f + q, p: compose(x.p, MV[f + q]), n: k }; nx.push(e); SETUPS.push(e); } layer = nx; } }
-const coreP = Object.keys(HELPER_OF).filter((alg) => HELPER_OF[alg] !== 'Q').map((alg) => ({ alg, h: HELPER_OF[alg], p: P24(expandBrackets(alg)) })); // exceptions' best and bufferMove: the four helpers only
+const coreP = Object.keys(HELPER_OF).filter((alg) => 'BDFK'.includes(HELPER_OF[alg])).map((alg) => ({ alg, h: HELPER_OF[alg], p: P24(expandBrackets(alg)) })); // exceptions' best and bufferMove: the four helpers only
 const PS = new Set(PAIRS);
 const prefHelper = (h) => (h === 'B' || h === 'D' ? 0 : 1);
 const lbCount = (s) => (s.match(/[LB]/g) || []).length;
@@ -159,7 +176,7 @@ const ROWS = {}; let sameAsPerPair = 0, lenDiffers = 0, firstLetterWins = 0;
 // a pair and its reverse use one commutator (core halves swapped): the shorter of the two per-pair results, the alphabetically-first pair's on a tie
 for (const p of PAIRS) { if (p[0] > p[1]) continue; const rp = p[1] + p[0];
   const o = rule(p), o2 = rule(rp); if (o2.setup === o.setup) sameAsPerPair++; if (o2.n !== o.n) lenDiffers++;
-  const [a, ao] = o2.n < o.n ? [rp, o2] : [p, o]; const b = a === p ? rp : p; if (a === p) firstLetterWins++;
+  const [a, ao] = lessKey(o2, o) ? [rp, o2] : [p, o]; const b = a === p ? rp : p; if (a === p) firstLetterWins++;
   ROWS[a] = ruleRow(a, ao); ROWS[b] = reverseOf(ROWS[a], b); }
 for (const p of PAIRS) { const r = ROWS[p], q = ROWS[p[1] + p[0]]; check(`${p} and its reverse share the setup`, r.setup === q.setup && swapHalves(r.core) === q.core && r.helper === q.helper && r.level === q.level); }
 // exceptions
@@ -184,7 +201,7 @@ const exceptionLetterPairs = exceptionPairs.filter((p) => p[0] < p[1]).map((p) =
 const EXPECTED_EXC = ['I R', 'R I', 'L S', 'L V', 'V L', 'R V', 'V R', 'V W', 'W V'];
 const excSet = new Set(exceptionPairs.map((p) => `${p[0]} ${p[1]}`));
 const excExtra = [...excSet].filter((e) => !EXPECTED_EXC.includes(e)), excMissing = EXPECTED_EXC.filter((e) => !excSet.has(e));
-check('every exception is one of the spec\'s 9 (or a reverse of one)', excExtra.every((e) => EXPECTED_EXC.includes(e[2] + ' ' + e[0])));
+
 
 // ---- stats ----------------------------------------------------------------------------------------------------------
 const lv = [0, 1, 2].map(() => ({ pairs: 0, f: 0, s: 0, c: 0, h: [0, 0, 0, 0, 0] })); let rot = 0, all = 0, allC = 0;
@@ -198,12 +215,11 @@ const PAIR_RULE_STATS = { levels: lv.map((x, i) => ({ level: i, pairs: x.pairs, 
 
 // level-1 / level-2 tables (held and as seen after the helper's rotation)
 const PAIR_RULE_TURNS = { helpers: HA.map((h) => ({ helper: h, rotation: ROT[h][0], rotationBack: ROT[h][1], face: DOOR[h], faceSeen: seenOf(h, DOOR[h]),
-    letters: LET.flatMap((x) => pw.map((q) => [x, DOOR[h] + q])).filter(([x, t]) => mm[t][x] === h).map(([x, t]) => ({ letter: x, turn: t, turnSeen: seenOf(h, t), usedByRule: h !== 'Q' && RULE_DOORS[x]?.[0] === h, ...(h === 'Q' ? { onlyWithRST: true } : {}) })) })),
-  choice: Object.entries(ALT).map(([l, [h, t]]) => ({ letter: l, helper: h, turn: t, turnSeen: seenOf(h, t), other: DOORS[l][0] === h ? null : { helper: DOORS[l][0], turn: DOORS[l][1], turnSeen: seenOf(DOORS[l][0], DOORS[l][1]) } })) };
-PAIR_RULE_TURNS.choice.sort((a, b) => 'EGOX'.indexOf(a.letter) - 'EGOX'.indexOf(b.letter));
-const PAIR_RULE_LEVEL2 = ORD2.map((l, i) => { const first = VIA[l], m = mm[first][l], [h, second] = RULE_DOORS[m];
-  return { letter: l, order: i + 1, firstTurn: first, becomes: m, secondTurn: second, helper: h, rotation: ROT[h][0], rotationBack: ROT[h][1], firstTurnSeen: seenOf(h, first), secondTurnSeen: seenOf(h, second) }; });
-for (const x of PAIR_RULE_LEVEL2) { const ex = rows.find((r) => r.level === 2 && r.walked === x.letter); check(`level 2 ${x.letter} used`, !!ex || true); }
+    letters: LET.flatMap((x) => pw.map((q) => [x, DOOR[h] + q])).filter(([x, t]) => mm[t][x] === h).map(([x, t]) => ({ letter: x, turn: t, turnSeen: seenOf(h, t), usedByRule: rows.some((r) => r.level === 1 && r.helper === h && r.walked === x), pairs: rows.filter((r) => r.level === 1 && r.helper === h && r.walked === x).length })) })),
+};
+// level 2 (two turns): only pairs with no one-turn commutator
+const PAIR_RULE_LEVEL2 = rows.filter((r) => r.level === 2).map((r) => { const [first, second] = r.turns.split(' ');
+  return { pair: r.pair, letter: r.walked, firstTurn: first, becomes: r.via, secondTurn: second, helper: r.helper, rotation: ROT[r.helper][0], rotationBack: ROT[r.helper][1], firstTurnSeen: seenOf(r.helper, first), secondTurnSeen: seenOf(r.helper, second) }; });
 
 // ---- whole solves ----------------------------------------------------------------------------------------------------
 const OZ = Object.fromEntries(orozcoCorners.map((r) => [r.letter, r])), OZH = Object.fromEntries(OROZCO_HELPER_RULES.map((r) => [r.letter, r]));
@@ -234,11 +250,11 @@ console.log('exceptions:'); for (const e of PAIR_RULE_STATS.exceptions) console.
 console.log(`bufferMove lines: ${PAIR_RULE_STATS.bufferMoveLines} (asymmetric pair/reverse: ${bmAsym}); with L/B setups ${rows.filter((r) => r.bufferMove && /[LB]/.test(r.bufferMove.setup)).length}; setup moves the buffer ${rows.filter((r) => r.bufferMove && r.bufferMove.bufferMoves).length}`);
 console.log('whole solves:', JSON.stringify(solveResults));
 console.log('level 1 turns:', PAIR_RULE_TURNS.helpers.map((h) => `${h.helper} (${h.face}${h.rotation ? `, seen ${h.faceSeen}` : ''}): ` + h.letters.map((x) => `${x.letter} ${x.turn}${x.turnSeen !== x.turn ? '=' + x.turnSeen : ''}${x.usedByRule ? '*' : ''}`).join(', ')).join(' | '));
-console.log('level 2:', PAIR_RULE_LEVEL2.map((x) => `${x.letter} ${x.firstTurn} > ${x.becomes}, ${x.secondTurn}, ${x.helper}${x.rotation ? ` (seen ${x.firstTurnSeen} ${x.secondTurnSeen})` : ''}`).join(' | '));
-for (const p of ['QT', 'AP', 'EG', 'GA', 'XP', 'ET']) { const r = ROWS[p]; console.log(`  ${p}: level ${r.level}, ${r.helper}, ${r.notation}${r.rotation ? `  | seen: ${r.rotation} ${r.notationSeen} ${r.rotationBack}` : ''}`); }
+console.log('level 2:', PAIR_RULE_LEVEL2.map((x) => `${x.pair}: ${x.letter} ${x.firstTurn} > ${x.becomes}, ${x.secondTurn}, ${x.helper}${x.rotation ? ` (seen ${x.firstTurnSeen} ${x.secondTurnSeen})` : ''}`).join(' | '));
+for (const p of ['QT', 'AP', 'EG', 'GA', 'XP', 'ET', 'TV', 'HT']) { const r = ROWS[p]; console.log(`  ${p}: level ${r.level}, ${r.helper}, ${r.notation}${r.rotation ? `  | seen: ${r.rotation} ${r.notationSeen} ${r.rotationBack}` : ''}`); }
 
 if (process.argv.includes('--write') && !fails.length) {
   const lines = (xs) => xs.map((x) => JSON.stringify(x)).join(',\n');
-  writeFileSync(new URL('../data/pair-rule.js', import.meta.url), `// BEGIN GENERATED\n// GENERATED by log/2026-11-18-pair-rule.mjs --write. Do not edit by hand.\n// The four-helper picking rule (docs/four-helper-picking-rule.md, prefer-B variant): for each of the 378 ordered corner pairs the level, the\n// helper (B D F K), the pre-turns, the helper's own setup and the commutator, as held and as seen after the helper's rotation (F: z, K: y').\n// A pair and its reverse share the setup. Exceptions (rule setup 4+ moves) carry the shortest buffer-still commutator in \`best\`;\n// \`bufferMove\` is a commutator that may move the buffer, only when it is 2+ moves shorter.\nexport const PAIR_RULE_STATS = ${JSON.stringify(PAIR_RULE_STATS)};\nexport const PAIR_RULE_TURNS = ${JSON.stringify(PAIR_RULE_TURNS)};\nexport const PAIR_RULE_LEVEL2 = ${JSON.stringify(PAIR_RULE_LEVEL2)};\nexport const pairRule = [\n${lines(rows)}\n];\n// END GENERATED\n`);
+  writeFileSync(new URL('../data/pair-rule.js', import.meta.url), `// BEGIN GENERATED\n// GENERATED by log/2026-11-18-pair-rule.mjs --write. Do not edit by hand.\n// The picking rule with all seven helpers (2026-12-12: the shortest commutator per pair): for each of the 378 ordered corner pairs the level, the\n// helper (B D F K Q P V), the pre-turns, the helper's own setup and the commutator, as held and as seen after the helper's rotation (F: z, K: y').\n// A pair and its reverse share the setup. Exceptions (rule setup 4+ moves) carry the shortest buffer-still commutator in \`best\`;\n// \`bufferMove\` is a commutator that may move the buffer, only when it is 2+ moves shorter.\nexport const PAIR_RULE_STATS = ${JSON.stringify(PAIR_RULE_STATS)};\nexport const PAIR_RULE_TURNS = ${JSON.stringify(PAIR_RULE_TURNS)};\nexport const PAIR_RULE_LEVEL2 = ${JSON.stringify(PAIR_RULE_LEVEL2)};\nexport const pairRule = [\n${lines(rows)}\n];\n// END GENERATED\n`);
   console.log('wrote data/pair-rule.js'); }
 console.log(fails.length ? `FAIL (${fails.length})\n${fails.slice(0, 15).join('\n')}` : 'ALL OK');

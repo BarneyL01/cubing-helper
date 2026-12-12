@@ -127,16 +127,15 @@
           <label><input type="radio" name="s-method" value="orozcoV" /> Orozco with helper V</label>
           <label><input type="radio" name="s-method" value="orozcoD" /> Orozco with helper D</label>
           <label><input type="radio" name="s-method" value="orozcoQ" /> Orozco with helper Q (x' y')</label>
-          <label><input type="radio" name="s-method" value="four" /> Four helpers (B, D, F, K; Q for pairs with Q or two of R S T)</label>
+          <label><input type="radio" name="s-method" value="four" /> Picking table (B, D, F, K, Q, P, V: shortest per pair)</label>
           <label><input type="radio" name="s-method" value="qu2" /> Two sets: helper Q + U2</label>
         </fieldset>
         <fieldset id="s-four" hidden>
-          <legend>Four helpers: corner pairs</legend>
+          <legend>Picking table: corner pairs</legend>
           <div class="th-count" role="group" aria-label="Kinds of pairs">
             <label><input type="checkbox" name="s-kind" value="0" /> Level 0</label>
             <label><input type="checkbox" name="s-kind" value="1" /> Level 1</label>
-            <label><input type="checkbox" name="s-kind" value="2" /> Level 2</label>
-            <label><input type="checkbox" name="s-kind" value="x" /> Exceptions (8)</label>
+            <label><input type="checkbox" name="s-kind" value="2" /> Level 2 (6 pairs of A, I, N)</label>
           </div>
           <label>Pairs <select id="s-four-pairs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
           <label>Twisted corners <select id="s-twist-mode">
@@ -256,7 +255,7 @@
     import { orozcoDPlan } from '../../js/orozco-d.js?v=1';
     import { orozcoQPlan } from '../../js/orozco-q.js?v=1';
     import { qU2Plan } from '../../js/q-u2-plan.js?v=1';
-    import { fourHelperPlan, fourHelperScramble, DEFAULT_FOUR } from '../../js/four-helper-drill.js?v=4';
+    import { fourHelperPlan, fourHelperScramble, DEFAULT_FOUR } from '../../js/four-helper-drill.js?v=5';
     import { drillScramble, drillScrambleLetters, possible, parityPossible, randomLetter, randomLetters, MAX_CORNERS, MAX_EDGES, MAX_CORNER_LETTERS, MAX_EDGE_LETTERS } from '../../js/bld-drill.js?v=5';
     import { letterPairs } from '../../data/letter-pairs.js?v=3';
     import { mountThreeStyleDrill } from '../../js/three-style-drill.js?v=5';
@@ -586,7 +585,7 @@
     function fourTable(id, plan) {
       const table = $(id);
       table.replaceChildren();
-      table.createCaption().textContent = 'Corners (four helpers)';
+      table.createCaption().textContent = 'Corners (picking table)';
       const head = table.createTHead().insertRow();
       ['#', 'Pair', 'Kind', 'Moves'].forEach((h) => head.appendChild(el('th', null, h)));
       const body = table.createTBody();
@@ -714,7 +713,7 @@
         });
         if (endNote) steps.push({ kind, letter: null, text: endNote });
       };
-      part('corners', orozco ? (isFour() ? 'Corners (four helpers)' : 'Corners (Orozco)') : 'Corners (Old Pochmann)', orozco ? 'C' : 'E', 'UFR', cTargets, null);
+      part('corners', orozco ? (isFour() ? 'Corners (picking table)' : 'Corners (Orozco)') : 'Corners (Old Pochmann)', orozco ? 'C' : 'E', 'UFR', cTargets, null);
       if (!orozco) steps[steps.length - cTargets.length - 1].text = steps[steps.length - cTargets.length - 1].text.replace('(UFR)', '(UBL)');
       const cOdd = cTargets.length % 2 === 1;
       steps.push({ kind: 'corners', letter: null, text: `Corners: ${cTargets.length} letters (${cTargets.map((t) => t.letter).join(' ') || 'none'}).${cOdd ? (orozco ? ' Odd: Ra-perm at the end.' : ' Odd: parity.') : ''} Now the edges.` });
@@ -823,7 +822,7 @@
       $('s-corner-from').textContent = isQU2()
         ? `Two sets: memo from C; each pair is helper Q (x' y' first, y x after) or the U2 family, whichever is shorter.${oz.parity ? ' Odd number: last letter the plain Orozco way, then the Ra-perm.' : ''}`
         : isFour()
-        ? `Four helpers: memo from C, each pair by the picking rule (Pair lookup).${oz.parity ? ' Odd number: last letter the plain Orozco way, then the Ra-perm.' : ''}`
+        ? `Picking table: memo from C, each pair with its shortest helper (Pair lookup).${oz.parity ? ' Odd number: last letter the plain Orozco way, then the Ra-perm.' : ''}`
         : orozco
         ? (saved.cornerMethod === 'orozcoP' ? `Orozco with helper P: memo from C; P, K, V are the helper.${oz.parity ? ' Odd number: last letter the plain Orozco way, then the Ra-perm.' : ''}` : saved.cornerMethod === 'orozcoV' ? `Orozco with helper V: memo from C; V, K, P are the helper.${oz.parity ? ' Odd number: last letter the plain Orozco way, then the Ra-perm.' : ''}` : saved.cornerMethod === 'orozcoD' ? `Orozco with helper D: memo from C; D, F, I are the helper.${oz.parity ? ' Odd number: last letter the plain Orozco way, then the Ra-perm.' : ''}` : saved.cornerMethod === 'orozcoQ' ? `Orozco with helper Q: memo from C; Q, B, N are the helper. Rotate x' y' before the first letter, do every letter as written (as you see the cube), rotate back y x at the end.${oz.parity ? ' Odd number: rotate back before the last letter, do it the plain Orozco way, then the Ra-perm.' : ''}` : `Orozco: memo from C (UFR); B, N, Q are the helper.${oz.parity ? ' Odd number: Ra-perm at the end.' : ''}`)
         : 'Old Pochmann: memo from E (UBL).';

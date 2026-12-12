@@ -37,7 +37,7 @@
         <tr><th>Cycle breaks</th><td>Rule known (A B D G H K O)</td><td>No hesitation at a closed cycle</td></tr>
         <tr><th>Parity</th><td>Once retraced a solve as parity by mistake</td><td>Read it from the edge count only, every time</td></tr>
         <tr><th>Edges</th><td>M2</td><td>Stay on M2 (Eka saves about 8 moves a solve, not worth changing yet)</td></tr>
-        <tr><th>Corners</th><td>Orozco; learning the helper rule (B, D, F, K, Q)</td><td>Levels 0 and 1 without looking up, then level 2</td></tr>
+        <tr><th>Corners</th><td>Orozco; learning the picking table (B, D, F, K, Q, P, V)</td><td>Levels 0 and 1 without looking up</td></tr>
         <tr><th>Memory</th><td>Letter-pair words written, not learnt</td><td>Words for the pairs you meet most</td></tr>
         <tr><th>Execution</th><td>Sighted solves</td><td>Whole solves eyes closed, with no DNF</td></tr>
       </tbody>
@@ -98,12 +98,12 @@
     </div>
     <p class="bld-note">Small solves has "Scramble: Whole cube" for a normal random scramble, and "Real-solve corners" for corners as they come in a real solve.</p>
 
-    <h2 class="section-heading" id="corners" data-short="Corners">4. Corners: the helper rule</h2>
+    <h2 class="section-heading" id="corners" data-short="Corners">4. Corners: the picking table</h2>
     <ul class="bld-list">
-      <li><strong>Level 0</strong> (a pair with B, D, F, K or Q): nothing new, just each helper's usual setup. Learn first.</li>
-      <li><strong>Level 1</strong> (E G H L O R S X, and two of R S T): one turn, then the other letter's setup.</li>
-      <li><strong>Level 2</strong> and the 8 exceptions last. Until then use the fallback on Which group?: two plain Orozco commutators.</li>
-      <li>Drill with Pair drill: Steps mode to learn, Decide mode to test the choices. Then Small solves with "Four helpers",
+      <li>Every pair uses its shortest commutator with one of B, D, F, K, Q, P, V (since 2026-12-12; the whole table is on Which group?).</li>
+      <li><strong>Level 0</strong> (a letter of the pair is the helper): each helper's usual setup. Learn first.</li>
+      <li><strong>Level 1</strong> (one turn into a helper's place), then the 6 level-2 pairs of A, I, N. No exceptions. Until then use the fallback on Which group?: two plain Orozco commutators.</li>
+      <li>Drill with Pair drill: Steps mode to learn, Decide mode to test the choices. Then Small solves with "Picking table",
         ticking only the levels you know.</li>
       <li>Move on when: you can say the helper and the turn for any level 0 and 1 pair without looking it up.</li>
     </ul>
@@ -113,7 +113,7 @@
       <a href="../practice/pair-drill.html">Pair drill</a>
       <a href="../practice/pair-drill.html?mode=decide">Pair drill › Decide</a>
       <a href="pair-lookup.html">Pair lookup</a>
-      <a href="../practice/blind-drills.html?mode=solve&amp;corners=four">Small solves › Four helpers</a>
+      <a href="../practice/blind-drills.html?mode=solve&amp;corners=four">Small solves › Picking table</a>
     </div>
 
     <h2 class="section-heading" id="memory" data-short="Memory">5. Memory: letter-pair words</h2>

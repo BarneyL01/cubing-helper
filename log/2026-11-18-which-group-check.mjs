@@ -35,11 +35,10 @@ for (const e of pairRule) {
   const rot = e.rotation;
   if (rot) e.turns.split(' ').filter(Boolean).forEach((t, i) => { const s = e.setupSeen.split(' ')[i]; if (SEEN_FACE[rot][t[0]] !== s[0]) fail(`${e.pair} turn ${t} seen as ${s}`); });
 }
-// worked example TV (QT until 2026-11-30, when pairs with Q moved to helper Q)
-const ex = pairRule.find((e) => e.pair === 'TV');
-if (ex.level !== 2 || ex.walked !== 'V' || ex.via !== 'X' || ex.otherNow !== 'L' || !FACE_CORNERS.D.includes('WOT') || FACE_CORNERS.B.includes('UGL') || !ex.turns.startsWith('D2') || ex.helper !== 'B') fail('worked example TV');
-const qt = pairRule.find((e) => e.pair === 'QT');
-if (qt.level !== 0 || qt.helper !== 'Q') fail('QT is helper Q, level 0');
-for (const e of pairRule) if ((e.pair.includes('Q') || (/[RST]/.test(e.first) && /[RST]/.test(e.second))) !== (e.helper === 'Q')) fail(`${e.pair}: helper Q exactly for pairs with Q and two of R S T`);
+// worked example AN (since 2026-12-12, all seven helpers): B takes A to H, D2 puts it in P's place; N's corner is on B, its new corner not on D
+const ex = pairRule.find((e) => e.pair === 'AN');
+const cornerOf = (l) => ['AER', 'BNQ', 'CJM', 'DFI', 'UGL', 'VKP', 'WOT', 'XHS'].find((c) => c.includes(l));
+if (ex.level !== 2 || ex.walked !== 'A' || ex.via !== 'H' || ex.turns !== 'B D2' || ex.helper !== 'P' || !FACE_CORNERS.B.includes('BNQ') || FACE_CORNERS.D.includes(cornerOf(walk('B', 'N'))) || ex.otherNow !== walk('B', 'N')) fail('worked example AN');
+for (const e of pairRule) if (e.setupMoves > 3 || e.exception) fail(`${e.pair}: setup of 4+ moves`);
 console.log(bad ? `${bad} problems` : 'ALL OK');
 process.exit(bad ? 1 : 0);
