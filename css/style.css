@@ -2664,3 +2664,7 @@ a.menu-sec[aria-current="page"],
 .wg-grid .wg-Q { background: #e5e7eb; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wg-grid .wg-B { background: #1e3a8a; } :root:not([data-theme="light"]) .wg-grid .wg-D { background: #14532d; } :root:not([data-theme="light"]) .wg-grid .wg-P { background: #713f12; } :root:not([data-theme="light"]) .wg-grid .wg-V { background: #831843; } :root:not([data-theme="light"]) .wg-grid .wg-F { background: #4c1d95; } :root:not([data-theme="light"]) .wg-grid .wg-K { background: #7c2d12; } :root:not([data-theme="light"]) .wg-grid .wg-Q { background: #374151; } }
 :root[data-theme="dark"] .wg-grid .wg-B { background: #1e3a8a; } :root[data-theme="dark"] .wg-grid .wg-D { background: #14532d; } :root[data-theme="dark"] .wg-grid .wg-P { background: #713f12; } :root[data-theme="dark"] .wg-grid .wg-V { background: #831843; } :root[data-theme="dark"] .wg-grid .wg-F { background: #4c1d95; } :root[data-theme="dark"] .wg-grid .wg-K { background: #7c2d12; } :root[data-theme="dark"] .wg-grid .wg-Q { background: #374151; }
+
+/* Cycle breaks page (2026-12-24) */
+.cb-net .bld-net, .cb-net svg { width: 100%; max-width: 320px; }
+.cb-break { border-left: 3px solid var(--accent, #2f6fed); padding-left: 10px; margin: 10px 0; }

@@ -1,7 +1,8 @@
 // The Pair lookup page (3x3/bld/pair-lookup.html): pick two corner letters, get the one commutator to use: the shortest
 // with any of the seven helpers B D F K Q P V (data/pair-rule.js, 2026-12-12). F, K and Q pairs are shown as seen after the rotation.
-import { RULE, LETTERS, sameCorner, use, el, st, alg, mainLine, groupRow, ruleSteps, ruleFacts, baseNameOf, HELPER_PAGE, helperName } from './which-group.js?v=6';
-import { PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=4';
+import { RULE, LETTERS, sameCorner, use, el, st, alg, mainLine, groupRow, ruleSteps, ruleFacts, baseNameOf, HELPER_PAGE, helperName } from './which-group.js?v=7';
+import { PAIR_RULE_LEVEL2, PAIR_RULE_NO_V } from '../data/pair-rule.js?v=5';
+const NO_V = Object.fromEntries(PAIR_RULE_NO_V.map((r) => [r.pair, r]));
 
 const KEY = 'cubing-helper:pair-lookup';
 // show the pictures straight away (the pair row builds them when it opens)
@@ -46,6 +47,16 @@ export function mountPairLookup(slot) {
     box.append(ruleSteps(RULE[e.pair]));
     box.append(openRows(groupRow(RULE[e.pair], { id: false })));
     out.append(box);
+    const nv = NO_V[e.pair];
+    if (nv) {
+      const vb = el('div', 'wr-result');
+      const d = nv.count - e.count;
+      vb.append(el('p', 'pl-tag', `<strong>Without helper V:</strong> helper ${nv.helper}, level ${nv.level}${nv.rotation ? `, rotate ${st(nv.rotation)}` : ''}, ${nv.count} moves (${d > 0 ? `${d} more than V` : d < 0 ? `${-d} fewer than V, with ${nv.level === 2 ? 'two turns' : 'its setup'}` : 'same as V'}).`));
+      vb.append(el('p', 'wr-alg', mainLine(nv)));
+      vb.append(ruleSteps(nv));
+      vb.append(groupRow(nv, { id: false }));
+      out.append(vb);
+    }
     out.append(el('p', 'bld-note', `Setups for helper ${e.helper}: <a href="${HELPER_PAGE[e.helper]}">${helperName(e.helper)} page</a>. Every pair at a glance: <a href="which-group.html#grid">the whole table</a>.`));
   };
   a.addEventListener('change', show); b.addEventListener('change', show);

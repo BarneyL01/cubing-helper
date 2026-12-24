@@ -2,7 +2,7 @@
 // helpers B D F K Q P V (2026-12-12, owner: every pair takes its shortest commutator; level 0 / 1 / 2 = turns before the setup). Everything shown comes from data/pair-rule.js, generated and checked by
 // log/2026-11-18-pair-rule.mjs (spec: docs/four-helper-picking-rule.md). F and K pairs are shown as seen after the
 // rotation (z / y'): rotate, do the turns, the setup and the base as seen, rotate back; the as-held form is secondary.
-import { pairRule, PAIR_RULE_STATS, PAIR_RULE_TURNS, PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=4';
+import { pairRule, PAIR_RULE_STATS, PAIR_RULE_TURNS, PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=5';
 import { makeCube } from './sticker-cube.js?v=4';
 import { pairRow } from './three-style-page.js?v=19';
 import { colourCore } from './three-style-families.js?v=12';

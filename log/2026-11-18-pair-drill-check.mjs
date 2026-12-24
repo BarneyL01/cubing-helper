@@ -5,8 +5,8 @@
 // answer shown cycles buffer -> first -> second as a pure corner 3-cycle. Every filter combination gives a pool the
 // page can show (non-empty, or an empty pool that pickPair answers with null).
 import { permOf, spotOf, letterAt, expandBrackets } from './three-style-lib.mjs';
-import { pairRule } from '../data/pair-rule.js';
-import { stepsFor, turnsSeen, rowSetupSeen, answerOf, poolFor, pickPair, STEP_COUNT, rowOf } from '../js/pair-drill.js';
+import { pairRule, PAIR_RULE_NO_V } from '../data/pair-rule.js';
+import { stepsFor, turnsSeen, rowSetupSeen, answerOf, poolFor, pickPair, STEP_COUNT, rowOf, tableRows, HARD_LETTERS } from '../js/pair-drill.js';
 
 const fails = [];
 const check = (name, ok) => { if (!ok) fails.push(name); };
@@ -20,11 +20,12 @@ const unseen = (row, seen) => {
 };
 
 let rowsOk = 0, rotated = 0, cancelled = 0;
-for (const row of pairRule) {
+// 2026-12-24: the rows without helper V get the same checks (tableRows(true): 378 rows, 46 replaced)
+for (const row of [...pairRule, ...PAIR_RULE_NO_V]) {
   const p = row.pair;
   const steps = stepsFor(row);
   check(`${p}: ${STEP_COUNT} steps`, steps.length === STEP_COUNT && steps.every((s) => s.title && s.lines.length));
-  check(`${p}: rowOf`, rowOf(p).pair === p);
+  check(`${p}: rowOf`, rowOf(p).pair === p && rowOf(p, true).pair === p && rowOf(p, true).helper !== 'V');
 
   // turns (held) take walked into the helper's place and other to otherNow
   const turns = row.turns || '';
@@ -75,7 +76,11 @@ for (const row of pairRule) {
   check(`${p}: exception note`, !row.exception || all.includes('Exception'));
   rowsOk++;
 }
-check('378 rows', pairRule.length === 378 && rowsOk === 378);
+check('378 + 46 rows', pairRule.length === 378 && PAIR_RULE_NO_V.length === 46 && rowsOk === 424);
+check('no V in the table without V', tableRows(true).every((r) => r.helper !== 'V') && tableRows(true).length === 378);
+const hard = poolFor({ levels: [0, 1, 2], helpers: ['B', 'D', 'P', 'V', 'F', 'K', 'Q'], letters: HARD_LETTERS });
+check(`hard-letter pool: every pair has A I N U or V (${hard.length})`, hard.length > 0 && hard.every((r) => /[AINUV]/.test(r.pair)) && hard.length === pairRule.filter((r) => /[AINUV]/.test(r.pair)).length);
+console.log(`hard-letter pool ${hard.length} pairs`);
 check('no exceptions (since 2026-12-12)', pairRule.filter((r) => r.exception).length === 0);
 check('no cancelled setups (rowSetupSeen null)', cancelled === 0);
 

@@ -101,7 +101,7 @@ function optionsFor(p, maxT) { const out = []; const walks = [[]];
     if (!moved || a !== h) continue; if (cornerOf(through(w, p[0] === x ? p[1] : p[0])) === cornerOf(h)) continue;
     const o = build(p, x, w, h); if (!o) continue; o.count = movesOf(o.notation).split(' ').length; out.push(o); }
   return out; }
-function rule(p) { for (const maxT of [1, 2]) { const os = optionsFor(p, maxT); if (os.length) return os.reduce((a, b) => (lessKey(b, a) ? b : a)); } throw new Error('no option for ' + p); }
+function rule(p, excl = '') { for (const maxT of [1, 2]) { const os = optionsFor(p, maxT).filter((o) => !excl.includes(o.h)); if (os.length) return os.reduce((a, b) => (lessKey(b, a) ? b : a)); } throw new Error('no option for ' + p); }
 function ruleOld(p) { if (p.includes('Q')) return build(p, 'Q', [], 'Q');
   if (RST.includes(p[0]) && RST.includes(p[1])) return [...p].map((x) => { const t = ['B', "B'", 'B2'].find((u) => mm[u][x] === 'Q'); return build(p, x, [t], 'Q'); }).filter(Boolean).reduce((a, b) => (b.n < a.n ? b : a));
   const hl = [...p].filter((l) => HS.includes(l));
@@ -178,6 +178,12 @@ for (const p of PAIRS) { if (p[0] > p[1]) continue; const rp = p[1] + p[0];
   const o = rule(p), o2 = rule(rp); if (o2.setup === o.setup) sameAsPerPair++; if (o2.n !== o.n) lenDiffers++;
   const [a, ao] = lessKey(o2, o) ? [rp, o2] : [p, o]; const b = a === p ? rp : p; if (a === p) firstLetterWins++;
   ROWS[a] = ruleRow(a, ao); ROWS[b] = reverseOf(ROWS[a], b); }
+// 2026-12-24 (owner has not learned helper V): for the pairs the table does with V, the shortest without helper V, same rules
+const NOV = {};
+for (const p of PAIRS) { if (p[0] > p[1] || ROWS[p].helper !== 'V') continue; const rp = p[1] + p[0];
+  const o = rule(p, 'V'), o2 = rule(rp, 'V'); const [a, ao] = lessKey(o2, o) ? [rp, o2] : [p, o]; const b = a === p ? rp : p;
+  NOV[a] = ruleRow(a, ao); NOV[b] = reverseOf(NOV[a], b); }
+for (const r of Object.values(NOV)) { check(`${r.pair} without V: 3-cycle, not V`, cycOf(r.notation) === r.pair && r.helper !== 'V'); r.exception = false; r.vCount = ROWS[r.pair].count; }
 for (const p of PAIRS) { const r = ROWS[p], q = ROWS[p[1] + p[0]]; check(`${p} and its reverse share the setup`, r.setup === q.setup && swapHalves(r.core) === q.core && r.helper === q.helper && r.level === q.level); }
 // exceptions
 const exceptionPairs = [];
@@ -235,6 +241,7 @@ const solve = (scr, table, tally) => { const bp = bldPlan(scr); const p = plan(b
   return applyAlg(bp.state, all_).every((s) => s.home === key(s)); };
 const tables = { 'rule': Object.fromEntries(rows.map((r) => [r.pair, r.moves])),
   'rule, best for exceptions': Object.fromEntries(rows.map((r) => [r.pair, r.exception ? r.best.moves : r.moves])),
+  'rule, without helper V': Object.fromEntries(rows.map((r) => [r.pair, (NOV[r.pair] || r).moves])),
   'rule, bufferMove where present': Object.fromEntries(rows.map((r) => [r.pair, r.bufferMove ? r.bufferMove.moves : r.moves])) };
 const solveResults = {};
 for (const [name, table] of Object.entries(tables)) { seed = 77; const tally = { used: 0, pairs: 0 }; let ok = 0; for (let i = 0; i < NSOLVES; i++) if (solve(randomScramble(25, rnd), table, tally)) ok++;
@@ -249,12 +256,13 @@ console.log('exceptions vs the spec list:', 'not exceptions here:', excMissing.j
 console.log('exceptions:'); for (const e of PAIR_RULE_STATS.exceptions) console.log(`  ${e.pair}: rule ${e.ruleSetup} (${ROWS[e.pair].count} moves) -> best ${e.best} (${e.bestCount} moves, helper ${e.bestHelper})`);
 console.log(`bufferMove lines: ${PAIR_RULE_STATS.bufferMoveLines} (asymmetric pair/reverse: ${bmAsym}); with L/B setups ${rows.filter((r) => r.bufferMove && /[LB]/.test(r.bufferMove.setup)).length}; setup moves the buffer ${rows.filter((r) => r.bufferMove && r.bufferMove.bufferMoves).length}`);
 console.log('whole solves:', JSON.stringify(solveResults));
+console.log('without V:', Object.values(NOV).filter((r) => r.pair[0] < r.pair[1]).map((r) => `${r.pair} ${r.helper}${r.level} ${r.count} (V ${r.vCount})`).join(', '));
 console.log('level 1 turns:', PAIR_RULE_TURNS.helpers.map((h) => `${h.helper} (${h.face}${h.rotation ? `, seen ${h.faceSeen}` : ''}): ` + h.letters.map((x) => `${x.letter} ${x.turn}${x.turnSeen !== x.turn ? '=' + x.turnSeen : ''}${x.usedByRule ? '*' : ''}`).join(', ')).join(' | '));
 console.log('level 2:', PAIR_RULE_LEVEL2.map((x) => `${x.pair}: ${x.letter} ${x.firstTurn} > ${x.becomes}, ${x.secondTurn}, ${x.helper}${x.rotation ? ` (seen ${x.firstTurnSeen} ${x.secondTurnSeen})` : ''}`).join(' | '));
 for (const p of ['QT', 'AP', 'EG', 'GA', 'XP', 'ET', 'TV', 'HT']) { const r = ROWS[p]; console.log(`  ${p}: level ${r.level}, ${r.helper}, ${r.notation}${r.rotation ? `  | seen: ${r.rotation} ${r.notationSeen} ${r.rotationBack}` : ''}`); }
 
 if (process.argv.includes('--write') && !fails.length) {
   const lines = (xs) => xs.map((x) => JSON.stringify(x)).join(',\n');
-  writeFileSync(new URL('../data/pair-rule.js', import.meta.url), `// BEGIN GENERATED\n// GENERATED by log/2026-11-18-pair-rule.mjs --write. Do not edit by hand.\n// The picking rule with all seven helpers (2026-12-12: the shortest commutator per pair): for each of the 378 ordered corner pairs the level, the\n// helper (B D F K Q P V), the pre-turns, the helper's own setup and the commutator, as held and as seen after the helper's rotation (F: z, K: y').\n// A pair and its reverse share the setup. Exceptions (rule setup 4+ moves) carry the shortest buffer-still commutator in \`best\`;\n// \`bufferMove\` is a commutator that may move the buffer, only when it is 2+ moves shorter.\nexport const PAIR_RULE_STATS = ${JSON.stringify(PAIR_RULE_STATS)};\nexport const PAIR_RULE_TURNS = ${JSON.stringify(PAIR_RULE_TURNS)};\nexport const PAIR_RULE_LEVEL2 = ${JSON.stringify(PAIR_RULE_LEVEL2)};\nexport const pairRule = [\n${lines(rows)}\n];\n// END GENERATED\n`);
+  writeFileSync(new URL('../data/pair-rule.js', import.meta.url), `// BEGIN GENERATED\n// GENERATED by log/2026-11-18-pair-rule.mjs --write. Do not edit by hand.\n// The picking rule with all seven helpers (2026-12-12: the shortest commutator per pair): for each of the 378 ordered corner pairs the level, the\n// helper (B D F K Q P V), the pre-turns, the helper's own setup and the commutator, as held and as seen after the helper's rotation (F: z, K: y').\n// A pair and its reverse share the setup. Exceptions (rule setup 4+ moves) carry the shortest buffer-still commutator in \`best\`;\n// \`bufferMove\` is a commutator that may move the buffer, only when it is 2+ moves shorter.\nexport const PAIR_RULE_STATS = ${JSON.stringify(PAIR_RULE_STATS)};\nexport const PAIR_RULE_TURNS = ${JSON.stringify(PAIR_RULE_TURNS)};\nexport const PAIR_RULE_LEVEL2 = ${JSON.stringify(PAIR_RULE_LEVEL2)};\n// For the pairs done with helper V: the shortest commutator without helper V (vCount = the helper V commutator's moves).\nexport const PAIR_RULE_NO_V = [\n${lines(Object.values(NOV).sort((a, b) => a.pair.localeCompare(b.pair)))}\n];\nexport const pairRule = [\n${lines(rows)}\n];\n// END GENERATED\n`);
   console.log('wrote data/pair-rule.js'); }
 console.log(fails.length ? `FAIL (${fails.length})\n${fails.slice(0, 15).join('\n')}` : 'ALL OK');

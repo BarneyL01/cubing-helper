@@ -1,18 +1,24 @@
 // Pair drill: one random corner pair, its commutator from the picking table (seven helpers, shortest per pair, 2026-12-12) revealed one step at a time.
 // The step-building functions below have no DOM code, so log/2026-11-18-pair-drill-check.mjs can import them in Node.
 // Data: data/pair-rule.js (from log/2026-11-18-pair-rule.mjs).
-import { pairRule, PAIR_RULE_TURNS, PAIR_RULE_LEVEL2 } from '../data/pair-rule.js?v=4';
+import { pairRule, PAIR_RULE_NO_V } from '../data/pair-rule.js?v=5';
 
 export const STORE = 'cubing-helper:pair-drill';
 export const STEP_COUNT = 5;
 export const HELPERS = ['B', 'D', 'P', 'V', 'F', 'K', 'Q']; // Q since 2026-11-30, P and V since 2026-12-12
 export const DEFAULT_FILTERS = { levels: [1, 2], helpers: [...HELPERS], exceptionsOnly: false };
 
-export const rowOf = (pair) => pairRule.find((r) => r.pair === pair) || null;
+// noV (2026-12-24, owner has not learned helper V): pairs done with helper V use the shortest commutator without it
+const NO_V = Object.fromEntries(PAIR_RULE_NO_V.map((r) => [r.pair, r]));
+export const tableRows = (noV = false) => (noV ? pairRule.map((r) => NO_V[r.pair] || r) : pairRule);
+export const rowOf = (pair, noV = false) => tableRows(noV).find((r) => r.pair === pair) || null;
+export const HARD_LETTERS = ['A', 'I', 'N', 'U', 'V'];
 
 // Rows that pass the filters (uniform random pick from this list; every pair is equally likely).
+// f.letters: only pairs with one of these letters (empty or missing = every pair)
 export function poolFor(f) {
-  return pairRule.filter((r) => f.levels.includes(r.level) && f.helpers.includes(r.helper) && (!f.exceptionsOnly || r.exception));
+  return tableRows(f.noV).filter((r) => f.levels.includes(r.level) && f.helpers.includes(r.helper) && (!f.exceptionsOnly || r.exception)
+    && (!f.letters || !f.letters.length || f.letters.some((l) => r.pair.includes(l))));
 }
 
 // A random pair from the pool, not the one just shown (unless it is the only one). rnd() is Math.random by default.
@@ -26,13 +32,9 @@ export function pickPair(pool, current, rnd = Math.random) {
 // { first, second } (second only on level 2), or null on level 0.
 export function turnsSeen(row) {
   if (row.level === 0) return null;
-  if (row.level === 2) {
-    const l2 = PAIR_RULE_LEVEL2.find((x) => x.pair === row.pair);
-    return l2 ? { first: l2.firstTurnSeen, second: l2.secondTurnSeen } : null;
-  }
-  const h = PAIR_RULE_TURNS.helpers.find((x) => x.helper === row.helper);
-  const l = h && h.letters.find((x) => x.letter === row.walked);
-  return l ? { first: l.turnSeen, second: null } : null;
+  const k = row.turns.split(' ').filter(Boolean).length; // setupSeen = the turns (as seen) + the helper's own setup, never cancelled
+  const t = row.setupSeen.split(' ');
+  return { first: t[0], second: k === 2 ? t[1] : null };
 }
 
 // The helper's usual setup for the letter where the other one is now, seen after the rotation:
@@ -208,6 +210,8 @@ export async function mountPairDrill(root) {
   try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { /* private mode */ }
   const st = {
     pair: rowOf(saved.pair) ? saved.pair : null,
+    letters: Array.isArray(saved.letters) ? saved.letters.filter((x) => HARD_LETTERS.includes(x)) : [],
+    noV: saved.noV === true,
     shown: Number.isInteger(saved.shown) ? Math.max(0, Math.min(STEP_COUNT, saved.shown)) : 0,
     levels: Array.isArray(saved.levels) ? saved.levels.filter((x) => [0, 1, 2].includes(x)) : [...DEFAULT_FILTERS.levels],
     // saved before helper Q joined the rule: all four ticked -> all five
@@ -219,11 +223,15 @@ export async function mountPairDrill(root) {
   const wantedMode = new URLSearchParams(location.search).get('mode');
   if (['decide', 'steps', 'inv'].includes(wantedMode)) st.mode = wantedMode;
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch { /* private mode */ } };
-  const filters = () => ({ levels: st.levels, helpers: st.helpers, exceptionsOnly: st.exceptionsOnly });
+  { const q = new URLSearchParams(location.search);
+    if (q.get('letters') !== null) { st.letters = [...q.get('letters').toUpperCase()].filter((x) => HARD_LETTERS.includes(x)); if (st.letters.length) st.levels = [0, 1, 2]; }
+    if (q.get('nov') !== null) st.noV = q.get('nov') === '1'; }
+  const filters = () => ({ levels: st.levels, helpers: st.helpers, exceptionsOnly: st.exceptionsOnly, letters: st.letters, noV: st.noV });
+  const rowOf_ = (p) => rowOf(p, st.noV);
 
   // a link ?pair=QT opens that pair
   const wanted = (new URLSearchParams(location.search).get('pair') || '').toUpperCase();
-  if (rowOf(wanted) && wanted !== st.pair) { st.pair = wanted; st.shown = 0; }
+  if (rowOf_(wanted) && wanted !== st.pair) { st.pair = wanted; st.shown = 0; }
 
   function commutator(a, held) {
     const n = el('code');
@@ -249,7 +257,7 @@ export async function mountPairDrill(root) {
   }
 
   function render() {
-    const row = st.pair && rowOf(st.pair);
+    const row = st.pair && rowOf_(st.pair);
     const stage = $('pd-stage');
     stage.replaceChildren();
     const n = poolFor(filters()).length;
@@ -379,7 +387,7 @@ export async function mountPairDrill(root) {
     ds.row = r; ds.picks = [];
     renderDecide();
   }
-  if (rowOf(wanted)) ds.row = rowOf(wanted);
+  if (rowOf_(wanted)) ds.row = rowOf_(wanted);
   $('pd-dnext').addEventListener('click', decideNext);
 
   let invMounted = false;
@@ -404,7 +412,18 @@ export async function mountPairDrill(root) {
   levelBoxes.forEach((b) => { b.checked = st.levels.includes(Number(b.value)); });
   helperBoxes.forEach((b) => { b.checked = st.helpers.includes(b.value); });
   $('pd-exceptions').checked = st.exceptionsOnly;
+  const letterBoxes = [...root.querySelectorAll('input[name="pd-letter"]')];
+  letterBoxes.forEach((b) => { b.checked = st.letters.includes(b.value); });
+  if ($('pd-nov')) $('pd-nov').checked = st.noV;
+  $('pd-hard')?.addEventListener('click', () => {
+    st.letters = [...HARD_LETTERS]; st.levels = [0, 1, 2]; st.helpers = [...HELPERS];
+    levelBoxes.forEach((b) => { b.checked = true; }); helperBoxes.forEach((b) => { b.checked = true; }); letterBoxes.forEach((b) => { b.checked = true; });
+    save(); if (st.mode === 'decide') decideNext(); else nextPair();
+  });
   $('pd-form').addEventListener('change', () => {
+    st.letters = letterBoxes.filter((b) => b.checked).map((b) => b.value);
+    if ($('pd-nov')) st.noV = $('pd-nov').checked;
+    if (ds.row) ds.row = rowOf_(ds.row.pair);
     st.levels = levelBoxes.filter((b) => b.checked).map((b) => Number(b.value));
     st.helpers = helperBoxes.filter((b) => b.checked).map((b) => b.value);
     st.exceptionsOnly = $('pd-exceptions').checked;

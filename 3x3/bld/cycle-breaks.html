@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cycle breaks — Cubing Helper</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../../css/style.css?v=45" />
+  <link rel="stylesheet" href="../../css/drills.css?v=10" />
+  <script type="module" src="../../js/site-chrome.js?v=33"></script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../../index.html">Cubing Helper</a>
+  </header>
+
+  <main>
+    <h1>Cycle breaks</h1>
+    <p class="subtitle">What to do in the memo when the trace comes back to the buffer's piece before every piece is done.</p>
+    <div class="source-note">
+      <p>
+        The rule every memo on this site uses (Blind memo, Blind drills, Trace check's right answers). The worked example is made
+        from the scramble by the site's own memo code. Checked on 3,000 scrambles (9,136 breaks) by
+        <code>log/2026-12-24-cycle-breaks-check.mjs</code>: each break letter is the first piece in the order below that is neither
+        solved nor traced, and each new cycle ends on that piece.
+      </p>
+    </div>
+
+    <h2 class="section-heading" id="rule" data-short="What to do">What to do</h2>
+    <ol class="bld-list">
+      <li><strong>Notice it.</strong> The next sticker is one of the buffer's own letters (corners: C, J or M; edges: U or K).
+        The cycle is closed. <strong>Don't write that letter.</strong></li>
+      <li><strong>Pick a new piece.</strong> Go down the order below. Skip pieces that are solved and pieces you have already
+        traced. The first one left is the break piece. A piece that is in its place but turned (twisted corner, flipped edge) is
+        <em>not</em> solved: break into it.</li>
+      <li><strong>Write its first letter</strong> (the letter in the order list). This is the break letter.</li>
+      <li><strong>Trace on</strong> from that letter as usual: look at the sticker on the break letter's spot, write where it
+        belongs, and so on.</li>
+      <li><strong>Close the new cycle:</strong> when the trace comes back to the break piece, write that letter too (often
+        another letter of the same piece, not the one you started on). Then, if pieces are still not done, break again.</li>
+    </ol>
+    <p class="bld-note">Short form: <strong>buffer letter → don't write it → first unsolved, untraced piece in A B D G H K O
+      (corners) or A B C D F G H J N O S (edges) → write it → trace → write the letter you come back on.</strong></p>
+
+    <h2 class="section-heading" id="order" data-short="Order">The break order</h2>
+    <p>Pieces by their first letter. The buffer's own piece is never in the list. For edges the buffer is the M2 buffer (the U, K
+      piece).</p>
+    <div id="cb-order"></div>
+    <p class="bld-note">The helper corners (B, D, K) are often solved before you start, so you usually skip them. That is
+      normal: the order is the same on every solve.</p>
+
+    <h2 class="section-heading" id="example" data-short="Example">Worked example</h2>
+    <p>Each break shows the check down the order, the letter written, and the new cycle. "New example" makes another scramble with
+      breaks in both the corners and the edges.</p>
+    <div id="cb-example"></div>
+
+    <h2 class="section-heading" id="cost" data-short="Cost">Why a break costs letters</h2>
+    <ul class="bld-list">
+      <li>Without breaks, every piece that is not solved costs one letter.</li>
+      <li>Each break adds <strong>one</strong> letter: the break letter and the closing letter are both on the break piece, so
+        that piece is written twice.</li>
+      <li>So: <strong>letters = pieces not solved (buffer left out) + number of breaks.</strong> This is the count Trace check's
+        worksheet uses. It holds unless the buffer piece itself starts in its place but turned.</li>
+      <li>The extra letter changes odd and even. For edges that is the parity (an odd number of edge letters); count after the
+        breaks, not before.</li>
+    </ul>
+
+    <h2 class="section-heading" id="turned" data-short="Turned pieces">Pieces in place but turned</h2>
+    <ul class="bld-list">
+      <li><strong>As a cycle (what this site's memo does):</strong> break into it like any other piece. Its cycle is two letters:
+        its first letter, then the letter whose sticker now sits on that spot. Example: corner A (A E R) is in its place but
+        turned, and the sticker on A's spot is the one that belongs on E → write <strong>A E</strong>. Two letters, both on that
+        piece.</li>
+      <li><strong>As a twist at the end:</strong> leave it out of the trace and fix it after the commutators with a twist
+        algorithm (<a href="corner-twists.html">Twists &amp; parity</a>, and the helper pages' twist letters). Trace check lets you
+        list it as a twisted corner or flipped edge instead.</li>
+    </ul>
+
+    <h2 class="section-heading" id="buffer" data-short="Buffer solved">When the buffer piece starts in its place</h2>
+    <p>The trace stops before it starts: the buffer's piece is already home (solved or turned). Begin with a break straight
+      away, using the same order. If the buffer piece is turned, the breaks fix it as you go; nothing extra to do.</p>
+
+    <h2 class="section-heading" id="practise" data-short="Practise">Practise</h2>
+    <ul class="bld-list">
+      <li><a href="../practice/blind-drills.html?mode=cbreak">Blind drills › Cycle breaks</a>: corner scrambles stopped at each break; you say the letter.</li>
+      <li><a href="../practice/trace-check.html">Trace check</a>: type your whole trace; it names a wrong break.</li>
+      <li><a href="practice.html">Blind memo</a>: full memo with the break letters underlined.</li>
+    </ul>
+  </main>
+
+  <script type="module">
+    import { mountOrder, mountExample } from '../../js/cycle-breaks-page.js?v=1';
+    mountOrder(document.getElementById('cb-order'));
+    mountExample(document.getElementById('cb-example'));
+  </script>
+</body>
+</html>

@@ -322,6 +322,17 @@ built ahead of being asked for. As of 2026-10-03:
   #level2 the 6 pairs with worked example AN, exceptions section removed, simpler fallback); Pair lookup lost the I/N/V option, helper Q Option 2 and
   the buffer-move line (`js/buffer-moves.js` now unused); Pair drill helpers filter B D P V F K Q, exceptions filter hidden; Blind drills method
   "four" is labelled "Picking table". All four checkers updated. `log/2026-12-12-picking-table.md`. The text below describes the older rule.
+  **2026-12-24:** **Cycle breaks page** (`3x3/bld/cycle-breaks.html`, Blind section 7th page, Home quick link): the rule (don't write the
+  buffer letter; first unsolved, untraced piece in A B D G H K O / A B C D F G H J N O S; write its first letter; trace; close on that piece),
+  break-order tables, a worked example from the site's memo code with "New example" (`js/cycle-breaks-page.js`, `breakSteps`,
+  `cubing-helper:cycle-breaks`), letter count = unsolved + breaks, turned pieces, buffer in place; checked by
+  `log/2026-12-24-cycle-breaks-check.mjs` (3,000 scrambles). **Hard pairs in Pair drill:** letter filter A I N U V (`?letters=AINUV`,
+  "Hard pairs" button, Home quick link) and **Without helper V** (`?nov=1`; owner has not learned V): `PAIR_RULE_NO_V` in `data/pair-rule.js`
+  (46 rows: the shortest without V, two turns allowed only when needed; 8 pairs are shorter than V's), also shown on Pair lookup for V pairs.
+  **4x4 blind sketch** (`4x4/blind.html`, 4x4 section "Blind (sketch)"): piece types, corners carry over (every Orozco letter, twist and all
+  378 picking-table commutators keep wings and x-centres; Ra moves wings), parity per move (corner and wing parity independent; x-centre =
+  corner parity), wings never flipped in place; `log/2026-12-24-4bld-parity.mjs`. Wing/centre method waits on research:
+  `docs/4bld-research-brief.md` (for a web-enabled agent; answers go to `docs/4bld-research.md`).
   **Helper Q in the picking rule (2026-11-30, owner):** a pair with Q always uses helper Q (level 0); two of R S T use helper Q
   (level 1: a back-face turn puts one in Q's place, no setup). Q left the level-2 order (now A I U V W N P T). The other pairs where
   Q is shorter stay Option 2 on Pair lookup (`data/pair-q.js`, 52 pairs). Exceptions unchanged. Which group? has a **fallback**
