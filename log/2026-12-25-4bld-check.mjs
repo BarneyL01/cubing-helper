@@ -8,7 +8,7 @@
 // 4. 2,000 seeded random scrambles: memo -> execute (x-centres, wings, corners, parities) -> solved by colour.
 //   node log/2026-12-25-4bld-check.mjs        prints ALL OK
 import { solvedCube, applyAlg, faceOf, invertAlg } from '../js/cube-nxn.js';
-import { WING, XC, LETTERS, wingMoves, xcentreMoves, plan4, solvedByColour, expand, scrambled, wingMemo, xcentreMemo } from '../js/four-bld.js';
+import { WING, XC, LETTERS, wingMoves, xcentreMoves, plan4, solvedByColour, expand, scrambled, wingMemo, xcentreMemo, groupsOf } from '../js/four-bld.js';
 import { R2, U2, CORNER_EDGE_FIX } from '../data/four-bld.js';
 import { OROZCO_PARITY_RUF } from '../data/orozco-mnemonics.js';
 const fails = []; const ok = (n, c) => { if (!c) fails.push(n); };
@@ -70,6 +70,20 @@ for (const jperm of [false, true]) for (const a of LETTERS) for (const b of LETT
   console.log(`wing parity after one letter: only U and that letter swapped, ${good}/23`); }
 { const e = effect(`${OROZCO_PARITY_RUF} ${CORNER_EDGE_FIX}`); const corners = e.s.filter((x) => kindOf(x.p) === 'corner' && x.colour !== faceOf(x.n)).length;
   ok('Ra + edge fix: only corners move (wings home, x-centres by colour)', e.wingsMoved.length === 0 && e.wingOtherOff === 0 && e.s.filter((x) => kindOf(x.p) === 'xcentre' && x.colour !== faceOf(x.n)).length === 0 && corners > 0); }
+// the page's per-letter players (2026-12-25): start = the letter's moves undone; there the buffer's piece is in the letter's spot and
+// the letter's piece in the buffer, or (I, S, B, D) the letter's piece in its partner's spot and the partner's piece in the buffer;
+// the grouped moves equal the letter's moves
+{ let good = 0;
+  for (const [D, T] of [[R2, WING], [U2, XC]]) for (const r of D.rows) { if (r.buffer) continue;
+    const parts = r.whole ? (r.groups || groupsOf(r.whole)) : r.setup ? [r.setup, D.core, invertAlg(r.setup)] : [D.core];
+    const flat = parts.join(' ');
+    if (expand(flat) !== (r.whole ? expand(r.whole) : flat)) { fails.push(`player ${r.letter}: groups differ`); continue; }
+    const s = applyAlg(S0, invertAlg(flat)); const homePos = (l) => s.find((x) => key(x.p, x.n) === key(T[l].p, T[l].n)).home.split('|')[0];
+    const P = (l) => T[l].p.join();
+    const okStart = r.swap ? homePos(r.letter) === P(D.buffer) && homePos(r.swap) === P(r.letter) && homePos(D.buffer) === P(r.swap)
+      : homePos(r.letter) === P(D.buffer) && homePos(D.buffer) === P(r.letter);
+    if (okStart) good++; else fails.push(`player ${D.core} ${r.letter}: start`); }
+  console.log(`letter players: start as described ${good}/46`); }
 // whole solves
 let seed = 99; const rnd = () => ((seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 2147483648);
 const MOVES = ['R', 'L', 'U', 'D', 'F', 'B', 'Rw', 'Uw', 'Fw', '2R', '2U', '2F'].flatMap((m) => [m, m + "'", m + '2']);

@@ -12,7 +12,7 @@ import { createMoveRunner } from './move-runner.js?v=4';
 import * as D from '../data/four-by-four.js?v=5';
 
 // white top, green front (as the pictures on the page)
-const PALETTE = { U: '#ffffff', D: '#ffd500', F: '#009b48', B: '#0046ad', R: '#b71234', L: '#ff5800', X: '#6b7280' };
+const PALETTE = { U: '#ffffff', D: '#ffd500', F: '#009b48', B: '#0046ad', R: '#b71234', L: '#ff5800', X: '#6b7280', M: '#e11d74' };
 // data-palette="white-bottom" (Yau page): the same cube turned z2 in colour only: white bottom, yellow top, green front, orange right
 const PALETTES = { 'white-bottom': { ...PALETTE, U: PALETTE.D, D: PALETTE.U, R: PALETTE.L, L: PALETTE.R } };
 // piece groups by home position (doubled coordinates: -3, -1, 1, 3)
@@ -33,8 +33,10 @@ export const ONLY = {
   corners: (p) => p.filter((v) => Math.abs(v) === 3).length === 3,
 };
 const homeP = (s) => s.home.split('|')[0].split(',').map(Number);
+// also "at:x_y_z/x_y_z": only the pieces whose home is at those (doubled) positions (4x4 blind page, 2026-12-25)
+const atTest = (n) => { const set = new Set(n.slice(3).split('/').map((q) => q.split('_').join(','))); return (p) => set.has(p.join()); };
 export const greyExcept = (names) => {
-  const tests = names.split(',').map((n) => ONLY[n.trim()]).filter(Boolean);
+  const tests = names.split(',').map((n) => (n.trim().startsWith('at:') ? atTest(n.trim()) : ONLY[n.trim()])).filter(Boolean);
   return (st) => st.map((s) => (tests.some((t) => t(homeP(s))) ? s : { ...s, colour: 'X' }));
 };
 export const resolveAlg = (s) => String(s || '').replace(/\{(\w+)\}/g, (_, k) => D[k]).replace(/inv\(([^)]*)\)/g, (_, a) => invertAlg(a)).trim();
@@ -63,7 +65,10 @@ export function mountPlayers(root = document) {
     runner.set({
       parts: algs.map((a, i) => ({ name: (names[i] || names[0]).trim(), moves: resolveAlg(a) })),
       start: applyAlg(solvedCube(4), resolveAlg(host.dataset.before)),
-      shown: host.dataset.only ? (st) => toUnits(greyExcept(host.dataset.only)(st)) : toUnits,
+      // data-pink="at:x_y_z": those pieces drawn pink (4x4 blind page: the piece in the buffer, 2026-12-25)
+      shown: (st0) => { let st = host.dataset.only ? greyExcept(host.dataset.only)(st0) : st0;
+        if (host.dataset.pink) { const t = atTest(host.dataset.pink); st = st.map((x) => (t(homeP(x)) ? { ...x, colour: 'M' } : x)); }
+        return toUnits(st); },
       startText: host.dataset.start || '',
       doneText: host.dataset.done || '',
     });

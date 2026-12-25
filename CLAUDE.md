@@ -341,7 +341,13 @@ built ahead of being asked for. As of 2026-10-03:
   "Blind drills", Home quick link; `js/four-bld-drills.js`, state `cubing-helper:4bld-drills`, `?mode=letters|small|whole`): Letters (outlined
   sticker on a 4x4 net, wings / x-centres / both), Small solves (only wings or only x-centres, 2-12 letters, made by `smallSolve` = the
   letters done backwards, `cancel` merges turns), Whole memo (`randomScramble4`, memo of all three parts); checked by
-  `log/2026-12-25-4bld-drills-check.mjs` (2,000 small solves per kind, 500 whole memos). `nxn-player.js` ONLY has `wings` and `corners`.
+  `log/2026-12-25-4bld-drills-check.mjs` (2,000 small solves per kind, 500 whole memos). **Since 2026-12-25 (later):** every letter of both tables is
+  an opening row (`letterRows` in `js/four-bld-page.js`) with the moves in groups (`groupsOf` in `js/four-bld.js` writes out [A : B] / [A , B];
+  I and S have `groups` in the data) and a lazily mounted 3D player that starts at the letter's case: only the buffer's and the letter's
+  pieces (and the partner for I/S/B/D) in colour, the buffer's own piece pink (`data-pink`, `at:` positions in `data-only`, `nxn-player.js`);
+  start claims checked (46/46) in `log/2026-12-25-4bld-check.mjs`. Small-solve scrambles now use short pure 3-cycles
+  (`data/four-bld-comms.js` from `log/2026-12-25-4bld-comms.mjs --write`, 506 pairs per type, ~8.5 moves; scrambles 60 → 36 moves).
+  Drills Small solves / Whole memo have a Flat net / 3D cube switch (`st.pic`): two 4x4 cubes, one to turn and a fixed back view. `nxn-player.js` ONLY has `wings` and `corners`.
   **Helper Q in the picking rule (2026-11-30, owner):** a pair with Q always uses helper Q (level 0); two of R S T use helper Q
   (level 1: a back-face turn puts one in Q's place, no setup). Q left the level-2 order (now A I U V W N P T). The other pairs where
   Q is shorter stay Option 2 on Pair lookup (`data/pair-q.js`, 52 pairs). Exceptions unchanged. Which group? has a **fallback**

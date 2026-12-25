@@ -4,7 +4,7 @@
 import { solvedCube, applyAlg, changedStickers, keyOf, invertAlg } from './cube-nxn.js?v=1';
 import { cubeSvg } from './cube-nxn-draw.js?v=1';
 import * as D from '../data/four-by-four.js?v=5';
-import { mountPlayers } from './nxn-player.js?v=5';
+import { mountPlayers } from './nxn-player.js?v=8';
 import { MEMO } from '../data/four-by-four-memo.js?v=4';
 
 const resolve = (s) => s.replace(/\{(\w+)\}/g, (_, k) => D[k]).replace(/inv\(([^)]*)\)/g, (_, a) => invertAlg(a));

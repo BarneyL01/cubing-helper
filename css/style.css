@@ -2675,3 +2675,11 @@ a.menu-sec[aria-current="page"],
 .fb-net { width: 100%; height: auto; }
 .fb-nets figcaption { font-size: 0.9rem; }
 .fb-memo { font-family: ui-monospace, monospace; font-size: 1.05rem; word-spacing: 0.3em; }
+.fb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fb-two figure { margin: 0; text-align: center; }
+.fb-two figcaption { font-size: 0.85rem; }
+.fb-grp { font-family: ui-monospace, monospace; }
+.fb-dot { margin: 0 0.35em; color: var(--muted, #6b7280); }
+.fb-body { padding: 4px 0 8px; }
+.fb-two .cube-rot-stage { width: 100%; }
+.fb-two .fb-back .cube-rot-stage { pointer-events: none; touch-action: auto; }

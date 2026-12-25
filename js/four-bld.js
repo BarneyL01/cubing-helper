@@ -2,10 +2,11 @@
 // Orozco does, wings from U with r2, x-centres from A with U2) and the moves for every letter, from data/four-bld.js.
 // Used by the 4x4 blind page and checked by log/2026-12-25-4bld-check.mjs.
 import { solvedCube, applyAlg, invertAlg, faceOf } from './cube-nxn.js';
-import { WING_LETTERS, XCENTRE_LETTERS, R2, U2, CORNER_EDGE_FIX } from '../data/four-bld.js';
+import { WING_LETTERS, XCENTRE_LETTERS, R2, U2, CORNER_EDGE_FIX } from '../data/four-bld.js?v=2';
 import { CORNER_STICKERS, cornerMemoFrom } from './bld-memo.js';
 import { orozcoCornerPlan } from './orozco.js';
 import { OROZCO_PARITY_RUF } from '../data/orozco-mnemonics.js';
+import { COMMS4 } from '../data/four-bld-comms.js?v=1';
 
 const AXIS = { R: [0, 1], L: [0, -1], U: [1, 1], D: [1, -1], F: [2, 1], B: [2, -1] };
 const normalOf = (f) => { const n = [0, 0, 0]; const [a, s] = AXIS[f]; n[a] = s; return n; };
@@ -33,6 +34,23 @@ export function expand(alg) {
     throw new Error(`can't read ${body}`);
   });
   return s.replace(/\s+/g, ' ').trim();
+}
+
+// "[A : B]" / "[A , B]" as readable groups: U2 [2R : [2F 2U 2F' , U']] -> U2 | 2R | 2F 2U 2F' | U' | 2F 2U' 2F' | U | 2R'
+export function groupsOf(alg) {
+  const s = String(alg).trim(); const out = []; let i = 0, plain = [];
+  const flush = () => { if (plain.length) { out.push(plain.join(' ')); plain = []; } };
+  const toks = s.match(/\[|\]|[^\s[\]]+/g) || [];
+  // parse into a tree: items are move strings or { kind, a: items, b: items }
+  function parseSeq(stop) { const items = []; while (i < toks.length && toks[i] !== stop && toks[i] !== ':' && toks[i] !== ',') { if (toks[i] === '[') { i++; const a = parseSeq(); const sep = toks[i]; i++; const b = parseSeq(']'); i++; items.push({ kind: sep, a, b }); } else items.push(toks[i++]); } return items; }
+  const tree = parseSeq();
+  const flat = (items) => items.map((x) => (typeof x === 'string' ? x : flat(x.kind === ':' ? [...x.a, ...x.b, invertAlg(flat(x.a))] : [...x.a, ...x.b, invertAlg(flat(x.a)), invertAlg(flat(x.b))]))).join(' ');
+  function walk(items) { for (const x of items) { if (typeof x === 'string') { plain.push(x); continue; } flush();
+    const A = flat(x.a), B = flat(x.b);
+    if (x.kind === ':') { out.push(A); walk(x.b); flush(); out.push(invertAlg(A)); }
+    else { out.push(A); out.push(B); out.push(invertAlg(A)); out.push(invertAlg(B)); } } }
+  walk(tree); flush();
+  return out.filter(Boolean);
 }
 
 // ---- one letter's moves
@@ -144,8 +162,10 @@ export function smallSolve({ type = 'wings', n = 4, rnd = Math.random } = {}) {
   for (let tries = 0; tries < 200; tries++) {
     const ls = []; const p = pool.slice();
     while (ls.length < n) ls.push(p.splice(Math.floor(rnd() * p.length), 1)[0]);
-    const moves = ls.map((l, i) => (type === 'wings' ? wingMoves(l, i % 2 === 1) : xcentreMoves(l, i % 2 === 1)).moves);
-    if (n % 2 === 1) moves.push(type === 'wings' ? R2.parity : U2.parity);
+    // 2026-12-25: pairs as short pure 3-cycles (data/four-bld-comms.js); an odd last letter as its r2 / U2 moves + parity
+    const moves = [];
+    for (let i = 0; i + 1 < n; i += 2) moves.push(COMMS4[type][ls[i] + ls[i + 1]]);
+    if (n % 2 === 1) moves.push((type === 'wings' ? wingMoves(ls[n - 1], false) : xcentreMoves(ls[n - 1], false)).moves, type === 'wings' ? R2.parity : U2.parity);
     const scramble = cancel(invertAlg(moves.join(' ')));
     const state = scrambled(scramble);
     const memo = (type === 'wings' ? wingMemo(state) : xcentreMemo(state)).map((t) => t.letter);

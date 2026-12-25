@@ -1,9 +1,27 @@
 // 4x4 blind drills (4x4/blind-drills.html): Letters (which letter is the outlined sticker), Small solves (only wings or only
 // x-centres out of place), Whole memo (a full 4x4 scramble). Scrambles and answers come from js/four-bld.js and are checked by
 // log/2026-12-25-4bld-drills-check.mjs. State in localStorage cubing-helper:4bld-drills.
-import { WING_LETTERS, XCENTRE_LETTERS, R2, U2 } from '../data/four-bld.js?v=1';
-import { WING, XC, LETTERS, plan4, scrambled, smallSolve, randomScramble4 } from './four-bld.js?v=2';
-import { net4 } from './four-bld-page.js?v=2';
+import { WING_LETTERS, XCENTRE_LETTERS, R2, U2 } from '../data/four-bld.js?v=3';
+import { WING, XC, LETTERS, plan4, scrambled, smallSolve, randomScramble4 } from './four-bld.js?v=3';
+import { net4 } from './four-bld-page.js?v=4';
+import { rotatableCube } from './cube-rotatable.js?v=6';
+import { turnOf } from './nxn-player.js?v=8';
+const PAL = { U: '#ffffff', D: '#ffd500', F: '#009b48', B: '#0046ad', R: '#b71234', L: '#ff5800', X: '#6b7280' };
+const units = (state) => state.map((x) => ({ ...x, p: x.p.map((v) => v / 2) }));
+// 3D picture (2026-12-25, owner): two cubes side by side as on Trace check: one to turn (front, top, right to start) and a fixed
+// view from the back, bottom and left
+function twoCubes(state) {
+  const opts = { palette: PAL, size: 4, turnOf };
+  const main = rotatableCube(units(state), { ...opts, label: 'Scrambled 4x4, front, top and right; drag to turn it' });
+  const back = rotatableCube(units(state), { ...opts, label: 'The same 4x4 from the back: back, bottom and left' });
+  back.setView([-1, -1, -1]);
+  const fig = (cube, text) => { const f = document.createElement('figure'); f.append(cube.element.querySelector('.cube-rot-stage')); const c = document.createElement('figcaption'); c.textContent = text; f.append(c); return f; };
+  const wrap = document.createElement('div'); const two = document.createElement('div'); two.className = 'fb-two';
+  two.append(fig(main, 'Turn this one'), fig(back, 'Back, bottom, left'));
+  two.lastChild.classList.add('fb-back');
+  wrap.append(two, main.element.querySelector('.cube-rot-buttons'));
+  return wrap;
+}
 
 const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html !== undefined) n.innerHTML = html; return n; };
 const KEY = 'cubing-helper:4bld-drills';
@@ -14,7 +32,7 @@ const coloursOf = (state) => new Map(state.map((s) => [keyOf(s), s.colour]));
 const NAME = { wings: 'Wings', xcentres: 'X-centres' };
 
 export function mountDrills(root) {
-  let st = { mode: 'letters', letterType: 'both', letter: null, letterKind: 'wings', small: { type: 'wings', n: 4 }, smallCur: null, whole: null, shown: false };
+  let st = { pic: 'net', mode: 'letters', letterType: 'both', letter: null, letterKind: 'wings', small: { type: 'wings', n: 4 }, smallCur: null, whole: null, shown: false };
   try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* default */ }
   const q = new URLSearchParams(location.search).get('mode');
   if (['letters', 'small', 'whole'].includes(q)) st.mode = q;
@@ -31,6 +49,16 @@ export function mountDrills(root) {
   controls.append(show, next);
   const answer = el('div');
   root.append(modes, settings, stage, controls, answer);
+
+  // net or 3D for a scrambled state
+  function picture(state) {
+    const box = el('div');
+    const sw = el('div', 'pd-modes'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Picture');
+    for (const [v, t] of [['net', 'Flat net'], ['3d', '3D cube']]) { const b = btn(t); b.setAttribute('aria-pressed', String(st.pic === v)); b.addEventListener('click', () => { st.pic = v; save(); draw(); }); sw.append(b); }
+    box.append(sw);
+    if (st.pic === '3d') box.append(twoCubes(state)); else box.append(el('div', 'fb-nets', `<figure>${net4({ colours: coloursOf(state), aria: 'Scrambled 4x4' })}</figure>`));
+    return box;
+  }
 
   // ---- letters
   function newLetter() {
@@ -63,7 +91,8 @@ export function mountDrills(root) {
     const cur = st.smallCur;
     const state = scrambled(cur.scramble);
     stage.innerHTML = `<p class="drill-label">Scramble (white top, green front). Only ${cur.type === 'wings' ? 'wings' : 'x-centres'} are out of place: memo them, then solve.</p>
-      <p class="scramble-text"><code>${cur.scramble}</code></p><div class="fb-nets"><figure>${net4({ colours: coloursOf(state), aria: 'Scrambled 4x4' })}</figure></div>`;
+      <p class="scramble-text"><code>${cur.scramble}</code></p>`;
+    stage.append(picture(state));
     const p = plan4(cur.scramble);
     const list = cur.type === 'wings' ? p.wings : p.xc;
     const par = cur.type === 'wings' ? p.parity.wings : p.parity.xcentres;
@@ -78,7 +107,8 @@ export function mountDrills(root) {
     settings.innerHTML = '<p class="bld-note">Memo corners (from C), then wings (from U), then x-centres (from A). The cube is taken as it is (no choosing the best hold), so the x-centres have a few more letters than in a real solve.</p>';
     if (!st.whole) newWhole();
     const state = scrambled(st.whole);
-    stage.innerHTML = `<p class="scramble-text"><code>${st.whole}</code></p><div class="fb-nets"><figure>${net4({ colours: coloursOf(state), aria: 'Scrambled 4x4' })}</figure></div>`;
+    stage.innerHTML = `<p class="scramble-text"><code>${st.whole}</code></p>`;
+    stage.append(picture(state));
     const p = plan4(st.whole);
     const row = (t, list, par) => `<tr><th>${t}</th><td class="fb-memo">${grouped(list.map((x) => x.letter))}</td><td>${list.length}${par ? ' (odd)' : ''}</td></tr>`;
     answer.innerHTML = `<div class="table-wrap"><table class="bld-table"><thead><tr><th>Part</th><th>Memo</th><th>Letters</th></tr></thead><tbody>

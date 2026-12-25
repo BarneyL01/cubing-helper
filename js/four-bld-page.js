@@ -1,10 +1,10 @@
 // The 4x4 blind page (4x4/blind.html): letter nets, the U2 and r2 tables and a worked example, all from data/four-bld.js
 // and js/four-bld.js (checked by log/2026-12-25-4bld-check.mjs).
-import { WING_LETTERS, WING_LETTERS_OFFICIAL, XCENTRE_LETTERS, R2, U2, CORNER_EDGE_FIX } from '../data/four-bld.js?v=1';
-import { WING, XC, LETTERS, plan4, scrambled, expand, solvedByColour } from './four-bld.js?v=2';
-import { applyAlg, faceOf } from './cube-nxn.js?v=1';
+import { WING_LETTERS, WING_LETTERS_OFFICIAL, XCENTRE_LETTERS, R2, U2, CORNER_EDGE_FIX } from '../data/four-bld.js?v=2';
+import { WING, XC, LETTERS, plan4, scrambled, expand, solvedByColour, groupsOf } from './four-bld.js?v=3';
+import { applyAlg, faceOf, invertAlg } from './cube-nxn.js?v=1';
 import { OROZCO_PARITY_RUF } from '../data/orozco-mnemonics.js';
-import { mountPlayers } from './nxn-player.js?v=6';
+import { mountPlayers } from './nxn-player.js?v=8';
 
 const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html !== undefined) n.innerHTML = html; return n; };
 const st = (m) => (m ? `<span class="mv-setup">${m}</span>` : '');
@@ -48,24 +48,40 @@ export function mountLetters(slot) {
   slot.append(d);
 }
 
-export function mountXcTable(slot) {
-  const rows = U2.rows.map((r) => {
-    if (r.buffer) return `<tr><th>${r.letter}</th><td>${XCENTRE_LETTERS[r.letter]}</td><td colspan="2"><strong>buffer</strong></td></tr>`;
-    if (r.whole) return `<tr><th>${r.letter}</th><td>${XCENTRE_LETTERS[r.letter]}</td><td>${code(r.whole)} <span class="bld-muted">(whole, U2 inside)</span><br>2nd letter: do ${r.swap}'s instead</td><td class="bld-muted">${code(r.jperm)}</td></tr>`;
-    return `<tr><th>${r.letter}</th><td>${XCENTRE_LETTERS[r.letter]}</td><td>${r.setup ? st(r.setup) : '<strong>bare U2</strong> (helper)'}</td><td class="bld-muted">${r.jperm && r.jperm !== r.setup ? st(r.jperm) : r.jperm ? 'same' : ''}</td></tr>`;
-  }).join('');
-  slot.append(el('div', 'table-wrap', `<table class="bld-table"><thead><tr><th>Letter</th><th>Spot</th><th>Setup (then U2, then undo)</th><th>J Perm's</th></tr></thead><tbody>${rows}</tbody></table>`));
+// one opening row per letter: the moves (grouped) and a 3D player that starts from the letter's case
+const grp = (groups) => groups.map((g) => `<span class="fb-grp">${g}</span>`).join('<span class="fb-dot">·</span>');
+function letterRows(slot, kind) {
+  const isW = kind === 'wings';
+  const D = isW ? R2 : U2, T = isW ? WING : XC, NAMES = isW ? WING_LETTERS : XCENTRE_LETTERS, core = D.core;
+  const pos = (l) => T[l].p.join('_');
+  for (const r of D.rows) {
+    const d = el('details', 'ts-core fb-row');
+    const short = r.buffer ? '<strong>buffer</strong>' : r.whole ? 'own algorithm' : r.setup ? st(r.setup) : `<strong>bare ${core}</strong> (helper)`;
+    d.append(el('summary', null, `<span><strong class="fb-l">${r.letter}</strong> <span class="bld-muted">${NAMES[r.letter]}</span> · ${short}${r.swap ? ` <span class="bld-muted">(2nd: ${r.swap}'s)</span>` : ''}</span>`));
+    if (r.buffer) { d.append(el('p', 'bld-note', `${r.letter} is the buffer: it is never a target.`)); slot.append(d); continue; }
+    const groups = r.whole ? (r.groups || groupsOf(r.whole)) : null;
+    const parts = r.whole ? groups : r.setup ? [r.setup, core, invertAlg(r.setup)] : [core];
+    const names = r.whole ? groups : r.setup ? ['Setup', core, 'Undo the setup'] : [core];
+    const all = parts.join(' ');
+    const body = el('div', 'fb-body');
+    body.append(el('p', 'fb-alg', `<strong>Moves:</strong> ${grp(parts)}`));
+    if (r.whole) body.append(el('p', 'bld-note', `${isW ? '2R2' : 'U2'} is inside it. As the 2nd letter of a pair, do ${r.swap}'s algorithm instead.`));
+    if (!isW && r.jperm && r.jperm !== r.setup) body.append(el('p', 'bld-note', `J Perm's: ${r.whole ? code(r.jperm) : `${st(r.jperm)} then U2, undo`} (does the same).`));
+    if (isW && (r.note || r.m2)) body.append(el('p', 'bld-note', r.m2 ? 'Same setup as M2 on the 3x3.' : r.note));
+    const pl = el('div', 'nxn-player');
+    Object.assign(pl.dataset, { name: names.join('|'), alg: parts.join('|'), before: `inv(${all})`, only: `at:${pos(D.buffer)}/${pos(r.letter)}${r.swap ? `/${pos(r.swap)}` : ''}`, pink: `at:${pos(D.buffer)}`,
+      start: r.swap
+        ? `Pink: the buffer's own ${isW ? 'wing' : 'x-centre'}, now in ${r.letter}'s spot. ${r.letter}'s piece is in ${r.swap}'s spot and ${r.swap}'s piece is in the buffer: this algorithm moves ${r.swap}'s spot too, which is why ${r.letter} and ${r.swap} trade places as the 2nd letter.`
+        : `Pink: the buffer's own ${isW ? 'wing' : 'x-centre'}. It is in ${r.letter}'s spot, and ${r.letter}'s piece (in its colour) is in the buffer. Every other piece is grey.`,
+      done: `${r.letter}'s piece is home and the pink piece is back in the buffer${r.swap ? `, ${r.swap}'s too` : ''}. (Other pieces moved by ${core} come back with the next letter.)` });
+    body.append(pl);
+    d.append(body);
+    d.addEventListener('toggle', () => { if (d.open && !d.dataset.mounted) { d.dataset.mounted = '1'; mountPlayers(d); } });
+    slot.append(d);
+  }
 }
-
-export function mountWingTable(slot) {
-  const rows = R2.rows.map((r) => {
-    if (r.buffer) return `<tr><th>${r.letter}</th><td>${WING_LETTERS[r.letter]}</td><td colspan="2"><strong>buffer</strong></td></tr>`;
-    const how = r.whole ? `${code(r.whole)} <span class="bld-muted">(whole, 2R2 inside)</span><br>2nd letter: do ${r.swap}'s instead` : r.setup ? st(r.setup) : '<strong>bare 2R2</strong> (helper)';
-    const note = r.m2 ? 'same as M2' : r.note || '';
-    return `<tr><th>${r.letter}</th><td>${WING_LETTERS[r.letter]}</td><td>${how}</td><td class="bld-muted">${note}</td></tr>`;
-  }).join('');
-  slot.append(el('div', 'table-wrap', `<table class="bld-table"><thead><tr><th>Letter</th><th>Spot</th><th>Setup (then 2R2, then undo)</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table>`));
-}
+export const mountXcTable = (slot) => letterRows(slot, 'xcentres');
+export const mountWingTable = (slot) => letterRows(slot, 'wings');
 
 export function mountParity(slot) {
   slot.append(el('div', 'table-wrap', `<table class="bld-table"><thead><tr><th>Odd number of</th><th>Do</th><th>When</th></tr></thead><tbody>
@@ -123,6 +139,6 @@ export function mountAll(ids) {
   mountWingTable($(ids.wings));
   mountParity($(ids.parity));
   mountExample($(ids.example));
-  mountPlayers();
+  for (const host of document.querySelectorAll('.nxn-players')) mountPlayers(host);
 }
 export { expand, faceOf };
