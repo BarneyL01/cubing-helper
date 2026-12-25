@@ -1,7 +1,7 @@
 // The 4x4 blind page (4x4/blind.html): letter nets, the U2 and r2 tables and a worked example, all from data/four-bld.js
 // and js/four-bld.js (checked by log/2026-12-25-4bld-check.mjs).
 import { WING_LETTERS, WING_LETTERS_OFFICIAL, XCENTRE_LETTERS, R2, U2, CORNER_EDGE_FIX } from '../data/four-bld.js?v=1';
-import { WING, XC, LETTERS, plan4, scrambled, expand, solvedByColour } from './four-bld.js?v=1';
+import { WING, XC, LETTERS, plan4, scrambled, expand, solvedByColour } from './four-bld.js?v=2';
 import { applyAlg, faceOf } from './cube-nxn.js?v=1';
 import { OROZCO_PARITY_RUF } from '../data/orozco-mnemonics.js';
 import { mountPlayers } from './nxn-player.js?v=6';

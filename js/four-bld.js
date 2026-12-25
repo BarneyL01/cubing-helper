@@ -127,3 +127,44 @@ export function plan4(scramble, { jpermCentres = false } = {}) {
 }
 
 export const solvedByColour = (stickers) => stickers.every((s) => s.colour === faceOf(s.n));
+
+// ---- drills (2026-12-25): scrambles for the 4x4 blind drills page
+const SCR_MOVES = ['R', 'L', 'U', 'D', 'F', 'B', 'Rw', 'Uw', 'Fw'].flatMap((m) => [m, `${m}'`, `${m}2`]);
+const faceOfMove = (m) => m.replace(/w|'|2/g, '');
+export function randomScramble4(n = 40, rnd = Math.random) {
+  const out = [];
+  while (out.length < n) { const m = SCR_MOVES[Math.floor(rnd() * SCR_MOVES.length)]; if (out.length && faceOfMove(out.at(-1)) === faceOfMove(m)) continue; out.push(m); }
+  return out.join(' ');
+}
+// A scramble where only one kind of piece is out of place: the given letters, done backwards. type 'wings' | 'xcentres'.
+// Returns { scramble, letters (the memo from our engine), moves (each letter's moves), parity } or null.
+export function smallSolve({ type = 'wings', n = 4, rnd = Math.random } = {}) {
+  const buffer = type === 'wings' ? R2.buffer : U2.buffer;
+  const pool = LETTERS.filter((l) => l !== buffer);
+  for (let tries = 0; tries < 200; tries++) {
+    const ls = []; const p = pool.slice();
+    while (ls.length < n) ls.push(p.splice(Math.floor(rnd() * p.length), 1)[0]);
+    const moves = ls.map((l, i) => (type === 'wings' ? wingMoves(l, i % 2 === 1) : xcentreMoves(l, i % 2 === 1)).moves);
+    if (n % 2 === 1) moves.push(type === 'wings' ? R2.parity : U2.parity);
+    const scramble = cancel(invertAlg(moves.join(' ')));
+    const state = scrambled(scramble);
+    const memo = (type === 'wings' ? wingMemo(state) : xcentreMemo(state)).map((t) => t.letter);
+    if (memo.length !== n) continue; // x-centres: same colours can make a shorter memo; try again
+    const steps = memo.map((l, i) => ({ letter: l, ...(type === 'wings' ? wingMoves(l, i % 2 === 1) : xcentreMoves(l, i % 2 === 1)) }));
+    return { scramble, type, letters: memo, steps, parity: n % 2 === 1 };
+  }
+  return null;
+}
+
+// merge neighbouring turns of the same layer(s): "U2 U2" -> nothing, "R R" -> "R2"
+export function cancel(alg) {
+  const out = [];
+  const base = (t) => t.replace(/['2]$/, '').replace(/'$/, '');
+  const amt = (t) => (t.endsWith("'") ? 3 : t.endsWith('2') ? 2 : 1);
+  for (const t of alg.split(' ').filter(Boolean)) {
+    const prev = out.at(-1);
+    if (prev && base(prev) === base(t)) { const a = (amt(prev) + amt(t)) % 4; out.pop(); if (a) out.push(base(t) + ['', '', '2', "'"][a]); }
+    else out.push(t);
+  }
+  return out.join(' ');
+}

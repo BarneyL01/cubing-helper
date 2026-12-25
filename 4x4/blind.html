@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>4x4 blind — Cubing Helper</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../css/style.css?v=46" />
+  <link rel="stylesheet" href="../css/style.css?v=47" />
   <link rel="stylesheet" href="../css/drills.css?v=10" />
   <link rel="stylesheet" href="../css/nxn.css?v=5" />
-  <script type="module" src="../js/site-chrome.js?v=34"></script>
+  <script type="module" src="../js/site-chrome.js?v=35"></script>
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -136,17 +136,12 @@
         breaks</a> page.</li>
     </ul>
 
-    <h2 class="section-heading" id="next" data-short="Next">Next step (not built)</h2>
-    <ul class="bld-list">
-      <li><strong>Orozco for x-centres and wings:</strong> a published set (CubeBase) does both the Orozco way (x-centres buffer A,
-        helper B: an odd count needs no fix; wings buffer C, helper I). It is in <code>docs/4bld-research.md</code>, checked pair by pair
-        by the research. Ask for a page with examples first.</li>
-      <li><strong>Drills</strong> like the 3x3 ones (letters on a 4x4, tracing, small solves) on our 4x4 simulator.</li>
-    </ul>
+    <h2 class="section-heading" id="practise" data-short="Practise">Practise</h2>
+    <p><a href="blind-drills.html">4x4 blind drills</a>: letters on a 4x4, small solves of wings or x-centres, and whole memos.</p>
   </main>
 
   <script type="module">
-    import { mountAll } from '../js/four-bld-page.js?v=1';
+    import { mountAll } from '../js/four-bld-page.js?v=2';
     mountAll({ letters: 'fb-letters', xc: 'fb-xc', wings: 'fb-wings', parity: 'fb-parity', example: 'fb-example' });
   </script>
 </body>
