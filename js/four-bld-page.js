@@ -1,7 +1,7 @@
 // The 4x4 blind page (4x4/blind.html): letter nets, the U2 and r2 tables and a worked example, all from data/four-bld.js
 // and js/four-bld.js (checked by log/2026-12-25-4bld-check.mjs).
-import { WING_LETTERS, WING_LETTERS_OFFICIAL, XCENTRE_LETTERS, R2, U2, CORNER_EDGE_FIX } from '../data/four-bld.js?v=4';
-import { WING, XC, LETTERS, plan4, scrambled, expand, solvedByColour, groupsOf, centreSet, setCentreSet, smallSolve, xcentreMemo as xcentreMemoSteps } from './four-bld.js?v=4';
+import { WING_LETTERS, WING_LETTERS_OFFICIAL, XCENTRE_LETTERS, R2, U2, CORNER_EDGE_FIX } from '../data/four-bld.js?v=5';
+import { WING, XC, LETTERS, plan4, scrambled, expand, solvedByColour, groupsOf, centreSet, setCentreSet, smallSolve, xcentreMemo as xcentreMemoSteps } from './four-bld.js?v=5';
 import { applyAlg, faceOf, invertAlg } from './cube-nxn.js?v=1';
 import { OROZCO_PARITY_RUF } from '../data/orozco-mnemonics.js';
 import { mountPlayers } from './nxn-player.js?v=8';
@@ -55,9 +55,9 @@ function letterRows(slot, kind, set = 'jperm') {
   const D = isW ? R2 : U2, T = isW ? WING : XC, NAMES = isW ? WING_LETTERS : XCENTRE_LETTERS, core = D.core;
   const pos = (l) => T[l].p.join('_');
   // x-centres: J Perm's set (jperm setups / whole algorithms) or blind-solver's (the rows as written)
-  const jp = (r) => (r.jperm ? (r.jpermWhole ? { ...r, whole: r.jperm, groups: r.jpermGroups, setup: undefined, other: r.whole || r.setup, otherWhole: !!r.whole }
+  const jp = (r) => (r.jpermAlt ? { ...r, other: r.jpermAlt, otherWhole: true, otherName: "J Perm's" } : r.jperm ? (r.jpermWhole ? { ...r, whole: r.jperm, groups: r.jpermGroups, setup: undefined, other: r.whole || r.setup, otherWhole: !!r.whole }
     : { ...r, setup: r.jperm, other: r.setup, otherWhole: false }) : r);
-  const bsAlt = (r) => (r.jperm ? { ...r, other: r.jperm, otherWhole: !!r.jpermWhole, otherName: "J Perm's" } : r);
+  const bsAlt = (r) => (r.jperm || r.jpermAlt ? { ...r, other: r.jperm || r.jpermAlt, otherWhole: !!r.jpermWhole || !!r.jpermAlt, otherName: "J Perm's" } : r);
   const rows = isW ? D.rows : set === 'jperm' ? D.rows.map(jp) : D.rows.map(bsAlt);
   slot.replaceChildren();
   for (const r of rows) {
@@ -94,7 +94,7 @@ export function mountXcTable(slot, onChange) {
     const set = centreSet();
     sw.replaceChildren(...[['jperm', "J Perm's"], ['bs', "blind-solver's"]].map(([v, t]) => { const b = el('button', 'rec-btn', t); b.type = 'button'; b.setAttribute('aria-pressed', String(set === v));
       b.addEventListener('click', () => { setCentreSet(v); draw(); onChange && onChange(); }); return b; }));
-    note.innerHTML = set === 'jperm' ? "J Perm's (2018 tutorial): side letters use <code>y'</code> with 2R / 2U / 2D instead of 2F moves; the bottom letters U V W X are one 12-move algorithm (V's) with a D turn around it."
+    note.innerHTML = set === 'jperm' ? "J Perm's (2018 tutorial): side letters use <code>y'</code> with 2R / 2U / 2D instead of 2F moves; the bottom letters U V W X use blind-solver's short setups (J Perm's 12-move versions are shown as a note)."
       : "blind-solver's (2026 app): no cube rotations; side letters use 2F instead of <code>y'</code>; the bottom letters are 5 or 6 moves.";
     letterRows(rows, 'xcentres', set);
   };

@@ -1,9 +1,9 @@
 // 4x4 blind drills (4x4/blind-drills.html): Letters (which letter is the outlined sticker), Small solves (only wings or only
 // x-centres out of place), Whole memo (a full 4x4 scramble). Scrambles and answers come from js/four-bld.js and are checked by
 // log/2026-12-25-4bld-drills-check.mjs. State in localStorage cubing-helper:4bld-drills.
-import { WING_LETTERS, XCENTRE_LETTERS, R2, U2 } from '../data/four-bld.js?v=4';
-import { WING, XC, LETTERS, plan4, scrambled, smallSolve, randomScramble4, centreSet, startCube } from './four-bld.js?v=4';
-import { net4 } from './four-bld-page.js?v=5';
+import { WING_LETTERS, XCENTRE_LETTERS, R2, U2 } from '../data/four-bld.js?v=5';
+import { WING, XC, LETTERS, plan4, scrambled, smallSolve, randomScramble4, centreSet, startCube } from './four-bld.js?v=5';
+import { net4 } from './four-bld-page.js?v=6';
 import { rotatableCube } from './cube-rotatable.js?v=6';
 import { turnOf } from './nxn-player.js?v=8';
 const PAL = { U: '#ffffff', D: '#ffd500', F: '#009b48', B: '#0046ad', R: '#b71234', L: '#ff5800', X: '#6b7280' };

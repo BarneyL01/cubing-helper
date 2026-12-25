@@ -348,7 +348,7 @@ built ahead of being asked for. As of 2026-10-03:
   start claims checked (46/46) in `log/2026-12-25-4bld-check.mjs`. Small-solve scrambles now use short pure 3-cycles
   (`data/four-bld-comms.js` from `log/2026-12-25-4bld-comms.mjs --write`, 506 pairs per type, ~8.5 moves; scrambles 60 → 36 moves).
   Drills Small solves / Whole memo have a Flat net / 3D cube switch (`st.pic`): two 4x4 cubes, one to turn and a fixed back view. **U2 setup switch (2026-12-25, owner prefers J Perm's: no 2F):**
-  J Perm's (default; `jperm` / `jpermWhole` / `jpermGroups` in `data/four-bld.js`, U V W X = V's `[Lw' U' : [2R2 , U' 2L U]] U2` with D turns)
+  J Perm's (default; `jperm` / `jpermWhole` / `jpermGroups` in `data/four-bld.js`, U V W X use blind-solver's short setups in both sets (owner 2026-12-25); J Perm's long V-based versions are `jpermAlt`, shown as a note and checked equal)
   or blind-solver's; choice in `cubing-helper:4bld-centres` (`centreSet()`), used by the table, worked example and drills' answers.
   **"How to memo the x-centres"** section (`mountCentreMemo`: the colour rule + a step-by-step worked example from `xcentreMemo`'s
   `colour` / `why` / `skipped` / `gave`). Drills' Letters mode is on a 3D cube by default (`letterPic`; sticker outlined, piece turned to face you). `nxn-player.js` ONLY has `wings` and `corners`.

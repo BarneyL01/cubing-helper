@@ -84,11 +84,12 @@ export const U2 = {
     { letter: 'R', setup: "2F' 2U' 2F", jperm: "y' 2R' 2U' 2R" },
     { letter: 'S', setup: "2R' 2D2 2R", jperm: "2R' 2D2 2R" },
     { letter: 'T', setup: "2F 2D' 2F'", jperm: "y' 2R 2D' 2R'" },
-    // J Perm's U V W X: V's algorithm [Lw' U' : [2R2 , U' 2L U]] U2, with D / D' / D2 before and undone after for U, W, X
-    { letter: 'U', setup: "2F R2 2U2 R2 2F'", jperm: "D Lw' U' 2R2 U' 2L U 2R2 U' 2L' U2 Lw U2 D'", jpermWhole: true, jpermGroups: ['D', ...["Lw' U'", '2R2', "U' 2L U", '2R2', "U' 2L' U", "U Lw", 'U2'], "D'"] },
-    { letter: 'V', setup: "2F' R 2U2 R' 2F", jperm: "Lw' U' 2R2 U' 2L U 2R2 U' 2L' U2 Lw U2", jpermWhole: true, jpermGroups: ["Lw' U'", '2R2', "U' 2L U", '2R2', "U' 2L' U", "U Lw", 'U2'] },
-    { letter: 'W', setup: "2R F2 2U2 F2 2R'", jperm: "D' Lw' U' 2R2 U' 2L U 2R2 U' 2L' U2 Lw U2 D", jpermWhole: true, jpermGroups: ["D'", ...["Lw' U'", '2R2', "U' 2L U", '2R2', "U' 2L' U", "U Lw", 'U2'], 'D'] },
-    { letter: 'X', setup: "D 2F R2 2U2 R2 2F'", jperm: "D2 Lw' U' 2R2 U' 2L U 2R2 U' 2L' U2 Lw U2 D2", jpermWhole: true, jpermGroups: ['D2', ...["Lw' U'", '2R2', "U' 2L U", '2R2', "U' 2L' U", "U Lw", 'U2'], 'D2'] },
+    // U V W X: blind-solver's in both sets (owner 2026-12-25: shorter). J Perm's (shown as a note): V's algorithm [Lw' U' : [2R2 , U' 2L U]] U2,
+    // with D / D' / D2 before and undone after for U, W, X
+    { letter: 'U', setup: "2F R2 2U2 R2 2F'", jpermAlt: "D Lw' U' 2R2 U' 2L U 2R2 U' 2L' U2 Lw U2 D'", jpermAltGroups: ['D', ...["Lw' U'", '2R2', "U' 2L U", '2R2', "U' 2L' U", "U Lw", 'U2'], "D'"] },
+    { letter: 'V', setup: "2F' R 2U2 R' 2F", jpermAlt: "Lw' U' 2R2 U' 2L U 2R2 U' 2L' U2 Lw U2", jpermAltGroups: ["Lw' U'", '2R2', "U' 2L U", '2R2', "U' 2L' U", "U Lw", 'U2'] },
+    { letter: 'W', setup: "2R F2 2U2 F2 2R'", jpermAlt: "D' Lw' U' 2R2 U' 2L U 2R2 U' 2L' U2 Lw U2 D", jpermAltGroups: ["D'", ...["Lw' U'", '2R2', "U' 2L U", '2R2', "U' 2L' U", "U Lw", 'U2'], 'D'] },
+    { letter: 'X', setup: "D 2F R2 2U2 R2 2F'", jpermAlt: "D2 Lw' U' 2R2 U' 2L U 2R2 U' 2L' U2 Lw U2 D2", jpermAltGroups: ['D2', ...["Lw' U'", '2R2', "U' 2L U", '2R2', "U' 2L' U", "U Lw", 'U2'], 'D2'] },
   ],
   parity: 'U2', // odd number of x-centre letters: one more U2
 };

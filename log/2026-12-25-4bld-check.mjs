@@ -87,6 +87,10 @@ for (const jperm of [false, true]) for (const a of LETTERS) for (const b of LETT
       : homePos(r.letter) === P(D.buffer) && homePos(D.buffer) === P(r.letter);
     if (okStart) good++; else fails.push(`player ${D.core} ${r.letter}: start`); }
   console.log(`letter players: start as described ${good}/69`); }
+// U V W X: J Perm's long version (shown as a note) does the same as blind-solver's letter, by colour (x-centres) and exactly elsewhere
+for (const r of U2.rows.filter((x) => x.jpermAlt)) { const a = applyAlg(S0, expand(r.jpermAlt)), b = applyAlg(S0, `${r.setup} U2 ${invertAlg(r.setup)}`);
+  const sig = (st) => st.map((q) => `${key(q.p, q.n)}=${kindOf(q.p) === 'xcentre' ? q.colour : q.home}`).sort().join();
+  ok(`J Perm's ${r.letter} = blind-solver's ${r.letter}`, sig(a) === sig(b)); }
 // whole solves
 let seed = 99; const rnd = () => ((seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 2147483648);
 const MOVES = ['R', 'L', 'U', 'D', 'F', 'B', 'Rw', 'Uw', 'Fw', '2R', '2U', '2F'].flatMap((m) => [m, m + "'", m + '2']);

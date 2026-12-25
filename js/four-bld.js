@@ -2,7 +2,7 @@
 // Orozco does, wings from U with r2, x-centres from A with U2) and the moves for every letter, from data/four-bld.js.
 // Used by the 4x4 blind page and checked by log/2026-12-25-4bld-check.mjs.
 import { solvedCube, applyAlg, invertAlg, faceOf } from './cube-nxn.js';
-import { WING_LETTERS, XCENTRE_LETTERS, R2, U2, CORNER_EDGE_FIX } from '../data/four-bld.js?v=4';
+import { WING_LETTERS, XCENTRE_LETTERS, R2, U2, CORNER_EDGE_FIX } from '../data/four-bld.js?v=5';
 import { CORNER_STICKERS, cornerMemoFrom } from './bld-memo.js';
 import { orozcoCornerPlan } from './orozco.js';
 import { OROZCO_PARITY_RUF } from '../data/orozco-mnemonics.js';
