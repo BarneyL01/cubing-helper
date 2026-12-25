@@ -2668,3 +2668,10 @@ a.menu-sec[aria-current="page"],
 /* Cycle breaks page (2026-12-24) */
 .cb-net .bld-net, .cb-net svg { width: 100%; max-width: 320px; }
 .cb-break { border-left: 3px solid var(--accent, #2f6fed); padding-left: 10px; margin: 10px 0; }
+
+/* 4x4 blind page (2026-12-25) */
+.fb-nets { display: flex; flex-wrap: wrap; gap: 12px; }
+.fb-nets figure { margin: 0; flex: 1 1 260px; max-width: 360px; }
+.fb-net { width: 100%; height: auto; }
+.fb-nets figcaption { font-size: 0.9rem; }
+.fb-memo { font-family: ui-monospace, monospace; font-size: 1.05rem; word-spacing: 0.3em; }

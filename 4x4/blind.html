@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>4x4 blind — Cubing Helper</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Cg stroke='white' stroke-width='2'%3E%3Cline x1='0' y1='11' x2='32' y2='11'/%3E%3Cline x1='0' y1='21' x2='32' y2='21'/%3E%3Cline x1='11' y1='0' x2='11' y2='32'/%3E%3Cline x1='21' y1='0' x2='21' y2='32'/%3E%3C/g%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../css/style.css?v=45" />
+  <link rel="stylesheet" href="../css/style.css?v=46" />
+  <link rel="stylesheet" href="../css/drills.css?v=10" />
   <link rel="stylesheet" href="../css/nxn.css?v=5" />
-  <script type="module" src="../js/site-chrome.js?v=33"></script>
+  <script type="module" src="../js/site-chrome.js?v=34"></script>
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -16,68 +17,137 @@
 
   <main>
     <h1>4x4 blind</h1>
-    <p class="subtitle">A sketch: what is different from your 3x3 blind, and what carries over. The method for wings and centres
-      (letters, setups, parity) is not on the page yet.</p>
-    <p class="page-outdated" role="note"><strong>Sketch.</strong> Only facts checked in our simulator so far; the method for wings and
-      centres is waiting for research.</p>
+    <p class="subtitle">U2 for the x-centres, r2 for the wings, your Orozco for the corners. r2 is M2 with the inner right slice, so
+      most of it is what you already know.</p>
     <div class="source-note">
       <p>
-        Everything on this page was worked out with our own 4x4 simulator (<code>js/cube-nxn.js</code>), not taken from a
-        tutorial, and is checked by <code>log/2026-12-24-4bld-parity.mjs</code>. The research questions for the rest are in
-        <code>docs/4bld-research-brief.md</code> (for an agent that can read the web; the build environment cannot reach the
-        usual sources).
+        Method and tables from J Perm's 4BLD tutorial (2018, video and description), blind-solver (github.com/ogi02/blind-solver,
+        2026), Noah Arthurs' 4BLD tutorial (2013) and Jack Cai's 4BLD tutorial (2021), as collected in
+        <code>docs/4bld-research.md</code> (read 2026-12-25, with links). Written here with 2R for the inner right slice (the sources
+        write r). Checked in our own 4x4 simulator by <code>log/2026-12-25-4bld-check.mjs</code>: all 506 ordered wing pairs and all 506
+        x-centre pairs are pure 3-cycles, the parity fixes do only what is said, and 2,000 random 4x4 scrambles memoed and solved this
+        way all came out solved. The corner-parity edge fix with the Ra-perm is our own combination (J Perm's 4x4 corner-parity
+        algorithm used to put back the two edges the Ra-perm moves).
       </p>
     </div>
 
-    <h2 class="section-heading" id="pieces" data-short="Pieces">Three kinds of piece</h2>
+    <h2 class="section-heading" id="overview" data-short="Overview">The plan</h2>
     <div class="table-wrap"><table class="bld-table">
-      <thead><tr><th>Piece</th><th>How many</th><th>Compared with 3x3 blind</th></tr></thead>
+      <thead><tr><th>Part</th><th>Method</th><th>Buffer</th><th>Helper (a bare core)</th><th>Letters</th></tr></thead>
       <tbody>
-        <tr><th>Corners</th><td>8</td><td>The same as a 3x3. Your Orozco and the picking table work unchanged (checked below).</td></tr>
-        <tr><th>Wings</th><td>24</td><td>The 3x3 edges split in two. Each wing has one home and <strong>cannot be flipped in place</strong>,
-          so there are no flipped wings to fix. 24 letters, one per piece.</td></tr>
-        <tr><th>X-centres</th><td>24</td><td>The four corner squares of each centre. The four of one colour look the same, so
-          any of them may go in any of that colour's spots. Nothing like this on a 3x3.</td></tr>
-      </tbody>
-    </table></div>
-    <p class="bld-note">Checked: 8 / 24 / 24 pieces; over 2,000 random 40-move scrambles, no wing ever came back to its own spot
-      turned the wrong way (4,126 cases).</p>
-
-    <h2 class="section-heading" id="corners" data-short="Corners">Corners: what carries over</h2>
-    <ul class="bld-list">
-      <li><strong>Every Orozco letter, the Orozco twist and all 378 commutators of the <a href="../3x3/bld/which-group.html">picking
-        table</a></strong> (rotations included) leave every wing and x-centre in place on a 4x4. Use them as they are.</li>
-      <li><strong>The parity fix does not carry over.</strong> The Ra-perm you use for an odd number of corner letters also moves
-        wings on a 4x4 (4 wing stickers out of place). 4x4 parity needs its own fix: to be filled in from the research.</li>
-    </ul>
-
-    <h2 class="section-heading" id="parity" data-short="Parity">Parity: which moves change what</h2>
-    <p>Each row is one turn and whether it changes the parity (odd or even number of swaps) of each piece type.</p>
-    <div class="table-wrap"><table class="bld-table">
-      <thead><tr><th>Turn</th><th>Corners</th><th>Wings</th><th>X-centres</th></tr></thead>
-      <tbody>
-        <tr><th>R, U, F (outer quarter turn)</th><td>odd</td><td>even</td><td>odd</td></tr>
-        <tr><th>2R, 2U (inner slice quarter turn)</th><td>even</td><td><strong>odd</strong></td><td>even</td></tr>
-        <tr><th>Rw, Uw (two layers)</th><td>odd</td><td>odd</td><td>odd</td></tr>
-        <tr><th>Any half turn, x, y</th><td>even</td><td>even</td><td>even</td></tr>
+        <tr><th>X-centres</th><td>U2</td><td>A (Ubl)</td><td>C (Ufr): <code>U2</code></td><td>about 15 to 20</td></tr>
+        <tr><th>Wings</th><td>r2</td><td>U (DFr)</td><td>A (UBr): <code>2R2</code></td><td>about 24</td></tr>
+        <tr><th>Corners</th><td>Orozco, unchanged</td><td>C</td><td>B</td><td>about 8</td></tr>
       </tbody>
     </table></div>
     <ul class="bld-list">
-      <li><strong>Corner parity and wing parity are separate.</strong> A solve can have an odd number of corner letters and an even
-        number of wing letters, or the other way round, or both odd. On a 3x3 the two always go together.</li>
-      <li><strong>X-centre parity always matches corner parity</strong>, but it never matters: two same-coloured centres can
-        swap places without anyone seeing it.</li>
+      <li><strong>Memo:</strong> corners, then wings, then x-centres. <strong>Do:</strong> x-centres, then wings, then corners. The
+        x-centres you memo last are the first you do, so they are still fresh.</li>
+      <li><strong>One letter</strong> (x-centres and wings): setup, core (<code>U2</code> or <code>2R2</code>), undo the setup. The
+        same as M2.</li>
+      <li><strong>Each part has its own parity</strong>, from its own letter count. Corners and wings can be odd separately.</li>
+      <li><strong>Hold the cube</strong> the way that shows the most solved x-centres (a 4x4 has no fixed centres). The site's
+        example below just takes it as it is, so it shows more x-centre letters than you will need.</li>
     </ul>
 
-    <h2 class="section-heading" id="todo" data-short="To research">Still to fill in</h2>
+    <h2 class="section-heading" id="new" data-short="What's new">What is new for you</h2>
+    <div class="table-wrap"><table class="bld-table">
+      <thead><tr><th>Learn</th><th>Letters</th><th>How much</th></tr></thead>
+      <tbody>
+        <tr><th>Wings, same as M2</th><td>B D E F G J L M O P R T V X</td><td>Nothing: <code>2R2</code> instead of <code>M2</code></td></tr>
+        <tr><th>Wings, new setup</th><td>H N</td><td>One each (the M2 ones with a wide turn move x-centres)</td></tr>
+        <tr><th>Wings, special</th><td>I S</td><td>The M2 ones with 2R for M′; they trade when 2nd</td></tr>
+        <tr><th>Wings, inner left slice</th><td>Q, then C K W</td><td>Q's setup; C K W add one 2L turn first</td></tr>
+        <tr><th>Wing parity</th><td></td><td>One algorithm</td></tr>
+        <tr><th>X-centres on the sides</th><td>E to T</td><td>16 setups of 3 or 4 inner-slice moves</td></tr>
+        <tr><th>X-centres on the bottom</th><td>U V W X</td><td>4 setups</td></tr>
+        <tr><th>X-centres on top</th><td>B D</td><td>Two algorithms; they trade when 2nd</td></tr>
+        <tr><th>Corner parity</th><td></td><td>Your Ra-perm plus one fix after it</td></tr>
+      </tbody>
+    </table></div>
+    <p class="bld-note">Watch out: on r2, C and W do <strong>not</strong> trade places when 2nd (they did on M2). I and S do, and so do
+      the x-centres B and D.</p>
+
+    <h2 class="section-heading" id="letters" data-short="Letters">The letters</h2>
     <ul class="bld-list">
-      <li>Letters for the 24 wings and 24 x-centres (Speffz on big cubes).</li>
-      <li>A wing method (r2, the 4x4 version of M2) and a centre method (U2): buffer, setup for every letter, special letters.</li>
-      <li>Parity fixes for odd wings and odd corners, and the order to do things in.</li>
-      <li>Then: drills like the 3x3 ones (letters on a 4x4 net, tracing, small solves), built on our 4x4 simulator.</li>
+      <li><strong>X-centres:</strong> Speffz, the same order as the 3x3 corners: clockwise from the top left of each face, faces in
+        the order U L F R B D.</li>
+      <li><strong>Wings:</strong> each edge has two wings; on each face, of the two stickers on one edge, the letter is on the one
+        further round clockwise. So A is <strong>UBr</strong> (the right one of the top edge). This is the lettering r2 tutorials use.
+        Official Speffz puts A on UBl instead: notes from other solvers may use that one.</li>
+      <li>Wings can't be flipped, so a wing has just one letter, and the buffer has one letter (U), not two.</li>
     </ul>
-    <p class="bld-note">The questions are written up in <code>docs/4bld-research-brief.md</code>. Once the answers come back, every
-      algorithm will be checked in the simulator before it goes on the site.</p>
+    <div id="fb-letters"></div>
+
+    <h2 class="section-heading" id="xcentres" data-short="X-centres">X-centres: U2</h2>
+    <ol class="bld-list">
+      <li><strong>Look at the colour in the buffer A</strong> (top back left). Shoot it to the first spot in letter order on that colour's
+        face that is not already that colour. Write that letter.</li>
+      <li><strong>The buffer holds the top colour:</strong> shoot to the first top spot (B, C, D) that is not the top colour. Only when
+        the whole top face is done, start a new cycle at the first unsolved spot anywhere.</li>
+      <li>Spots that already show their face's colour are solved: skip them. Keep track with one finger per face if it helps.</li>
+      <li><strong>Saving a letter (later):</strong> on each face, leave the spot that shows the top colour until last; it saves new cycles.</li>
+      <li><strong>Odd count:</strong> one more <code>U2</code> at the end.</li>
+    </ol>
+    <div class="nxn-players">
+      <div class="nxn-player" data-name="E (1st)|B as 2nd: do D's" data-alg="2R 2U 2R' U2 2R 2U' 2R'|U2 2F' 2R' 2U' 2R U 2R' 2U 2R U' 2F" data-before="inv(2R 2U 2R' U2 2R 2U' 2R' U2 2F' 2R' 2U' 2R U 2R' 2U 2R U' 2F)" data-only="centres" data-start="The pair E B: the colour in A belongs at E, E's at B, B's in A. Only centres in colour." data-done="All centres back."></div>
+    </div>
+    <div id="fb-xc"></div>
+
+    <h2 class="section-heading" id="wings" data-short="Wings">Wings: r2</h2>
+    <ol class="bld-list">
+      <li><strong>Trace from the buffer U</strong> (the wing at the front right of the bottom front edge), as in M2. Each wing has one letter.</li>
+      <li><strong>Cycle breaks</strong> as on the 3x3: the first unsolved wing in letter order (the buffer U itself is never a target).</li>
+      <li><strong>I and S</strong> are whole algorithms. As the 2nd letter of a pair, do the other one (I → S's, S → I's).</li>
+      <li><strong>C, K, W</strong> are on the inner left slice: <code>2L'</code>, <code>2L2</code> or <code>2L</code> takes them to Q's place, then Q's setup.</li>
+      <li><strong>Odd count:</strong> the wing parity straight after the last letter.</li>
+    </ol>
+    <div class="nxn-players">
+      <div class="nxn-player" data-name="B (1st)|I as 2nd: do S's" data-alg="R U R' U' 2R2 U R U' R'|2R2 D U R2 U' 2R U R2 U' 2R' D'" data-before="inv(R U R' U' 2R2 U R U' R' 2R2 D U R2 U' 2R U R2 U' 2R' D')" data-only="wings" data-start="The pair B I: the wing in U belongs at B, B's at I, I's in U. Only wings in colour." data-done="All wings back."></div>
+    </div>
+    <div id="fb-wings"></div>
+
+    <h2 class="section-heading" id="corners" data-short="Corners">Corners: Orozco</h2>
+    <ul class="bld-list">
+      <li>Exactly as on the 3x3: memo from C, <a href="../3x3/bld/orozco.html">Orozco</a> or the
+        <a href="../3x3/bld/which-group.html">picking table</a>. Checked: every Orozco letter, the twist and all 378 picking-table
+        commutators leave wings and x-centres alone on a 4x4.</li>
+      <li><strong>Odd count:</strong> your Ra-perm as usual, then the edge fix below. On a 4x4 the Ra-perm also swaps two edges (UB
+        and UL) that the 3x3 M2 parity used to swap back; the fix puts them back. The Ra-perm ends in U′ and the fix starts with U2:
+        together they make one U.</li>
+    </ul>
+    <div class="nxn-players">
+      <div class="nxn-player" data-name="Ra-perm|Edge fix" data-alg="R U R' F' R U2 R' U2 R' F R U R U2 R' U'|U2 R U R' U' 2R2 U2 2R2 Uw2 2R2 Uw2 U' R U' R' U2" data-before="inv(R U R' F' R U2 R' U2 R' F R U R U2 R' U' U2 R U R' U' 2R2 U2 2R2 Uw2 2R2 Uw2 U' R U' R' U2)" data-only="corners,wings" data-start="Odd corners: the buffer corner and B's corner are swapped. Corners and wings in colour." data-done="Only the two corners changed; every wing is back."></div>
+    </div>
+
+    <h2 class="section-heading" id="parity" data-short="Parity">Parity in one table</h2>
+    <div id="fb-parity"></div>
+
+    <h2 class="section-heading" id="example" data-short="Example">Worked example</h2>
+    <p>A random 4x4 scramble, memoed and solved by the page with the tables above. Open a part for every letter's moves.</p>
+    <div id="fb-example"></div>
+
+    <h2 class="section-heading" id="memo" data-short="Memo tips">Memo tips</h2>
+    <ul class="bld-list">
+      <li>About 50 letters in all (25 pairs), against about 20 on a 3x3.</li>
+      <li>Corners: by sound (say the pairs), as you may already do. Wings and x-centres: letter-pair images in places (about two or
+        three pairs a place).</li>
+      <li>Knowing you have them all: letters = unsolved pieces − 1 + new cycles, as on the <a href="../3x3/bld/cycle-breaks.html">Cycle
+        breaks</a> page.</li>
+    </ul>
+
+    <h2 class="section-heading" id="next" data-short="Next">Next step (not built)</h2>
+    <ul class="bld-list">
+      <li><strong>Orozco for x-centres and wings:</strong> a published set (CubeBase) does both the Orozco way (x-centres buffer A,
+        helper B: an odd count needs no fix; wings buffer C, helper I). It is in <code>docs/4bld-research.md</code>, checked pair by pair
+        by the research. Ask for a page with examples first.</li>
+      <li><strong>Drills</strong> like the 3x3 ones (letters on a 4x4, tracing, small solves) on our 4x4 simulator.</li>
+    </ul>
   </main>
+
+  <script type="module">
+    import { mountAll } from '../js/four-bld-page.js?v=1';
+    mountAll({ letters: 'fb-letters', xc: 'fb-xc', wings: 'fb-wings', parity: 'fb-parity', example: 'fb-example' });
+  </script>
 </body>
 </html>

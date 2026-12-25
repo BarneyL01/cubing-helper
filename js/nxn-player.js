@@ -29,6 +29,8 @@ export const ONLY = {
   'edge-UB': (p) => p[1] === 3 && p[2] === -3 && Math.abs(p[0]) === 1,
   'edge-UR': (p) => p[0] === 3 && p[1] === 3 && Math.abs(p[2]) === 1,
   cross: (p) => p[1] === -3 && p.filter((v) => Math.abs(v) === 3).length === 2, // the four bottom edges
+  wings: (p) => p.filter((v) => Math.abs(v) === 3).length === 2, // 4x4 blind page: every wing
+  corners: (p) => p.filter((v) => Math.abs(v) === 3).length === 3,
 };
 const homeP = (s) => s.home.split('|')[0].split(',').map(Number);
 export const greyExcept = (names) => {

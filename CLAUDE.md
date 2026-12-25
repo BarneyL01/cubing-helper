@@ -329,10 +329,15 @@ built ahead of being asked for. As of 2026-10-03:
   `log/2026-12-24-cycle-breaks-check.mjs` (3,000 scrambles). **Hard pairs in Pair drill:** letter filter A I N U V (`?letters=AINUV`,
   "Hard pairs" button, Home quick link) and **Without helper V** (`?nov=1`; owner has not learned V): `PAIR_RULE_NO_V` in `data/pair-rule.js`
   (46 rows: the shortest without V, two turns allowed only when needed; 8 pairs are shorter than V's), also shown on Pair lookup for V pairs.
-  **4x4 blind sketch** (`4x4/blind.html`, 4x4 section "Blind (sketch)"): piece types, corners carry over (every Orozco letter, twist and all
-  378 picking-table commutators keep wings and x-centres; Ra moves wings), parity per move (corner and wing parity independent; x-centre =
-  corner parity), wings never flipped in place; `log/2026-12-24-4bld-parity.mjs`. Wing/centre method waits on research:
-  `docs/4bld-research-brief.md` (for a web-enabled agent; answers go to `docs/4bld-research.md`).
+  **4x4 blind** (`4x4/blind.html`, 4x4 section "Blind"; built 2026-12-25 from `docs/4bld-research.md`, owner's choice there): **U2 x-centres**
+  (buffer A Ubl, helper C Ufr; blind-solver setups, J Perm's as the 2nd column; B/D whole algorithms, trade when 2nd; odd → U2), **r2 wings**
+  (buffer U DFr, helper A UBr; **wing letters A = UBr, the r2 lettering, not official Speffz**; J Perm setups; H/N new setups; I/S whole,
+  trade when 2nd; C K W = 2L turn + Q's setup; odd → J Perm wing parity straight after), **Orozco corners unchanged** (odd → Ra-perm then
+  `CORNER_EDGE_FIX`, our combination). Memo corners, wings, x-centres; execute x-centres, wings, corners. Data `data/four-bld.js`; engine
+  `js/four-bld.js` (letters on the nxn simulator, memo of all three types, `plan4`); page `js/four-bld-page.js` (4x4 letter nets, tables,
+  3 players, worked example with "New example", `cubing-helper:4bld-example`). Checked by `log/2026-12-25-4bld-check.mjs` (506/506 wing and
+  x-centre pairs, J Perm centres too, wing parity, 2,000 whole solves). Parity facts: `log/2026-12-24-4bld-parity.mjs`. Not built: Orozco-style
+  x-centres/wings (CubeBase, in the research; show examples first), 4x4 drills. `nxn-player.js` ONLY has `wings` and `corners`.
   **Helper Q in the picking rule (2026-11-30, owner):** a pair with Q always uses helper Q (level 0); two of R S T use helper Q
   (level 1: a back-face turn puts one in Q's place, no setup). Q left the level-2 order (now A I U V W N P T). The other pairs where
   Q is shorter stay Option 2 on Pair lookup (`data/pair-q.js`, 52 pairs). Exceptions unchanged. Which group? has a **fallback**

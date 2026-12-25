@@ -110,3 +110,10 @@ The owner pasted J Perm's four L2E algorithms. Checked (`log/2026-12-10-yau-tabl
 - Alg 1 also swaps the back-right slot's two halves (that edge stays paired, flipped).
 - Whole step from any two loose edges (448 placements): lift each loose middle-slot edge with `R U R'` (cube turned so it is front-right,
   top turned so the back top edge is paired), U turn, rule, algorithm: all paired, mean 12.9 moves, max 17.
+
+## 4x4 blind (2026-12-25)
+- Method U2 + r2 + Orozco corners; sources and every table in `docs/4bld-research.md`; our checks in `log/2026-12-25-4bld-check.mjs`.
+- Wing letters on the site are the r2 lettering (A = UBr). Official Speffz (A = UBl) is shown only as a reference column.
+- Checked: 506/506 wing pairs and x-centre pairs (blind-solver and J Perm centre setups), wing parity after any single letter, Ra-perm +
+  `CORNER_EDGE_FIX` moves only the two corners, 2,000 whole solves (our memo engine `js/four-bld.js`, scrambles of 40 moves incl. wide and
+  inner turns). Our x-centre memo takes the cube as it is: mean 19.6 letters (solvers pick the best hold: about 15).
