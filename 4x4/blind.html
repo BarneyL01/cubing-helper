@@ -79,19 +79,15 @@
     </ul>
     <div id="fb-letters"></div>
 
+    <h2 class="section-heading" id="xc-memo" data-short="Memo centres">How to memo the x-centres</h2>
+    <div id="fb-xc-memo"></div>
+
     <h2 class="section-heading" id="xcentres" data-short="X-centres">X-centres: U2</h2>
-    <ol class="bld-list">
-      <li><strong>Look at the colour in the buffer A</strong> (top back left). Shoot it to the first spot in letter order on that colour's
-        face that is not already that colour. Write that letter.</li>
-      <li><strong>The buffer holds the top colour:</strong> shoot to the first top spot (B, C, D) that is not the top colour. Only when
-        the whole top face is done, start a new cycle at the first unsolved spot anywhere.</li>
-      <li>Spots that already show their face's colour are solved: skip them. Keep track with one finger per face if it helps.</li>
-      <li><strong>Saving a letter (later):</strong> on each face, leave the spot that shows the top colour until last; it saves new cycles.</li>
+    <ul class="bld-list">
+      <li><strong>One letter:</strong> setup, <code>U2</code>, undo the setup. C (the helper) is a bare <code>U2</code>.</li>
+      <li><strong>B and D</strong> are their own algorithms; as the 2nd letter of a pair, do the other one (B → D's, D → B's).</li>
       <li><strong>Odd count:</strong> one more <code>U2</code> at the end.</li>
-    </ol>
-    <div class="nxn-players">
-      <div class="nxn-player" data-name="E (1st)|B as 2nd: do D's" data-alg="2R 2U 2R' U2 2R 2U' 2R'|U2 2F' 2R' 2U' 2R U 2R' 2U 2R U' 2F" data-before="inv(2R 2U 2R' U2 2R 2U' 2R' U2 2F' 2R' 2U' 2R U 2R' 2U 2R U' 2F)" data-only="centres" data-start="The pair E B: the colour in A belongs at E, E's at B, B's in A. Only centres in colour." data-done="All centres back."></div>
-    </div>
+    </ul>
     <div id="fb-xc"></div>
 
     <h2 class="section-heading" id="wings" data-short="Wings">Wings: r2</h2>
@@ -141,8 +137,8 @@
   </main>
 
   <script type="module">
-    import { mountAll } from '../js/four-bld-page.js?v=4';
-    mountAll({ letters: 'fb-letters', xc: 'fb-xc', wings: 'fb-wings', parity: 'fb-parity', example: 'fb-example' });
+    import { mountAll } from '../js/four-bld-page.js?v=5';
+    mountAll({ letters: 'fb-letters', xcMemo: 'fb-xc-memo', xc: 'fb-xc', wings: 'fb-wings', parity: 'fb-parity', example: 'fb-example' });
   </script>
 </body>
 </html>

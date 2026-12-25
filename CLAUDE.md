@@ -347,7 +347,11 @@ built ahead of being asked for. As of 2026-10-03:
   pieces (and the partner for I/S/B/D) in colour, the buffer's own piece pink (`data-pink`, `at:` positions in `data-only`, `nxn-player.js`);
   start claims checked (46/46) in `log/2026-12-25-4bld-check.mjs`. Small-solve scrambles now use short pure 3-cycles
   (`data/four-bld-comms.js` from `log/2026-12-25-4bld-comms.mjs --write`, 506 pairs per type, ~8.5 moves; scrambles 60 → 36 moves).
-  Drills Small solves / Whole memo have a Flat net / 3D cube switch (`st.pic`): two 4x4 cubes, one to turn and a fixed back view. `nxn-player.js` ONLY has `wings` and `corners`.
+  Drills Small solves / Whole memo have a Flat net / 3D cube switch (`st.pic`): two 4x4 cubes, one to turn and a fixed back view. **U2 setup switch (2026-12-25, owner prefers J Perm's: no 2F):**
+  J Perm's (default; `jperm` / `jpermWhole` / `jpermGroups` in `data/four-bld.js`, U V W X = V's `[Lw' U' : [2R2 , U' 2L U]] U2` with D turns)
+  or blind-solver's; choice in `cubing-helper:4bld-centres` (`centreSet()`), used by the table, worked example and drills' answers.
+  **"How to memo the x-centres"** section (`mountCentreMemo`: the colour rule + a step-by-step worked example from `xcentreMemo`'s
+  `colour` / `why` / `skipped` / `gave`). Drills' Letters mode is on a 3D cube by default (`letterPic`; sticker outlined, piece turned to face you). `nxn-player.js` ONLY has `wings` and `corners`.
   **Helper Q in the picking rule (2026-11-30, owner):** a pair with Q always uses helper Q (level 0); two of R S T use helper Q
   (level 1: a back-face turn puts one in Q's place, no setup). Q left the level-2 order (now A I U V W N P T). The other pairs where
   Q is shorter stay Option 2 on Pair lookup (`data/pair-q.js`, 52 pairs). Exceptions unchanged. Which group? has a **fallback**

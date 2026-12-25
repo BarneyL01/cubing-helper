@@ -2,7 +2,7 @@
 // Orozco does, wings from U with r2, x-centres from A with U2) and the moves for every letter, from data/four-bld.js.
 // Used by the 4x4 blind page and checked by log/2026-12-25-4bld-check.mjs.
 import { solvedCube, applyAlg, invertAlg, faceOf } from './cube-nxn.js';
-import { WING_LETTERS, XCENTRE_LETTERS, R2, U2, CORNER_EDGE_FIX } from '../data/four-bld.js?v=2';
+import { WING_LETTERS, XCENTRE_LETTERS, R2, U2, CORNER_EDGE_FIX } from '../data/four-bld.js?v=4';
 import { CORNER_STICKERS, cornerMemoFrom } from './bld-memo.js';
 import { orozcoCornerPlan } from './orozco.js';
 import { OROZCO_PARITY_RUF } from '../data/orozco-mnemonics.js';
@@ -65,7 +65,7 @@ function letterMoves(row, core, ROWS, second) {
 export const wingMoves = (letter, second) => letterMoves(R2ROW[letter], R2.core, R2ROW, second);
 export const xcentreMoves = (letter, second, jperm = false) => {
   const row = U2ROW[letter]; const r = second && row.swap ? U2ROW[row.swap] : row;
-  if (jperm && r.jperm) return r.whole ? { done: r.letter, how: 'whole', moves: expand(r.jperm) } : { done: r.letter, how: 'setup', setup: r.jperm, moves: `${r.jperm} U2 ${invertAlg(r.jperm)}` };
+  if (jperm && r.jperm) return r.jpermWhole ? { done: r.letter, how: 'whole', moves: expand(r.jperm), groups: r.jpermGroups } : { done: r.letter, how: 'setup', setup: r.jperm, moves: `${r.jperm} U2 ${invertAlg(r.jperm)}` };
   return letterMoves(row, U2.core, U2ROW, second);
 };
 
@@ -112,7 +112,11 @@ export function xcentreMemo(state) {
       if (!t) { t = LETTERS.find((l) => l !== buffer && bad(l)); brk = true; }
     }
     if (!t) break;
-    out.push({ letter: t, ...(brk ? { cycleBreak: true } : {}) });
+    // why (for the page's step-by-step explanation): the colour that was in the buffer, and which rule picked the spot
+    // skipped: the spots looked at before t on that face (already their face's colour), for the explanation
+    const face = brk ? null : c;
+    const skipped = face ? LETTERS.filter((l) => l !== buffer && faceLetter(l) === face && l < t) : [];
+    out.push({ letter: t, colour: c, why: brk ? 'break' : c === bufFace ? 'top' : 'colour', skipped, gave: col[t], ...(brk ? { cycleBreak: true } : {}) });
     [col[buffer], col[t]] = [col[t], col[buffer]];
   }
   return out;
@@ -188,3 +192,8 @@ export function cancel(alg) {
   }
   return out.join(' ');
 }
+
+// which U2 setups the owner uses (page switch, shared with the drills): 'jperm' (default) or 'bs' (blind-solver)
+export const CENTRE_SET_KEY = 'cubing-helper:4bld-centres';
+export function centreSet() { try { return localStorage.getItem(CENTRE_SET_KEY) === 'bs' ? 'bs' : 'jperm'; } catch { return 'jperm'; } }
+export function setCentreSet(v) { try { localStorage.setItem(CENTRE_SET_KEY, v); } catch { /* not saved */ } }

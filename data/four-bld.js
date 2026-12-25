@@ -56,15 +56,18 @@ export const R2 = {
 };
 
 // ---- U2 x-centres: buffer A (Ubl), helper C (Ufr) = a bare U2. One letter: setup, U2, undo setup.
-// Main setups: blind-solver (no cube rotations, short D-face setups); `jperm`: J Perm's, which do the same thing letter by
-// letter. B and D have their own algorithms (U2 included) and trade places when they are the 2nd letter of a pair.
+// Two sets, chosen with the page's switch (owner 2026-12-25 prefers J Perm's: no 2F moves): `setup` / `whole` = blind-solver (no cube
+// rotations, short D-face setups); `jperm` = J Perm's (2018 video description; y' instead of 2F, long D-face letters), `jpermWhole` when it is a
+// whole algorithm (U2 inside), `jpermGroups` its readable groups. Both do the same thing letter by letter (checked). B and D have their own algorithms (U2 included) and trade places when they are the 2nd letter of a pair.
 export const U2 = {
   buffer: 'A', helper: 'C', core: 'U2',
   rows: [
     { letter: 'A', buffer: true },
-    { letter: 'B', whole: "U2 [2R : [2F 2U 2F' , U']]", jperm: "Rw' F' U 2R U' 2L' U 2R' U' 2L F Rw U2", swap: 'D' },
+    { letter: 'B', whole: "U2 [2R : [2F 2U 2F' , U']]", jperm: "Rw' F' U 2R U' 2L' U 2R' U' 2L F Rw U2", jpermWhole: true,
+      jpermGroups: ["Rw' F'", "U 2R U'", "2L'", "U 2R' U'", '2L', 'F Rw', 'U2'], swap: 'D' }, // [Rw' F' : [U 2R U' , 2L']] U2
     { letter: 'C', setup: '' },
-    { letter: 'D', whole: "U2 [2F' : [2R' 2U' 2R , U]]", jperm: "Lw F' 2R U 2L' U' 2R' U 2L U' F Lw' U2", swap: 'B' },
+    { letter: 'D', whole: "U2 [2F' : [2R' 2U' 2R , U]]", jperm: "Lw F' 2R U 2L' U' 2R' U 2L U' F Lw' U2", jpermWhole: true,
+      jpermGroups: ["Lw F'", '2R', "U 2L' U'", "2R'", "U 2L U'", "F Lw'", 'U2'], swap: 'B' }, // [Lw F' : [2R , U 2L' U']] U2
     { letter: 'E', setup: "2R 2U 2R'", jperm: "2R 2U 2R'" },
     { letter: 'F', setup: "2F 2R 2F' 2R'", jperm: "y' 2U 2R' 2U' 2R" },
     { letter: 'G', setup: "2R' 2D 2R", jperm: "2R' 2D 2R" },
@@ -81,10 +84,11 @@ export const U2 = {
     { letter: 'R', setup: "2F' 2U' 2F", jperm: "y' 2R' 2U' 2R" },
     { letter: 'S', setup: "2R' 2D2 2R", jperm: "2R' 2D2 2R" },
     { letter: 'T', setup: "2F 2D' 2F'", jperm: "y' 2R 2D' 2R'" },
-    { letter: 'U', setup: "2F R2 2U2 R2 2F'" },
-    { letter: 'V', setup: "2F' R 2U2 R' 2F" },
-    { letter: 'W', setup: "2R F2 2U2 F2 2R'" },
-    { letter: 'X', setup: "D 2F R2 2U2 R2 2F'" },
+    // J Perm's U V W X: V's algorithm [Lw' U' : [2R2 , U' 2L U]] U2, with D / D' / D2 before and undone after for U, W, X
+    { letter: 'U', setup: "2F R2 2U2 R2 2F'", jperm: "D Lw' U' 2R2 U' 2L U 2R2 U' 2L' U2 Lw U2 D'", jpermWhole: true, jpermGroups: ['D', ...["Lw' U'", '2R2', "U' 2L U", '2R2', "U' 2L' U", "U Lw", 'U2'], "D'"] },
+    { letter: 'V', setup: "2F' R 2U2 R' 2F", jperm: "Lw' U' 2R2 U' 2L U 2R2 U' 2L' U2 Lw U2", jpermWhole: true, jpermGroups: ["Lw' U'", '2R2', "U' 2L U", '2R2', "U' 2L' U", "U Lw", 'U2'] },
+    { letter: 'W', setup: "2R F2 2U2 F2 2R'", jperm: "D' Lw' U' 2R2 U' 2L U 2R2 U' 2L' U2 Lw U2 D", jpermWhole: true, jpermGroups: ["D'", ...["Lw' U'", '2R2', "U' 2L U", '2R2', "U' 2L' U", "U Lw", 'U2'], 'D'] },
+    { letter: 'X', setup: "D 2F R2 2U2 R2 2F'", jperm: "D2 Lw' U' 2R2 U' 2L U 2R2 U' 2L' U2 Lw U2 D2", jpermWhole: true, jpermGroups: ['D2', ...["Lw' U'", '2R2', "U' 2L U", '2R2', "U' 2L' U", "U Lw", 'U2'], 'D2'] },
   ],
   parity: 'U2', // odd number of x-centre letters: one more U2
 };

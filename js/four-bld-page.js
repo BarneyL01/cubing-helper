@@ -1,7 +1,7 @@
 // The 4x4 blind page (4x4/blind.html): letter nets, the U2 and r2 tables and a worked example, all from data/four-bld.js
 // and js/four-bld.js (checked by log/2026-12-25-4bld-check.mjs).
-import { WING_LETTERS, WING_LETTERS_OFFICIAL, XCENTRE_LETTERS, R2, U2, CORNER_EDGE_FIX } from '../data/four-bld.js?v=2';
-import { WING, XC, LETTERS, plan4, scrambled, expand, solvedByColour, groupsOf } from './four-bld.js?v=3';
+import { WING_LETTERS, WING_LETTERS_OFFICIAL, XCENTRE_LETTERS, R2, U2, CORNER_EDGE_FIX } from '../data/four-bld.js?v=4';
+import { WING, XC, LETTERS, plan4, scrambled, expand, solvedByColour, groupsOf, centreSet, setCentreSet, smallSolve, xcentreMemo as xcentreMemoSteps } from './four-bld.js?v=4';
 import { applyAlg, faceOf, invertAlg } from './cube-nxn.js?v=1';
 import { OROZCO_PARITY_RUF } from '../data/orozco-mnemonics.js';
 import { mountPlayers } from './nxn-player.js?v=8';
@@ -50,11 +50,17 @@ export function mountLetters(slot) {
 
 // one opening row per letter: the moves (grouped) and a 3D player that starts from the letter's case
 const grp = (groups) => groups.map((g) => `<span class="fb-grp">${g}</span>`).join('<span class="fb-dot">·</span>');
-function letterRows(slot, kind) {
+function letterRows(slot, kind, set = 'jperm') {
   const isW = kind === 'wings';
   const D = isW ? R2 : U2, T = isW ? WING : XC, NAMES = isW ? WING_LETTERS : XCENTRE_LETTERS, core = D.core;
   const pos = (l) => T[l].p.join('_');
-  for (const r of D.rows) {
+  // x-centres: J Perm's set (jperm setups / whole algorithms) or blind-solver's (the rows as written)
+  const jp = (r) => (r.jperm ? (r.jpermWhole ? { ...r, whole: r.jperm, groups: r.jpermGroups, setup: undefined, other: r.whole || r.setup, otherWhole: !!r.whole }
+    : { ...r, setup: r.jperm, other: r.setup, otherWhole: false }) : r);
+  const bsAlt = (r) => (r.jperm ? { ...r, other: r.jperm, otherWhole: !!r.jpermWhole, otherName: "J Perm's" } : r);
+  const rows = isW ? D.rows : set === 'jperm' ? D.rows.map(jp) : D.rows.map(bsAlt);
+  slot.replaceChildren();
+  for (const r of rows) {
     const d = el('details', 'ts-core fb-row');
     const short = r.buffer ? '<strong>buffer</strong>' : r.whole ? 'own algorithm' : r.setup ? st(r.setup) : `<strong>bare ${core}</strong> (helper)`;
     d.append(el('summary', null, `<span><strong class="fb-l">${r.letter}</strong> <span class="bld-muted">${NAMES[r.letter]}</span> · ${short}${r.swap ? ` <span class="bld-muted">(2nd: ${r.swap}'s)</span>` : ''}</span>`));
@@ -66,7 +72,7 @@ function letterRows(slot, kind) {
     const body = el('div', 'fb-body');
     body.append(el('p', 'fb-alg', `<strong>Moves:</strong> ${grp(parts)}`));
     if (r.whole) body.append(el('p', 'bld-note', `${isW ? '2R2' : 'U2'} is inside it. As the 2nd letter of a pair, do ${r.swap}'s algorithm instead.`));
-    if (!isW && r.jperm && r.jperm !== r.setup) body.append(el('p', 'bld-note', `J Perm's: ${r.whole ? code(r.jperm) : `${st(r.jperm)} then U2, undo`} (does the same).`));
+    if (!isW && r.other && r.other !== r.setup) body.append(el('p', 'bld-note', `${r.otherName || "blind-solver's"}: ${r.otherWhole ? code(r.other) : `${st(r.other)} then U2, undo`} (does the same).`));
     if (isW && (r.note || r.m2)) body.append(el('p', 'bld-note', r.m2 ? 'Same setup as M2 on the 3x3.' : r.note));
     const pl = el('div', 'nxn-player');
     Object.assign(pl.dataset, { name: names.join('|'), alg: parts.join('|'), before: `inv(${all})`, only: `at:${pos(D.buffer)}/${pos(r.letter)}${r.swap ? `/${pos(r.swap)}` : ''}`, pink: `at:${pos(D.buffer)}`,
@@ -80,7 +86,21 @@ function letterRows(slot, kind) {
     slot.append(d);
   }
 }
-export const mountXcTable = (slot) => letterRows(slot, 'xcentres');
+export function mountXcTable(slot, onChange) {
+  const sw = el('div', 'pd-modes'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Which setups');
+  const rows = el('div');
+  const note = el('p', 'bld-note');
+  const draw = () => {
+    const set = centreSet();
+    sw.replaceChildren(...[['jperm', "J Perm's"], ['bs', "blind-solver's"]].map(([v, t]) => { const b = el('button', 'rec-btn', t); b.type = 'button'; b.setAttribute('aria-pressed', String(set === v));
+      b.addEventListener('click', () => { setCentreSet(v); draw(); onChange && onChange(); }); return b; }));
+    note.innerHTML = set === 'jperm' ? "J Perm's (2018 tutorial): side letters use <code>y'</code> with 2R / 2U / 2D instead of 2F moves; the bottom letters U V W X are one 12-move algorithm (V's) with a D turn around it."
+      : "blind-solver's (2026 app): no cube rotations; side letters use 2F instead of <code>y'</code>; the bottom letters are 5 or 6 moves.";
+    letterRows(rows, 'xcentres', set);
+  };
+  slot.append(el('p', null, '<strong>Setups:</strong> both sets do exactly the same thing letter by letter (checked); use either. The drills use the one picked here.'), sw, note, rows);
+  draw();
+}
 export const mountWingTable = (slot) => letterRows(slot, 'wings');
 
 export function mountParity(slot) {
@@ -104,7 +124,7 @@ export function mountExample(slot) {
   slot.append(out, el('div', 'rec-controls'));
   slot.lastChild.append(again);
   const draw = () => {
-    const p = plan4(scramble);
+    const p = plan4(scramble, { jpermCentres: centreSet() === 'jperm' });
     const state = scrambled(scramble);
     const colours = new Map(state.map((s) => [keyOf(s), s.colour]));
     const ok = solvedByColour(applyAlg(state, p.solution));
@@ -130,15 +150,52 @@ export function mountExample(slot) {
   };
   again.addEventListener('click', () => { scramble = fresh(); try { localStorage.setItem(KEY, scramble); } catch { /* not saved */ } draw(); });
   draw();
+  return { draw };
 }
 
 export function mountAll(ids) {
   const $ = (id) => document.getElementById(id);
   mountLetters($(ids.letters));
-  mountXcTable($(ids.xc));
+  let ex = null;
+  if (ids.xcMemo) mountCentreMemo($(ids.xcMemo));
+  mountXcTable($(ids.xc), () => ex && ex.draw());
   mountWingTable($(ids.wings));
   mountParity($(ids.parity));
-  mountExample($(ids.example));
+  ex = mountExample($(ids.example));
   for (const host of document.querySelectorAll('.nxn-players')) mountPlayers(host);
+}
+// ---- how to memo x-centres: the rule and a worked example, step by step (from js/four-bld.js xcentreMemo)
+const COLOUR_NAME = { U: 'white', D: 'yellow', F: 'green', B: 'blue', R: 'red', L: 'orange' };
+const FACE_NAME = { U: 'top', D: 'bottom', F: 'front', B: 'back', R: 'right', L: 'left' };
+const FACE_SPOTS = { U: 'A B C D', L: 'E F G H', F: 'I J K L', R: 'M N O P', B: 'Q R S T', D: 'U V W X' };
+export function mountCentreMemo(slot) {
+  slot.append(el('ul', 'bld-list', `
+    <li><strong>Four of each colour, all the same.</strong> Any green x-centre can go in any of the four green spots (I J K L). So you never
+      ask "where does <em>this</em> piece go", only "which green spot is still not green".</li>
+    <li><strong>A spot is solved</strong> when it shows its face's colour. Solved spots are never memoed.</li>
+    <li><strong>One step:</strong> look at the colour in the buffer A. Go to that colour's face and take the first spot in letter order
+      that is not already that colour. Write its letter. In your head, that spot now has the right colour and the buffer has what was
+      there.</li>
+    <li><strong>The buffer shows white</strong> (its own colour): if one of B, C, D is not white, take the first of those. If the whole
+      top is white, start a new cycle: the first spot anywhere (letter order) that is not its face's colour.</li>
+    <li><strong>Stop</strong> when every spot shows its own colour. You will usually have 14 to 20 letters (fewer if you hold the cube the
+      way that shows the most solved centres).</li>
+    <li>Colours here: white top, green front, red right (U white, F green, R red, B blue, L orange, D yellow).</li>`));
+  // worked example: a small x-centre scramble (fixed), net in colour + letter net, then every step
+  const r = smallSolve({ type: 'xcentres', n: 6, rnd: (() => { let s = 41; return () => ((s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff) / 2147483648); })() });
+  if (!r) return;
+  const state = scrambled(r.scramble);
+  const colours = new Map(state.map((x) => [keyOf(x), x.colour]));
+  const steps = xcentreMemoSteps(state);
+  slot.append(el('h3', null, 'Worked example'));
+  slot.append(el('p', null, `Only x-centres are mixed (scramble <code>${r.scramble}</code>). Left: the cube. Right: the letters.`));
+  slot.append(el('div', 'fb-nets', `<figure>${net4({ colours, aria: 'Scrambled x-centres' })}</figure><figure>${net4({ labels: labelsOf(XC), mark: new Set([keyOf(XC.A)]), aria: 'X-centre letters' })}</figure>`));
+  slot.append(el('ol', 'bld-list', steps.map((t) => {
+    const cn = COLOUR_NAME[t.colour];
+    if (t.why === 'break') return `<li>The buffer shows white and the whole top is white: <strong>new cycle</strong>. The first spot anywhere that is not its face's colour is <strong>${t.letter}</strong>. Write <strong>${t.letter}</strong>.</li>`;
+    const where = t.why === 'top' ? `white: one of B, C, D is not white` : `${cn}: the ${FACE_NAME[t.colour]} face (${FACE_SPOTS[t.colour]})`;
+    const sk = t.skipped.length ? ` ${t.skipped.join(', ')} ${t.skipped.length === 1 ? 'is' : 'are'} already ${cn}, so the` : ' The';
+    return `<li>Buffer shows <strong>${where}</strong>.${sk} first spot not ${cn} is <strong>${t.letter}</strong>. Write <strong>${t.letter}</strong>; the buffer now has ${t.letter}'s old colour (${COLOUR_NAME[t.gave]}).</li>`;
+  }).join('') + `<li>Every spot shows its own colour: done. Memo: <strong>${steps.map((t) => t.letter).join('').match(/.{1,2}/g).join(' ')}</strong> (${steps.length} letters${steps.length % 2 ? ', odd: one more U2 at the end' : ''}).</li>`));
 }
 export { expand, faceOf };

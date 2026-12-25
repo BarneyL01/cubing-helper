@@ -74,16 +74,19 @@ for (const jperm of [false, true]) for (const a of LETTERS) for (const b of LETT
 // the letter's piece in the buffer, or (I, S, B, D) the letter's piece in its partner's spot and the partner's piece in the buffer;
 // the grouped moves equal the letter's moves
 { let good = 0;
-  for (const [D, T] of [[R2, WING], [U2, XC]]) for (const r of D.rows) { if (r.buffer) continue;
+  // three sets: r2 wings, U2 x-centres (blind-solver), U2 x-centres (J Perm: jperm setups / jpermGroups)
+  const jp = (r) => (r.jperm ? (r.jpermWhole ? { ...r, whole: r.jperm, groups: r.jpermGroups, setup: undefined } : { ...r, setup: r.jperm }) : r);
+  for (const [D, T, rows] of [[R2, WING, R2.rows], [U2, XC, U2.rows], [U2, XC, U2.rows.map(jp)]]) for (const r of rows) { if (r.buffer) continue;
     const parts = r.whole ? (r.groups || groupsOf(r.whole)) : r.setup ? [r.setup, D.core, invertAlg(r.setup)] : [D.core];
     const flat = parts.join(' ');
-    if (expand(flat) !== (r.whole ? expand(r.whole) : flat)) { fails.push(`player ${r.letter}: groups differ`); continue; }
+    const same = (x, y) => applyAlg(S0, x).map((q) => key(q.p, q.n) + q.home).sort().join() === applyAlg(S0, y).map((q) => key(q.p, q.n) + q.home).sort().join();
+    if (!same(expand(flat), r.whole ? expand(r.whole) : flat)) { fails.push(`player ${r.letter}: groups differ`); continue; }
     const s = applyAlg(S0, invertAlg(flat)); const homePos = (l) => s.find((x) => key(x.p, x.n) === key(T[l].p, T[l].n)).home.split('|')[0];
     const P = (l) => T[l].p.join();
     const okStart = r.swap ? homePos(r.letter) === P(D.buffer) && homePos(r.swap) === P(r.letter) && homePos(D.buffer) === P(r.swap)
       : homePos(r.letter) === P(D.buffer) && homePos(D.buffer) === P(r.letter);
     if (okStart) good++; else fails.push(`player ${D.core} ${r.letter}: start`); }
-  console.log(`letter players: start as described ${good}/46`); }
+  console.log(`letter players: start as described ${good}/69`); }
 // whole solves
 let seed = 99; const rnd = () => ((seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 2147483648);
 const MOVES = ['R', 'L', 'U', 'D', 'F', 'B', 'Rw', 'Uw', 'Fw', '2R', '2U', '2F'].flatMap((m) => [m, m + "'", m + '2']);
